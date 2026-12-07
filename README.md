@@ -2,27 +2,44 @@
 
 サイトに、ひと束の便利を。
 
-既存のWebサイトのメタデータから共有・購読・フォロー・言語切替などの便利機能を自動検出し、コンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
+既存のWebサイトのメタデータとブラウザ標準機能を活用し、共有・購読・フォロー・言語切替などの便利機能をコンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
 
 *Little utilities, naturally gathered.*
 
-## 特徴
+## 導入イメージ
 
-- 既存のHTMLメタデータとブラウザ標準APIを活用するゼロコンフィグ設計。
-- 三点リーダーから必要な機能へアクセスでき、普段の画面を圧迫しない。
-- サイト固有のHTMLや操作を追加できる。
-- CMSやフレームワークに依存せず、表示や自動検出のための外部通信を行わない。
+仕様策定段階。以下は初期実装の仕様であり、まだ利用できる配布物はない。
 
-## 開発状況
-
-仕様策定段階。実装・配布は未開始。
-
-導入イメージ（APIは検討中）:
+スクリプトを読み込むだけで、画面右下に三点リーダーのボタンが表示される。
 
 ```html
-<script type="module" src="/corsage.js"></script>
-<web-corsage></web-corsage>
+<script src="/corsage.js" defer></script>
 ```
+
+一部の機能を除外する場合:
+
+```html
+<script src="/corsage.js" defer data-exclude="rss share"></script>
+```
+
+ヘッダーやフッターなどに配置し、独自機能を追加する場合:
+
+```html
+<script src="/corsage.js" defer></script>
+<web-corsage>
+  <button type="button" data-item="privacy" id="privacy-settings">
+    プライバシー設定
+  </button>
+</web-corsage>
+```
+
+独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+
+## 特徴
+
+- HTMLメタデータを二重管理せず、利用可能な機能を自動構成する。
+- CMSやフレームワークに依存しない。
+- 表示や検出のために外部通信・計測を行わない。
 
 ## 開発文書
 
@@ -31,4 +48,4 @@
 - [アーキテクチャ](ARCHITECTURE.md)
 - [設計判断の履歴](docs/project-history.md)
 
-開発時の参照先と読み順は [policy-index.yaml](docs/policy-index.yaml) および [AGENTS.md](AGENTS.md) に従う。
+開発時の参照先は[policy-index.yaml](docs/policy-index.yaml)および[AGENTS.md](AGENTS.md)に従う。実装追加時にセットアップ・テスト・ビルド手順を追記する。
