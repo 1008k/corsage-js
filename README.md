@@ -1,6 +1,6 @@
 # Project Starter
 
-新規プロジェクトの仕様と文書構成を整える `docs-first` テンプレート。実装・UX・文書・Contributionの共通基準は `shared-reference` を参照する。
+新規プロジェクトの仕様と文書構成を整える `docs-first` テンプレート。
 
 Templateからリポジトリを生成したら、このタイトルと冒頭の説明はプロジェクトの内容へ書き換える。仕様は `docs/project-spec.md` に目的や要件、完了条件を記入する。方向が未整理なら、同ファイルの初期メモから記入する。
 
@@ -28,7 +28,7 @@ Templateからリポジトリを生成したら、このタイトルと冒頭の
 Changelog、移行ガイド、FAQなどは標準では作らず、利用者への案内が必要になった時に用意する。バージョン配布ではrelease note、継続デプロイ型ではGitHubのIssue / Pull Request / Git履歴など、提供形態に合う記録方法を選ぶ。新たな文書は必要に応じて `docs/policy-index.yaml` に登録する。
 
 ### Shared Reference
-共有ルール・Skillの参照方法は `AGENTS.md` に従う。Contribution運用は中央 `CONTRIBUTING.md` を基準とし、固有の上書きがあればrepo-local `CONTRIBUTING.md` を作成・登録する。
+共有リファレンスの参照は `AGENTS.md` に従う。開発やContributionに必要なプロジェクト固有の手順・制約は、READMEまたは `CONTRIBUTING.md` に記載する。
 
 ## How To Start
 
