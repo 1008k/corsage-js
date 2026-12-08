@@ -4,7 +4,7 @@
 
 ## 構成
 
-Vanilla JavaScriptのES moduleで開発し、Bunで依存の管理・テスト・ビルドを行う。直接読み込み用のclassic script（IIFE）を通常版とCore版の2種類にビルドする。機能のソースは共通とし、デフォルトCSSの同梱有無だけを変える。ランタイム依存は設けない。
+Vanilla JavaScriptのES moduleで開発し、Bunで依存の管理・テスト・ビルドを行う。初期実装では直接読み込み用のclassic script（IIFE）としてデフォルトスタイルを同梱したcorsage.jsのみをビルドする。Core版やCSS単体のビルド設定は配布が必要になった段階で追加する。ランタイム依存は設けない。
 
 | 責務 | 内容 |
 | --- | --- |
@@ -31,9 +31,9 @@ web-corsageはopen Shadow DOM内にボタンとネイティブdialogを持つ。
 
 設定項目の追加・置き換えで元要素のイベントや入力値を失わないことを優先する。非表示の独自項目はslotに割り当てず、見えない項目がフォーカス対象にならないようにする。
 
-スタイルは構造CSSとデフォルトCSSに分ける。構造CSSは両JSに共通で同梱し、Shadow DOM内部で適用する。開閉状態、非表示制御、自動配置、最低限の操作性を担い、装飾は持たせない。
+スタイルは構造CSSとデフォルトCSSに分ける。構造CSSはJSに同梱し、Shadow DOM内部で適用する。開閉状態、非表示制御、自動配置、最低限の操作性を担い、装飾は持たせない。
 
-デフォルトCSSはコンポーネント外から適用できる `web-corsage`、CSS変数、`::part()` を使用する。同じCSSソースを通常版JSへ同梱してdocument側で一度だけ適用し、単体のcorsage.cssとしても出力する。外部stylesheetはShadow DOM内部へ直接適用できないため、内部セレクターに依存したCSSを単体配布しない。公開インターフェースは[DESIGN.md](DESIGN.md)を参照する。
+デフォルトCSSはコンポーネント外から適用できる `web-corsage`、CSS変数、`::part()` を使用する。通常版JSへ同梱してdocument側で一度だけ適用する。外部stylesheetはShadow DOM内部へ直接適用できないため、将来のCSS単体配布でも利用できるよう内部セレクターに依存しない。公開インターフェースは[DESIGN.md](DESIGN.md)を参照する。
 
 同梱するデフォルトCSSは名前付きcascade layerに置き、サイト側の通常の非layerスタイルで上書きできるようにする。内部の構造CSSも不要なimportantや装飾の固定を避ける。スキンによる変更が必要な値はCSS変数またはPartを介して適用する。
 

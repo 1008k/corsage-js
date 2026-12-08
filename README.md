@@ -52,14 +52,7 @@
 <link rel="stylesheet" href="/custom.css">
 ```
 
-デフォルトの装飾を使用しない場合はCore版を使う。
-
-```html
-<script src="/corsage-core.js" defer></script>
-<link rel="stylesheet" href="/my-skin.css">
-```
-
-デフォルトスタイルだけを別途読み込む場合は、Core版と `corsage.css` を組み合わせる。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
+初期リリースは通常版のみとし、デフォルトの使い勝手と外観を作り込む。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
 
 ## 特徴
 
