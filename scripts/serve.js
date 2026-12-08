@@ -3,8 +3,9 @@ const root = resolve(".");
 export function startServer(port = 4173) {
 return Bun.serve({ port, hostname: "127.0.0.1", fetch(request) {
   const url = new URL(request.url);
+  if (url.pathname === "/") return Response.redirect(new URL("/demo/index.html", url), 302);
   let path;
-  try { path = resolve(root, "." + decodeURIComponent(url.pathname === "/" ? "/demo/index.html" : url.pathname)); }
+  try { path = resolve(root, "." + decodeURIComponent(url.pathname)); }
   catch { return new Response("Bad request", { status: 400 }); }
   if (!["demo", "dist"].some(dir => path.startsWith(resolve(root, dir) + sep))) return new Response("Not found", { status: 404 });
   const file = Bun.file(path);
