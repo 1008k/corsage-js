@@ -46,7 +46,11 @@ dialog {
   }
 
   select {
+    box-sizing: border-box;
     min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+    font: inherit;
   }
 
   [role="status"]:empty, [hidden] {
@@ -88,11 +92,6 @@ dialog {
     justify-content: space-between;
     gap: .5rem;
     flex-wrap: wrap;
-
-    select {
-      max-width: 100%;
-      font: inherit;
-    }
 
     > span {
       display: inline-flex;
