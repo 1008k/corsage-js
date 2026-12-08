@@ -71,7 +71,9 @@ import defaultsCSS from "./styles/trigger-default.css";
       for (const button of buttons) {
         button.setAttribute("aria-haspopup","dialog");
         button.addEventListener("click",event => {
-          if (!event.defaultPrevented) this.#open(button);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          this.#open(button);
         },{signal});
         button.addEventListener("keydown",event => this.#cancel(event,button),{signal});
       }
@@ -117,7 +119,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         dialog.addEventListener("close",() => {
           if (this.#dialog !== dialog) return;
           dialog.remove(); this.#dialog = undefined;
-          if (this.isConnected && button.isConnected) button.focus();
+          if (this.isConnected && button.isConnected) button.focus?.();
         },{ once:true });
         dialog.showModal();
         module.populateDeferred(dialog);
@@ -152,7 +154,7 @@ import defaultsCSS from "./styles/trigger-default.css";
     const element = document.createElement("web-corsage");
     if (settings.trigger !== undefined) {
       let buttons;
-      try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLButtonElement && node.type === "button"); } catch {}
+      try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLElement || node instanceof SVGElement); } catch {}
       if (!buttons?.length) { console.warn("Corsage: invalid data-trigger"); return; }
       element.bindTriggers(buttons);
       document.body.append(element);

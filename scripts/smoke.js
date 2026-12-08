@@ -31,6 +31,7 @@ try {
   for (const index of [0,1]) {
     await view.evaluate('document.querySelectorAll(".site-menu")[' + index + '].click()');
     await until(root + '?.querySelector("dialog")?.open === true');
+    assert.equal(await view.evaluate('location.hash'), "");
     await until(root + '?.querySelector("[part~=social] a") !== null && Boolean(' + root + '?.querySelector("[part~=social] a"))');
     assert.equal(await view.evaluate(root + '.querySelector("[part~=settings] a[aria-label=プライバシーポリシー]")?.href.endsWith("/demo/privacy.html")'), true);
     assert.equal(await view.evaluate(root + '.querySelector("[part~=settings] a[aria-label=利用規約]")?.href.endsWith("#terms")'), true);

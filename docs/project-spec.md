@@ -45,7 +45,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | --- | --- | --- |
 | `data-items` | script / web-corsage | 表示対象とグループ内の順序を空白区切りで指定 |
 | `data-exclude` | script / web-corsage | 非表示にする項目IDを空白区切りで指定 |
-| `data-trigger` | script | 既存のボタンをCSS selectorで指定し、ダイアログを開く |
+| `data-trigger` | script | 既存の要素をCSS selectorで指定し、ダイアログを開く |
 | `data-target` | script | 既存の配置先をCSS selectorで指定 |
 | `data-position` | script | 自動配置時の位置。bottom-right（既定）、bottom-left、top-right、top-left |
 | `data-theme` | script | サイト全体の外観切替方式を指定 |
@@ -53,7 +53,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 `data-target` が指定されていれば、最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
 
-`data-trigger` を指定すると、初期化時に一致する `button[type="button"]` 相当のボタン（typeプロパティがbutton）を共通のダイアログの入口にする。標準ボタンは表示せず、ボタンの内容や見た目はサイトが管理する。読み込み状態はaria-busyで通知し、閉じた時は操作したボタンへフォーカスを戻す。無効なselectorや対象ボタンなしの場合は自動配置せず警告する。後から追加されたボタンの自動検出は行わない。triggerはtarget、positionより優先する。
+`data-trigger` を指定すると、初期化時に一致するHTML・SVG要素を共通のダイアログの入口にする。標準ボタンは表示せず、入口の内容・見た目・アクセシブルな名前・キーボード操作はサイトが管理する。原則としてbuttonを推奨する。クリックの既定動作は抑止し、既にpreventDefaultされたイベントは扱わない。読み込み状態はaria-busyで通知し、閉じた時は可能なら操作した要素へフォーカスを戻す。無効なselectorや対象要素なしの場合は自動配置せず警告する。後から追加された要素の自動検出は行わない。triggerはtarget、positionより優先する。
 
 明示された `<web-corsage>` が初期化時に存在する場合は、scriptの自動配置設定（trigger、target、position）より優先し、自動生成しない。複数配置された場合はそれぞれの入口を利用できる。実行前のHTMLにある要素を対象とし、後から追加した要素はカスタム要素として利用できるが、既に生成した入口を自動削除・移動しない。
 

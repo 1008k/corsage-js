@@ -37,7 +37,7 @@
 <script src="/corsage.js" defer data-trigger=".site-menu"></script>
 ```
 
-複数のボタンにも指定できる。ボタンの見た目はサイト側で管理し、読み込み中はaria-busy属性で状態を取得できる。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)はPagesの更新後に利用できる。
+任意のHTML・SVG要素を複数指定できる。クリックの既定動作は抑止する。入口の見た目やアクセシビリティはサイト側で管理するため、通常はbuttonを推奨する。読み込み中はaria-busy属性で状態を取得できる。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)はPagesの更新後に利用できる。
 
 ヘッダーやフッターなどに配置し、独自機能を追加する場合:
 
