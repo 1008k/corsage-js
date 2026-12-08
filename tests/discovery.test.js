@@ -9,3 +9,5 @@ test("profile paths and host boundaries",()=>{expect(classify(new URL("https://i
 test("rejects IPv6 and local host variants",()=>{expect(googleUrl("[::ffff:192.0.2.1]")).toBeNull();expect(googleUrl("LOCALHOST.")).toBeNull();});
 test("does not infer Mastodon from an arbitrary handle URL",()=>{expect(classify(new URL("https://example.com/@user"),true).id).toBe("link");});
 test("LINE share URLs are not profiles",()=>{expect(classify(new URL("https://line.me/share"))).toBeNull();expect(classify(new URL("https://line.me/R/ti/p/@example")).id).toBe("line");});
+
+test("social follows are separate from share actions",()=>{expect(compose({items:"social share"},[])).toEqual([{id:"social",node:undefined,group:"social"},{id:"share",node:undefined,group:"actions"}]);});

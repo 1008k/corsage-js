@@ -33,6 +33,9 @@ import defaultsCSS from "./styles/trigger-default.css";
     #sequence = 0;
     #busy = false;
     #dialog;
+    #origin;
+    #external;
+    #previousBusy;
     constructor() {
       super();
       const root = this.attachShadow({ mode: "open", slotAssignment: "manual" });
@@ -56,25 +59,54 @@ import defaultsCSS from "./styles/trigger-default.css";
       status.setAttribute("data-trigger-status","");
       status.setAttribute("part","trigger-status");
       root.append(button,status);
-      button.addEventListener("click",() => this.#open(button,status));
-      button.addEventListener("keydown",event => {
-        if (event.key === "Escape" && this.#busy) {
-          this.#sequence++; this.#busy=false;
-          button.removeAttribute("aria-busy"); button.part.remove("trigger-busy"); status.textContent="";
-        }
-      });
+      button.addEventListener("click",() => this.#open(button));
+      button.addEventListener("keydown",event => this.#cancel(event,button));
     }
     connectedCallback() { theme?.then(controller=>{if(this.isConnected)controller?.sync(this);}); }
-    async #open(button,status) {
+    bindTriggers(buttons) {
+      this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
+      this.setAttribute("data-corsage-external","");
+      this.#external = new AbortController();
+      const {signal} = this.#external;
+      for (const button of buttons) {
+        button.setAttribute("aria-haspopup","dialog");
+        button.addEventListener("click",event => {
+          if (!event.defaultPrevented) this.#open(button);
+        },{signal});
+        button.addEventListener("keydown",event => this.#cancel(event,button),{signal});
+      }
+    }
+    #setBusy(button) {
+      this.#previousBusy = button.getAttribute("aria-busy");
+      button.setAttribute("aria-busy","true");
+      if (button === this.shadowRoot.querySelector('[part~="trigger"]')) button.part.add("trigger-busy");
+    }
+    #clearBusy() {
+      const button = this.#origin;
+      if (!button || !this.#busy) return;
+      if (this.#previousBusy === null) button.removeAttribute("aria-busy");
+      else button.setAttribute("aria-busy",this.#previousBusy);
+      if (button === this.shadowRoot.querySelector('[part~="trigger"]')) button.part.remove("trigger-busy");
+      this.#busy = false;
+    }
+    #cancel(event,button) {
+      if (event.key !== "Escape" || !this.#busy || button !== this.#origin) return;
+      this.#sequence++;
+      this.#clearBusy();
+      this.shadowRoot.querySelector("[data-trigger-status]").textContent="";
+    }
+    async #open(button) {
+      const status = this.shadowRoot.querySelector("[data-trigger-status]");
       if (this.#busy || this.#dialog?.open) return;
       const id = ++this.#sequence;
+      this.#origin = button;
       this.#busy = true;
-      button.setAttribute("aria-busy","true");
-      button.part.add("trigger-busy");
+      this.#setBusy(button);
+      status.classList.add("visually-hidden");
       status.textContent = label("読み込み中…","Loading…");
       try {
         const module = await bounded(load("dialog"));
-        if (!this.isConnected || id !== this.#sequence) return;
+        if (!this.isConnected || !button.isConnected || id !== this.#sequence) return;
         const options = Object.fromEntries(["items","exclude"].map(key => [key,this.hasAttribute("data-"+key) ? this.getAttribute("data-"+key) : settings[key]]));
         const dialog = module.createDialog(this,options,theme,() => bounded(load("social")));
         if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
@@ -85,7 +117,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         dialog.addEventListener("close",() => {
           if (this.#dialog !== dialog) return;
           dialog.remove(); this.#dialog = undefined;
-          if (this.isConnected) button.focus();
+          if (this.isConnected && button.isConnected) button.focus();
         },{ once:true });
         dialog.showModal();
         module.populateDeferred(dialog);
@@ -94,17 +126,20 @@ import defaultsCSS from "./styles/trigger-default.css";
         if (id === this.#sequence) {
           if (this.#dialog?.open) this.#dialog.close();
           this.#dialog?.remove(); this.#dialog = undefined;
+          status.classList.remove("visually-hidden");
           status.textContent = label("読み込めませんでした。再試行してください。","Could not load. Try again or reload.");
         }
       } finally {
-        if (id === this.#sequence) { this.#busy=false; button.removeAttribute("aria-busy"); button.part.remove("trigger-busy"); }
+        if (id === this.#sequence) {
+          this.#clearBusy();
+          if (!button.isConnected) status.textContent="";
+        }
       }
     }
     disconnectedCallback() {
       this.#sequence++;
-      this.#busy=false;
-      this.shadowRoot.querySelector("button").removeAttribute("aria-busy");
-      this.shadowRoot.querySelector("button").part.remove("trigger-busy");
+      this.#clearBusy();
+      this.#external?.abort();
       this.shadowRoot.querySelector("[data-trigger-status]").textContent="";
       if (this.#dialog?.open) this.#dialog.close();
       this.#dialog?.remove();
@@ -115,7 +150,13 @@ import defaultsCSS from "./styles/trigger-default.css";
   function place() {
     if (document.querySelector("web-corsage")) return;
     const element = document.createElement("web-corsage");
-    if (settings.target !== undefined) {
+    if (settings.trigger !== undefined) {
+      let buttons;
+      try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLButtonElement && node.type === "button"); } catch {}
+      if (!buttons?.length) { console.warn("Corsage: invalid data-trigger"); return; }
+      element.bindTriggers(buttons);
+      document.body.append(element);
+    } else if (settings.target !== undefined) {
       let target;
       try { target = document.querySelector(settings.target); } catch {}
       if (!target) { console.warn("Corsage: invalid data-target"); return; }

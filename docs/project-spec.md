@@ -23,7 +23,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 - 既存の標準メタデータ、ブラウザ標準機能、サイト固有の機能を活用する。
 - スクリプトの読み込みだけで利用できる。追加設定は必要な場合に限る。
-- 通常時は三点リーダーのみを表示し、補助機能を一つのダイアログに集約する。
+- 通常時は三点リーダーまたはサイト指定の入口のみを表示し、補助機能を一つのダイアログに集約する。
 - 利用できない機能は表示しない。標準項目と独自項目を同じ構成処理で扱う。
 - 元のメタデータや既存設定を尊重する。サイト全体への変更は明示的に連携した機能の操作と設定復元に限る。
 - 初期ロードと実行時の負荷を最小限にする。利用されない機能の取得・初期化を避け、分割による通信回数や操作待ちとのバランスを取る。
@@ -45,6 +45,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | --- | --- | --- |
 | `data-items` | script / web-corsage | 表示対象とグループ内の順序を空白区切りで指定 |
 | `data-exclude` | script / web-corsage | 非表示にする項目IDを空白区切りで指定 |
+| `data-trigger` | script | 既存のボタンをCSS selectorで指定し、ダイアログを開く |
 | `data-target` | script | 既存の配置先をCSS selectorで指定 |
 | `data-position` | script | 自動配置時の位置。bottom-right（既定）、bottom-left、top-right、top-left |
 | `data-theme` | script | サイト全体の外観切替方式を指定 |
@@ -52,7 +53,9 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 `data-target` が指定されていれば、最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
 
-明示された `<web-corsage>` が初期化時に存在する場合は、scriptの自動配置設定（target、position）より優先し、自動生成しない。複数配置された場合はそれぞれの入口を利用できる。実行前のHTMLにある要素を対象とし、後から追加した要素はカスタム要素として利用できるが、既に生成した入口を自動削除・移動しない。
+`data-trigger` を指定すると、初期化時に一致する `button[type="button"]` 相当のボタン（typeプロパティがbutton）を共通のダイアログの入口にする。標準ボタンは表示せず、ボタンの内容や見た目はサイトが管理する。読み込み状態はaria-busyで通知し、閉じた時は操作したボタンへフォーカスを戻す。無効なselectorや対象ボタンなしの場合は自動配置せず警告する。後から追加されたボタンの自動検出は行わない。triggerはtarget、positionより優先する。
+
+明示された `<web-corsage>` が初期化時に存在する場合は、scriptの自動配置設定（trigger、target、position）より優先し、自動生成しない。複数配置された場合はそれぞれの入口を利用できる。実行前のHTMLにある要素を対象とし、後から追加した要素はカスタム要素として利用できるが、既に生成した入口を自動削除・移動しない。
 
 ### スタイルと配布
 
@@ -85,7 +88,7 @@ scriptのitems・excludeを共通の初期設定とし、各web-corsageに同じ
 
 空白区切りのIDは大文字小文字を区別し、重複IDは最初の出現を採用する。未知IDは無視する。空のitemsは項目なし、空のexcludeは除外なしを表す。空グループは表示しない。項目のないダイアログは空状態を表示する。
 
-標準の表示グループはアクション（アイコン列）と設定・リンク（行形式）の二つとする。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSやフィードがある場合も個別サービスの並び順設定は設けない。
+標準の表示グループは共有・購読（アクションのアイコン列）、SNSフォロー、設定・リンク（行形式）の三つとする。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSやフィードがある場合も個別サービスの並び順設定は設けない。
 
 ### 独自項目
 
@@ -111,7 +114,7 @@ scriptのitems・excludeを共通の初期設定とし、各web-corsageに同じ
 | copy | URLコピー | Clipboard API / 手動コピー | アクション |
 | google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | アクション |
 | rss | RSS / Atom | alternate + MIME type | アクション |
-| social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | アクション |
+| social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | SNSフォロー |
 | language | 言語切替 | alternate + hreflang | 設定・リンク |
 | theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定・リンク |
 | privacy | プライバシーポリシー | rel=privacy-policy | 設定・リンク |
@@ -150,7 +153,7 @@ X、Facebook、Instagram、Pinterest、YouTube、Threads、Bluesky、LinkedIn、
 
 ### ポリシーリンク
 
-headの明示的なrel=privacy-policy / terms-of-serviceを検出する。各最初の有効なHTTP(S)リンクを表示する。ポリシーページの推測や同意管理は行わない。
+headのlink要素とbodyのa要素に明示されたrel=privacy-policy / terms-of-serviceを検出する。headを優先し、各最初の有効なHTTP(S)リンクを表示する。ポリシーページの推測や同意管理は行わない。
 
 ### 閲覧設定
 
@@ -209,7 +212,7 @@ data-itemsとdata-excludeはtheme行の表示を制御する。明示された�
 
 | 対象 | 確認する動作 |
 | --- | --- |
-| 導入 | scriptのみで入口が一つ表示される。target、position、明示要素、複数入口、重複読み込みで意図しない自動配置をしない。 |
+| 導入 | scriptのみで入口が一つ表示される。trigger、target、position、明示要素、複数入口、重複読み込みで意図しない自動配置をしない。 |
 | 構成 | items、exclude、空属性、未知・重複ID、属性上書き、独自項目の追加と置換が仕様どおり動く。 |
 | 検出 | メタデータが少ないページでも基本機能が成立する。複数フィード、言語、SNS、著者と運営主体の区別、不正URL・JSON-LDを検証する。 |
 | 操作 | 共有の対応・非対応・取消・失敗、コピー成功・失敗・手動コピーを確認する。 |

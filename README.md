@@ -30,6 +30,15 @@
 
 クラスやCSS color-schemeによる切替にも対応する。サイトの外観管理をCorsageJSに委ねる場合に指定する。
 
+サイトの既存ボタンで開く場合（標準ボタンは表示しない）:
+
+```html
+<button type="button" class="site-menu">サイトメニュー</button>
+<script src="/corsage.js" defer data-trigger=".site-menu"></script>
+```
+
+複数のボタンにも指定できる。ボタンの見た目はサイト側で管理し、読み込み中はaria-busy属性で状態を取得できる。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)はPagesの更新後に利用できる。
+
 ヘッダーやフッターなどに配置し、独自機能を追加する場合:
 
 ```html

@@ -19,7 +19,7 @@ export function googleUrl(host) {
   return url.href;
 }
 export function tokens(value) { return value === undefined ? null : [...new Set(value.trim().split(/\s+/).filter(Boolean))]; }
-export const groups = {share:"actions",copy:"actions",google:"actions",rss:"actions",social:"actions",language:"settings",theme:"settings",privacy:"settings",terms:"settings"};
+export const groups = {share:"actions",copy:"actions",google:"actions",rss:"actions",social:"social",language:"settings",theme:"settings",privacy:"settings",terms:"settings"};
 export function compose(options,children) {
   const custom = new Map();
   for (const node of children) {

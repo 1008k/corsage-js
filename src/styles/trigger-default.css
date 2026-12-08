@@ -17,4 +17,12 @@
   web-corsage::part(trigger-busy) {
     opacity: .65;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    web-corsage::part(trigger-busy) {
+      animation: corsage-wait .8s ease-in-out infinite alternate;
+    }
+    @keyframes corsage-wait {
+      to { opacity: .3; }
+    }
+  }
 }
