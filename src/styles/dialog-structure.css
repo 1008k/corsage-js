@@ -1,0 +1,121 @@
+dialog {
+  box-sizing: border-box;
+  width: min(26rem, calc(100% - 2rem));
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+
+  &::backdrop {
+    background: var(--corsage-backdrop, #0005);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  button, a {
+    font: inherit;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button, a, select, input {
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+
+  svg {
+    width: var(--corsage-icon-size, 1.25rem);
+    height: var(--corsage-icon-size, 1.25rem);
+    flex: none;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+  }
+
+  select {
+    min-height: 44px;
+  }
+
+  [role="status"]:empty, [hidden] {
+    display: none;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--corsage-gap, .5rem);
+
+    button, a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      gap: .35rem;
+    }
+
+    a {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .settings {
+    display: grid;
+    gap: var(--corsage-gap, .5rem);
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    flex-wrap: wrap;
+
+    select {
+      max-width: 100%;
+      font: inherit;
+    }
+
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+  }
+
+  .theme-choices {
+    display: flex;
+    gap: .25rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      min-width: 44px;
+    }
+  }
+
+  .deferred {
+    align-self: center;
+  }
+}
+::slotted([data-item]) {
+  max-width: 100%;
+}

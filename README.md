@@ -8,7 +8,7 @@
 
 ## 導入イメージ
 
-仕様策定段階。以下は初期実装の仕様であり、まだ利用できる配布物はない。
+開発中のプロジェクト。正式リリース前のため、APIや外観は変更される可能性がある。ソースからビルドして試す。
 
 配布資産一式を配置し、スクリプトを読み込むだけで、画面右下に三点リーダーのボタンが表示される。内部モジュールは必要時に自動取得する。
 
@@ -43,6 +43,20 @@
 
 独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
+## 配布予定
+
+公開後はjsDelivrからバージョンを固定して読み込めるようにする。以下は予定のURL形式であり、現時点では未公開。
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
+```
+
+GitHub ReleasesのZIPによる自己ホストにも対応する予定。デモはGitHub Pages、製品紹介はhappas.jpに掲載する。初回リリースのバージョンや公開日は未確定。詳細は[公開・配布方針](docs/project-spec.md#公開配布方針)を参照。
+
+## 対応ブラウザ
+
+Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を初期版の設計目標とする。実機確認は公開前に行う。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
+
 ## スタイルのカスタマイズ
 
 通常版はデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。
@@ -61,6 +75,43 @@
 - 初期ロードを小さく保ち、補助機能を必要時に読み込む。
 - 自身の配布資産の取得を除き、表示や検出のための外部通信・計測を行わない。
 
+## ローカル開発
+
+Bun 1.4.5以降を使用する。追加パッケージのインストールは不要。
+
+```sh
+bun run dev
+```
+
+開発サーバー起動時に配布資産をビルドする。ソース変更後は再ビルドしてブラウザを更新する。
+
+| コマンド | 用途 |
+| --- | --- |
+| `bun run build` | 配布資産の生成・容量表示 |
+| `bun run format` | Bun標準フォーマッタによる整形 |
+| `bun run check` | 単体テストとビルド |
+| `bun run test:browser` | Bun.WebViewによる主要導線の確認（Chrome系ブラウザが必要） |
+
+`bun lint` は使用中の安定版で利用可能と確認できた段階で導入する。`bun check` は型検査であり、現状のJavaScriptプロジェクトでは必須にしない。
+
+`http://127.0.0.1:4173/` でデモを確認する。配布する際は `dist/` 一式を同じディレクトリ構成で配置する。通常の開発ブランチでは生成物をGit管理しない。
+
+## デモの公開
+
+GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。設定・初回デプロイ前はアクセスできない。
+
+デモは動作確認用で、正式なCDN配布とは分ける。配信対象はデモHTML・フィード、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
+
+## CI
+
+コード・ビルド設定に変更があるPull Requestで `bun run check` と、生成済み配布資産を使ったブラウザスモークテストを実行する。ランナーにはChrome系ブラウザが必要。ビルド成功後はActionsのArtifactsから `corsage-dist`（配布資産一式）を取得できる。開発中の動作確認にも使うためDraftでも実行する。新しい実行が始まると同じPRの古い実行をキャンセルする。手動実行にも対応する。
+
+ランナーはリポジトリ変数 `CI_RUNNER` で変更でき、未設定時は `ubuntu-latest` を使う。CIの成果物は検証用であり、正式リリース・デプロイは行わない。
+
+## ライセンス
+
+[MIT License](LICENSE)。
+
 ## 開発文書
 
 - [プロジェクト仕様](docs/project-spec.md)
@@ -68,4 +119,4 @@
 - [アーキテクチャ](ARCHITECTURE.md)
 - [設計判断の履歴](docs/project-history.md)
 
-開発時の参照先は[policy-index.yaml](docs/policy-index.yaml)および[AGENTS.md](AGENTS.md)に従う。実装追加時にセットアップ・テスト・ビルド手順を追記する。
+開発時の参照先は[policy-index.yaml](docs/policy-index.yaml)および[AGENTS.md](AGENTS.md)に従う。
