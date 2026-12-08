@@ -55,8 +55,13 @@ textarea { margin-top: .5rem; font-family: monospace; resize: vertical; }
 
 select { font: inherit; min-height: 44px; width: 100%; }
 fieldset { min-width: 0; border: 1px solid GrayText; border-radius: .4rem; padding: .75rem; }
-.item-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .25rem .5rem; }
-.item-options label { display: flex; align-items: center; gap: .5rem; min-height: 44px; overflow-wrap: anywhere; }
+.item-options { display: grid; gap: .75rem; margin-top: .75rem; }
+.item-options > div + div { border-top: 1px solid GrayText; padding-top: .75rem; }
+.item-group { display: grid; gap: .25rem; }
+.item-row { display: flex; align-items: center; gap: .25rem; }
+.item-row label { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; min-height: 44px; overflow-wrap: anywhere; }
+.item-row button { min-width: 44px; padding: 0; }
+.item-row button[aria-disabled="true"] { opacity: .45; cursor: default; }
 details { margin-bottom: 1.5rem; }
 summary { cursor: pointer; font-weight: 600; }
 [hidden] { display: none; }

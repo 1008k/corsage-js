@@ -100,6 +100,12 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')'), true);
+  await view.evaluate('document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector("button[data-move=\\\"-1\\\"]").click()');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy theme language"\')'), true);
+  await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled');
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("[part~=theme-option]") !== null && Boolean(document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("[part~=theme-option]"))');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=settings]").firstElementChild.querySelector("[part~=icon-theme]") !== null'), true);
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-copy]") !== null'), true);
   await view.evaluate(`(() => {
@@ -114,6 +120,7 @@ try {
   await view.evaluate('document.querySelector("#reset-integration").click()');
   assert.equal(await view.evaluate('document.querySelector("#use-items").checked'), false);
   assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].every(check => check.checked)'), true);
+  assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].map(check => check.dataset.item).join(" ")'), "share copy google rss social language theme privacy terms help");
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "bottom-right"');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate(`(() => {
