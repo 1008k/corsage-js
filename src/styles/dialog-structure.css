@@ -53,7 +53,7 @@ dialog {
     display: none;
   }
 
-  .actions {
+  :is(.actions, .social):not([hidden]) {
     display: flex;
     flex-wrap: wrap;
     gap: var(--corsage-gap, .5rem);
@@ -71,7 +71,7 @@ dialog {
     }
   }
 
-  .settings {
+  .settings:not([hidden]) {
     display: grid;
     gap: var(--corsage-gap, .5rem);
 
@@ -113,8 +113,29 @@ dialog {
   }
 
   .deferred {
-    align-self: center;
+    display: inline-grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
   }
+
+  .deferred::before {
+    content: "";
+    width: var(--corsage-icon-size, 1.25rem);
+    height: var(--corsage-icon-size, 1.25rem);
+    box-sizing: border-box;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .deferred::before { animation: corsage-spin .8s linear infinite; }
+  }
+}
+@keyframes corsage-spin {
+  to { transform: rotate(1turn); }
+
 }
 ::slotted([data-item]) {
   max-width: 100%;

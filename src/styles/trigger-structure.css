@@ -29,7 +29,7 @@
     right: auto;
   }
 }
-button[part~="trigger"] {
+button[part~="trigger"]:not([hidden]) {
   display: inline-grid;
   place-items: center;
   min-width: 44px;
@@ -56,4 +56,27 @@ svg[part~="icon-trigger"] {
   &:empty {
     display: none;
   }
+}
+
+:host([data-corsage-external]) {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+}
+:host([data-corsage-external]) [data-trigger-status] {
+  top: auto;
+  bottom: 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-trigger-status].visually-hidden {
+  width: 1px;
 }

@@ -30,6 +30,15 @@
 
 クラスやCSS color-schemeによる切替にも対応する。サイトの外観管理をCorsageJSに委ねる場合に指定する。
 
+サイトの既存ボタンで開く場合（標準ボタンは表示しない）:
+
+```html
+<button type="button" class="site-menu">サイトメニュー</button>
+<script src="/corsage.js" defer data-trigger=".site-menu"></script>
+```
+
+任意のHTML・SVG要素を複数指定できる。クリックの既定動作は抑止する。入口の見た目やアクセシビリティはサイト側で管理するため、通常はbuttonを推奨する。読み込み中はaria-busy属性で状態を取得できる。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)はPagesの更新後に利用できる。
+
 ヘッダーやフッターなどに配置し、独自機能を追加する場合:
 
 ```html
@@ -100,7 +109,7 @@ bun run dev
 
 GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。設定・初回デプロイ前はアクセスできない。
 
-デモは動作確認用で、正式なCDN配布とは分ける。日本語デモでは導入属性とCSS変数を変更し、実際のコンポーネントで確認・変更した属性とCSSをまとめた導入コードをコピーできる。配信対象はデモHTML・CSS・JS・フィード、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
+デモは動作確認用で、正式なCDN配布とは分ける。日本語デモでは外部トリガーを含む導入属性とCSS変数を変更し、実際のコンポーネントで確認・変更した属性とCSSをまとめた導入コードをコピーできる。配信対象はデモHTML・CSS・JS・フィード、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
 
 ## CI
 

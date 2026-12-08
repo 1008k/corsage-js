@@ -1,7 +1,4 @@
 @layer corsage {
-  web-corsage::part(deferred) {
-    font-size: .8em;
-  }
   web-corsage::part(dialog) {
     font: inherit;
     color: var(--corsage-color, CanvasText);
@@ -14,8 +11,14 @@
   web-corsage::part(header) {
     margin-bottom: .75rem;
   }
-  web-corsage::part(actions) {
-    margin-block: .5rem 1rem;
+  web-corsage::part(actions),
+  web-corsage::part(social),
+  web-corsage::part(settings) {
+    margin-block: .5rem;
+  }
+  web-corsage::part(separated) {
+    border-top: 1px solid var(--corsage-border-color, GrayText);
+    padding-top: .5rem;
   }
   web-corsage::part(action),
   web-corsage::part(close),
@@ -29,9 +32,6 @@
   web-corsage::part(action):hover,
   web-corsage::part(close):hover {
     background: color-mix(in srgb, Canvas 90%, CanvasText);
-  }
-  web-corsage::part(settings) {
-    padding-top: .5rem;
   }
   web-corsage::part(theme-option) {
     background: transparent;

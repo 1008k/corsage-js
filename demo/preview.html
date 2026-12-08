@@ -18,13 +18,15 @@
     html.preview-class.dark { color-scheme: dark; }
     #site-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
     #site-header h1 { font-size: 1.5rem; }
+    .site-menu { font: inherit; min-height: 44px; }
+    .site-menu[aria-busy="true"] { opacity: .6; }
     body { font: 1rem/1.6 system-ui, sans-serif; margin: 1.5rem; }
   </style>
   <script src="./preview.js" defer></script>
 </head>
 <body>
   <header id="site-header"><h1>Sample website</h1></header>
-  <p>三点リーダーからメニューを開いてください。</p>
+  <p>メニューボタンから開いてください。</p>
   <p id="help">独自項目のリンク先の例。</p>
   <p id="terms">利用規約の表示例。</p>
 </body>

@@ -55,9 +55,11 @@
               <option value="top-right">右上</option>
               <option value="top-left">左上</option>
               <option value="target">ヘッダー末尾（data-target）</option>
+              <option value="trigger">既存の要素から開く（data-trigger）</option>
               <option value="element">明示配置（web-corsage）</option>
             </select>
           </label>
+          <p id="trigger-hint" class="hint" hidden>プレビュー内の既存ボタンを利用します。導入先では実際の要素に合うセレクターを指定してください。</p>
           <label class="field" id="custom-item-row" hidden><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-item）</span></label>
           <label class="field">外観連携（data-theme）
             <select id="theme-mode">

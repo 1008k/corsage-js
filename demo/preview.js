@@ -11,6 +11,13 @@ if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   script.dataset.position = placement;
 } else if (placement === "target") {
   script.dataset.target = "#site-header";
+} else if (placement === "trigger") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "site-menu";
+  button.textContent = "サイトメニュー";
+  document.querySelector("#site-header").append(button);
+  script.dataset.trigger = ".site-menu";
 } else if (placement === "element") {
   const host = document.createElement("web-corsage");
   if (params.has("custom")) {

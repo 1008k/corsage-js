@@ -48,6 +48,7 @@ function settings() {
   if (placement.value !== "bottom-right") {
     params.set("placement", placement.value);
     if (placement.value === "target") attributes["data-target"] = "#site-header";
+    else if (placement.value === "trigger") attributes["data-trigger"] = ".site-menu";
     else if (placement.value !== "element") attributes["data-position"] = placement.value;
   }
   if (themeMode.value) {
@@ -83,6 +84,7 @@ function renderIntegration() {
 function syncItemControls() {
   items.disabled = !useItems.checked;
   customRow.hidden = placement.value !== "element";
+  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
 
 }
 
@@ -206,8 +208,10 @@ function resetStyles() {
 document.querySelector("#reset-customizer").addEventListener("click", resetStyles);
 
 function openPreview() {
-  const root = getPreviewDocument()?.querySelector("web-corsage")?.shadowRoot;
-  if (!root?.querySelector("dialog")?.open) root?.querySelector('[part~="trigger"]')?.click();
+  const doc = getPreviewDocument();
+  const root = doc?.querySelector("web-corsage")?.shadowRoot;
+  if (!root || root.querySelector("dialog")?.open) return;
+  (doc.querySelector(".site-menu") ?? root.querySelector('[part~="trigger"]'))?.click();
 }
 
 function startLoading() {

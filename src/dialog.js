@@ -21,6 +21,10 @@ export function createDialog(host,options,theme,loadSocial) {
   title.id="corsage-title";dialog.setAttribute("aria-labelledby",title.id);
   const header=el("header","header");const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());header.append(title,close);
   const actions=el("div","actions");actions.className="actions";
+  const social=el("div","social");social.className="social";
+  for (const [group,name] of [[actions,t("共有・購読","Share and subscribe")],[social,t("フォロー","Follow")]]) {
+    group.setAttribute("role","group");group.setAttribute("aria-label",name);
+  }
   const settings=el("div","settings");settings.className="settings";
   const status=el("p");status.setAttribute("role","status");
   const notify=text=>{if(dialog.open&&dialog.isConnected)status.textContent=text;};
@@ -43,6 +47,12 @@ export function createDialog(host,options,theme,loadSocial) {
     const placeholder=el("option",null,t("選択","Select"));placeholder.value="";select.append(placeholder);
     for(const item of items){const opt=el("option",null,item.name);opt.value=item.url;opt.selected=!!item.current;select.append(opt);}
     select.addEventListener("change",()=>{if(select.value)location.assign(select.value);});n.append(select);return n;
+  }
+  function loading(name) {
+    const placeholder=el("span","deferred");placeholder.className="deferred";
+    placeholder.setAttribute("role","status");
+    const text=el("span",null,name);text.className="visually-hidden";
+    placeholder.append(text);return placeholder;
   }
   const builders={
     share: () => {
@@ -73,11 +83,11 @@ export function createDialog(host,options,theme,loadSocial) {
         }
       });
     },
-    google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action",true):null;},
+    google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google"):null;},
     rss:()=>{const items=feedItems(document,alternates);if(items.length===1)return link(items[0].name,items[0].url,"rss");if(items.length>1)return selectList("RSS / Atom","rss",items);return null;},
     social:()=>{
       if(!socialCandidate)return null;
-      const placeholder=el("span");placeholder.className="deferred";placeholder.setAttribute("part","deferred");placeholder.setAttribute("role","status");placeholder.textContent=t("SNS読み込み中…","Loading social links…");
+      const placeholder=loading(t("SNS読み込み中…","Loading social links…"));
       jobs.push(async()=>{
         try {
           const module=await loadSocial();
@@ -93,7 +103,7 @@ export function createDialog(host,options,theme,loadSocial) {
     language:()=>{const items=languageItems(document,alternates);return items.length?selectList(t("言語","Language"),"language",items):null;},
     theme:()=>{
       if(!theme)return null;
-      const placeholder=el("span");placeholder.className="deferred";placeholder.setAttribute("part","deferred");
+      const placeholder=loading(t("外観読み込み中…","Loading appearance…"));
       jobs.push(async()=>{
         const controller=await theme;
         if(!dialog.isConnected||!dialog.open)return;
@@ -112,20 +122,24 @@ export function createDialog(host,options,theme,loadSocial) {
     privacy:()=>policy("privacy-policy",t("プライバシーポリシー","Privacy policy"),"privacy"),
     terms:()=>policy("terms-of-service",t("利用規約","Terms of service"),"terms")
   };
-  function policy(rel,name,id){const url=links(document,rel).map(n=>httpUrl(n.getAttribute("href"),document.baseURI)).find(Boolean);return url?link(name,url.href,id,"item",true):null;}
+  function policy(rel,name,id){const url=[...links(document,rel),...document.querySelectorAll('body a[rel~="'+rel+'" i]')].map(n=>httpUrl(n.getAttribute("href"),document.baseURI)).find(Boolean);return url?link(name,url.href,id,"item",true):null;}
   for(const entry of entries){
-    const group=entry.group==="actions"?actions:settings;
+    const group=entry.group==="actions"?actions:entry.group==="social"?social:settings;
     if(entry.node){const slot=el("slot");group.append(slot);assignments.push([slot,entry.node]);continue;}
     const nodes=builders[entry.id]?.();if(nodes)group.append(...[nodes].flat());
   }
   dialog.append(header);
   const empty=el("p",null,t("利用できる機能はありません。","No utilities available."));
   function refreshGroups(){
-    actions.hidden=!actions.childNodes.length;
-    settings.hidden=!settings.childNodes.length;
-    empty.hidden=!actions.hidden||!settings.hidden;
+    let previous=false;
+    for(const group of [actions,social,settings]){
+      group.hidden=!group.childNodes.length;
+      group.part.toggle("separated",previous&&!group.hidden);
+      if(!group.hidden)previous=true;
+    }
+    empty.hidden=previous;
   }
-  dialog.append(actions,settings,empty,status);refreshGroups();
+  dialog.append(actions,social,settings,empty,status);refreshGroups();
   deferred.set(dialog,()=>{for(const job of jobs)void job();});
   for (const [slot,node] of assignments) slot.assign(node);
   return dialog;
