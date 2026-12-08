@@ -18,10 +18,129 @@ const output = document.querySelector("#custom-css");
 const copyButton = document.querySelector("#copy-css");
 const status = document.querySelector("#copy-status");
 const fields = [];
+const integration = document.querySelector("#integration-fields");
+const placement = document.querySelector("#placement");
+const themeMode = document.querySelector("#theme-mode");
+const useItems = document.querySelector("#use-items");
+const items = document.querySelector("#items");
+const customItem = document.querySelector("#custom-item");
+const customRow = document.querySelector("#custom-item-row");
+const integrationCode = document.querySelector("#integration-code");
+const integrationStatus = document.querySelector("#integration-status");
+const ids = ["share", "copy", "google", "rss", "social", "language", "theme", "privacy", "terms", "help"];
+const tokens = value => [...new Set(value.trim().split(/\s+/).filter(id => ids.includes(id)))];
+const itemChecks = new Map();
+const excludeChecks = new Map();
+let reopenPreview = false;
+let previewURL = new URL("./preview.html", location.href).href;
+let previewTimer;
+
+function getPreviewDocument() {
+  try {
+    const doc = preview.contentDocument;
+    return doc?.URL === previewURL ? doc : null;
+  } catch {
+    return null;
+  }
+}
+
+function settings() {
+  const attributes = {};
+  const params = new URLSearchParams();
+  if (placement.value !== "bottom-right") {
+    params.set("placement", placement.value);
+    if (placement.value === "target") attributes["data-target"] = "#site-header";
+    else if (placement.value !== "element") attributes["data-position"] = placement.value;
+  }
+  if (themeMode.value) {
+    attributes["data-theme"] = themeMode.value;
+    params.set("theme", themeMode.value);
+  }
+  if (useItems.checked) {
+    attributes["data-items"] = tokens(items.value).join(" ");
+    params.set("items", attributes["data-items"]);
+  }
+  const excluded = ids.filter(id => excludeChecks.get(id)?.checked);
+  if (excluded.length) {
+    attributes["data-exclude"] = excluded.join(" ");
+    params.set("exclude", attributes["data-exclude"]);
+  }
+  if (placement.value === "element" && customItem.checked) params.set("custom", "1");
+  return { attributes, params };
+}
+
+function renderIntegration() {
+  const { attributes } = settings();
+  const attrs = Object.entries(attributes).map(([name, value]) => ' ' + name + '="' + value + '"').join("");
+  const script = '<script src="/corsage.js" defer' + attrs + '></script>';
+  const element = placement.value === "element"
+    ? "\n<web-corsage>" + (customItem.checked ? '\n  <a data-item="help" href="#help">独自項目</a>\n' : "") + "</web-corsage>"
+    : "";
+  integrationCode.value = script + element + (values.size ? "\n<style>\n" + output.value + "\n</style>" : "");
+  integrationStatus.textContent = "";
+}
+
+function syncItemControls() {
+  const selected = tokens(items.value);
+  items.disabled = !useItems.checked;
+  customRow.hidden = placement.value !== "element";
+  for (const [id, check] of itemChecks) {
+    check.disabled = !useItems.checked;
+    check.checked = selected.includes(id);
+  }
+}
+
+function changeSettings() {
+  syncItemControls();
+  renderIntegration();
+  // Reload only the preview, because the library reads script attributes at startup.
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    const { params } = settings();
+    const url = new URL("./preview.html", location.href);
+    url.search = params.toString();
+    if (url.href === previewURL) return;
+    reopenPreview ||= Boolean(getPreviewDocument()?.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open);
+    previewURL = url.href;
+    openButton.disabled = true;
+    preview.src = previewURL;
+  }, 150);
+}
+
+function addCheck(container, id, map) {
+  const label = document.createElement("label");
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.value = id;
+  label.append(check, id);
+  container.append(label);
+  map.set(id, check);
+  return check;
+}
+
+for (const id of ids) {
+  const check = addCheck(document.querySelector("#item-options"), id, itemChecks);
+  check.addEventListener("change", () => {
+    const selected = tokens(items.value).filter(value => value !== id);
+    if (check.checked) selected.push(id);
+    items.value = selected.join(" ");
+    changeSettings();
+  });
+  addCheck(document.querySelector("#exclude-options"), id, excludeChecks);
+}
+integration.addEventListener("submit", event => event.preventDefault());
+integration.addEventListener("change", changeSettings);
+items.addEventListener("input", changeSettings);
+document.querySelector("#reset-integration").addEventListener("click", () => {
+  integration.reset();
+  changeSettings();
+});
+syncItemControls();
+
 const values = new Map();
 
 function apply() {
-  const roots = [document.documentElement, preview.contentDocument?.documentElement];
+  const roots = [document.documentElement, getPreviewDocument()?.documentElement];
   for (const root of roots) {
     if (!root) continue;
     for (const { name } of fields) {
@@ -35,12 +154,13 @@ function apply() {
     : "/* 標準スタイルを使用 */";
   copyButton.disabled = !values.size;
   status.textContent = "";
+  renderIntegration();
 }
 
 function update(field) {
   const value = field.input.value.trim();
   // Reject declaration delimiters rather than exporting multiple CSS declarations.
-  const valid = !value || (!/[;{}]/.test(value) && CSS.supports(field.property, value));
+  const valid = !value || (!/[;{}<>]/.test(value) && !/\/\*|\*\//.test(value) && CSS.supports(field.property, value));
   field.input.setAttribute("aria-invalid", String(!valid));
   field.error.hidden = valid;
   if (value && valid) values.set(field.name, value);
@@ -105,32 +225,41 @@ document.querySelector("#reset-customizer").addEventListener("click", () => {
   apply();
 });
 
+function openPreview() {
+  const root = getPreviewDocument()?.querySelector("web-corsage")?.shadowRoot;
+  if (!root?.querySelector("dialog")?.open) root?.querySelector('[part~="trigger"]')?.click();
+}
+
 async function previewReady() {
-  const frame = preview.contentWindow;
-  if (!frame?.document.querySelector('script[src="../dist/corsage.js"]')) return;
+  const doc = getPreviewDocument();
+  if (!doc) return;
+  const frame = doc.defaultView;
   await frame.customElements.whenDefined("web-corsage");
-  if (frame !== preview.contentWindow) return;
+  if (doc !== getPreviewDocument()) return;
   apply();
   openButton.disabled = false;
+  if (reopenPreview) {
+    reopenPreview = false;
+    openPreview();
+  }
 }
 preview.addEventListener("load", () => {
   openButton.disabled = true;
   void previewReady();
 });
-if (preview.contentDocument?.readyState === "complete") void previewReady();
-openButton.addEventListener("click", () => {
-  const root = preview.contentDocument?.querySelector("web-corsage")?.shadowRoot;
-  if (!root?.querySelector("dialog")?.open) root?.querySelector('[part~="trigger"]')?.click();
-});
+if (getPreviewDocument()?.readyState === "complete") void previewReady();
+openButton.addEventListener("click", openPreview);
 
-copyButton.addEventListener("click", async () => {
+async function copyCode(source, message, label) {
   try {
-    await navigator.clipboard.writeText(output.value);
-    status.textContent = "CSSをコピーしました。";
+    await navigator.clipboard.writeText(source.value);
+    message.textContent = label + "をコピーしました。";
   } catch {
-    output.focus();
-    output.select();
-    status.textContent = "CSSを選択しました。手動でコピーしてください。";
+    source.focus();
+    source.select();
+    message.textContent = label + "を選択しました。手動でコピーしてください。";
   }
-});
+}
+copyButton.addEventListener("click", () => copyCode(output, status, "CSS"));
+document.querySelector("#copy-integration").addEventListener("click", () => copyCode(integrationCode, integrationStatus, "導入コード"));
 apply();

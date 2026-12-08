@@ -21,18 +21,59 @@
   <p>既存のメタデータから、サイトの便利機能を自動構成します。</p>
   <p><a href="./en.html">English demo</a> · <a href="./minimal.html">最小構成</a> · <a href="https://github.com/1008k/corsage-js">GitHub</a></p>
   <main>
-    <h2>スタイルカスタマイザー</h2>
-    <p>CSS変数を変更して、実際のCorsageJSの外観を確認できます。空欄は標準スタイルを使用します。</p>
+    <h2>導入カスタマイザー</h2>
+    <p>配置・機能・外観を試して、導入コードを生成できます。初期状態は標準設定です。</p>
     <div class="customizer">
       <section class="preview-panel" aria-label="プレビュー">
         <div class="panel-header">
           <h3>プレビュー</h3>
           <button id="open-preview" type="button" disabled>メニューを開く</button>
         </div>
-        <iframe id="preview" src="./preview.html" title="CorsageJSのライブプレビュー"></iframe>
+        <iframe id="preview" src="./preview.html" allow="web-share; clipboard-write" title="CorsageJSのライブプレビュー"></iframe>
         <p class="hint">ダイアログを閉じると、固定配置の余白も確認できます。</p>
       </section>
-      <section aria-label="CSS変数の設定">
+      <section aria-label="導入設定">
+        <div class="panel-header">
+          <h3>導入設定</h3>
+          <button id="reset-integration" type="button">標準設定に戻す</button>
+        </div>
+        <form id="integration-fields">
+          <label class="field">配置
+            <select id="placement">
+              <option value="bottom-right">右下（標準）</option>
+              <option value="bottom-left">左下</option>
+              <option value="top-right">右上</option>
+              <option value="top-left">左上</option>
+              <option value="target">ヘッダー末尾（data-target）</option>
+              <option value="element">明示配置（web-corsage）</option>
+            </select>
+          </label>
+          <label class="field" id="custom-item-row" hidden><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-item）</span></label>
+          <label class="field">外観連携（data-theme）
+            <select id="theme-mode">
+              <option value="">なし（標準）</option>
+              <option value="attribute:data-theme">HTML属性（data-theme）</option>
+              <option value="class:dark">CSSクラス（dark）</option>
+              <option value="color-scheme">color-scheme</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>表示項目（data-items）</legend>
+            <label><input id="use-items" type="checkbox"> 表示項目と順序を指定する</label>
+            <label class="field">項目ID（空白区切り）
+              <input id="items" type="text" value="share copy google rss social language theme privacy terms" disabled spellcheck="false">
+            </label>
+            <p class="hint">チェックで追加・削除し、入力欄で順序を変更できます。空欄は項目なし。メタデータやAPIが利用可能な項目のみ表示されます。</p>
+            <div id="item-options" class="item-options"></div>
+          </fieldset>
+          <fieldset>
+            <legend>除外項目（data-exclude）</legend>
+            <div id="exclude-options" class="item-options"></div>
+            <p class="hint">表示項目と重複した場合は除外が優先されます。</p>
+          </fieldset>
+        </form>
+        <details open>
+          <summary>スタイル（CSS変数）</summary>
         <div class="panel-header">
           <h3>CSS変数</h3>
           <button id="reset-customizer" type="button">リセット</button>
@@ -44,6 +85,14 @@
         </div>
         <textarea id="custom-css" rows="7" readonly spellcheck="false"></textarea>
         <p id="copy-status" role="status" class="hint"></p>
+        </details>
+        <div class="panel-header">
+          <label for="integration-code"><strong>導入コード</strong></label>
+          <button id="copy-integration" type="button">コピー</button>
+        </div>
+        <textarea id="integration-code" rows="10" readonly spellcheck="false"></textarea>
+        <p class="hint">自己ホスト用の例です。配布資産一式を配置してsrcを調整してください。配置先や外観連携はサイトのHTML・CSSに合わせてください。</p>
+        <p id="integration-status" role="status" class="hint"></p>
       </section>
     </div>
   </main>

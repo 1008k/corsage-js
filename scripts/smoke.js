@@ -56,6 +56,24 @@ try {
   await view.evaluate('document.querySelector("#reset-customizer").click()');
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "");
   assert.equal(await view.evaluate('document.querySelector("#copy-css").disabled'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
+  await view.evaluate(`(() => {
+    const placement = document.querySelector("#placement");
+    placement.value = "top-left";
+    placement.dispatchEvent(new Event("change", { bubbles: true }));
+    const theme = document.querySelector("#theme-mode");
+    theme.value = "color-scheme";
+    theme.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#exclude-options input[value=rss]").click();
+  })()`);
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "top-left"');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-exclude="rss"\')'), true);
+  await view.evaluate('document.querySelector("#reset-integration").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "bottom-right"');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
