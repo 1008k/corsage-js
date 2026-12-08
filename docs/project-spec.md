@@ -90,7 +90,7 @@ scriptのitems・excludeを共通の初期設定とし、各web-corsageに同じ
 | copy | URLコピー | Clipboard API / 手動コピー | アクション |
 | google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | アクション |
 | rss | RSS / Atom | alternate + MIME type | アクション |
-| social | SNSフォロー | twitter:site、rel=me、JSON-LDのsameAs | アクション |
+| social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | アクション |
 | language | 言語切替 | alternate + hreflang | 設定・リンク |
 | theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定・リンク |
 | privacy | プライバシーポリシー | rel=privacy-policy | 設定・リンク |
@@ -121,10 +121,11 @@ head内のlink要素のrelはトークンとして判定する。RSS・Atomは�
 サイトのプロフィールを開くリンクとする。SDKやシェア先ごとのボタンは作らない。
 
 - headのtwitter:siteをXのアカウント名として検証する。twitter:creatorやfb:app_idは使用しない。
-- 明示されたheadのrel=meはプロフィールの候補とする。
+- headのarticle:publisherはFacebookのプロフィール・ページURLとして検証する。article:authorや所有権確認用のメタタグ（p:domain_verifyなど）は使用しない。
+- headのlink要素とbodyのa要素に明示されたrel=meをプロフィールの候補とする。通常の外部リンクは収集しない。
 - JSON-LDはJSONとして解析し、配列・@graphを含むノードから、WebSiteのpublisher（埋め込みまたはローカル@id参照）で特定できる運営主体、またはurlが現在のサイトのoriginと一致するサイトルートを示すOrganization / PersonのsameAsを対象とする。複数の主体を区別できない場合は推測せず、記事著者・記事そのもののsameAsは対象外とする。リモートcontextは取得しない。
 
-X、Facebook、Instagram、Threads、Bluesky、YouTube、LinkedIn、GitHubの明確なプロフィールURLを初期対応とする。Mastodonなど任意ホストのプロフィールは明示的なrel=meを汎用リンクとして扱える。sameAsからは認識できるプロフィールのみを採用し、記事URLや共有用URLは対象外。ホスト名は完全一致または正当なサブドメインの境界で判定する。twitter:site、rel=me、sameAsの順に候補を集め、正規化した同一プロフィールを重複表示しない。異なるアカウントは保持する。
+X、Facebook、Instagram、Pinterest、YouTube、Threads、Bluesky、LinkedIn、GitHub、TikTok、LINE公式アカウントの明確なプロフィールURLを初期対応とする。Mastodonは明示的なrel=meとプロフィール形式から判定できる場合に専用アイコンを使用し、任意ホストの曖昧な候補は汎用リンクとして扱う。sameAsからは認識できるプロフィールのみを採用し、記事URLや共有用URLは対象外。ホスト名は完全一致または正当なサブドメインの境界で判定する。twitter:site、article:publisher、rel=me、sameAsの順に候補を集め、正規化した同一プロフィールを重複表示しない。異なるアカウントは保持する。
 
 ### ポリシーリンク
 
@@ -178,7 +179,7 @@ data-itemsとdata-excludeはtheme行の表示を制御する。明示された�
 | 検出 | メタデータが少ないページでも基本機能が成立する。複数フィード、言語、SNS、著者と運営主体の区別、不正URL・JSON-LDを検証する。 |
 | 操作 | 共有の対応・非対応・取消・失敗、コピー成功・失敗・手動コピーを確認する。 |
 | 外観 | 3方式でライト・ダーク・自動を確認し、OS設定の変更、再読み込み・ページ遷移、複数入口の状態共有、ストレージ拒否時の操作を確認する。未設定・不正設定・metaのみの場合はページを書き換えない。 |
-| スタイル | 通常版単体で外観と主要操作が成立し、明暗・狭幅・異なるサイトデザインで視認性と操作性を保つ。明暗双方でCSS変数とShadow Partsによる部分的な上書きが機能する。 |
+| スタイル | 通常版単体で外観と主要操作が成立し、明暗・狭幅・異なるサイトデザインで視認性と操作性を保つ。明暗双方でCSS変数とShadow Partsによる部分的な上書きが機能する。標準アイコンの単色表示・視覚的なサイズの統一・個別の色とサイズの上書きを確認する。 |
 | UX | キーボード、Escape、フォーカス復帰、狭幅、200%拡大、明暗、reduced motionで主要操作を利用できる。 |
 | 非侵襲性 | 元のheadを変えず、明示した外観切替以外のサイトスタイルを変更しない。独自要素のイベントと入力状態を維持する。ダイアログの表示・再表示で外部通信が発生しない。 |
 
@@ -187,6 +188,7 @@ data-itemsとdata-excludeはtheme行の表示を制御する。明示された�
 ## 7. 初期実装後の候補・公開前の確認
 
 - デフォルトの装飾を含まないCore版（機能本体＋構造CSS）とデフォルトCSS単体の配布。同じ機能・設定・DOM構造を維持し、Core版単体でも最低限の操作性を保つ。必要性が明確になった時点でビルドと検証を追加する。
+- アイコンの形状・セット単位の交換。具体的な交換方法は利用要件が生じた段階で検討する。
 - 公式・第三者スキンの収集とギャラリー。サイト運営者が明暗のプレビューから選び、導入コードを取得できるようにする。
 - 文字サイズ、動きの抑制、コントラストなどの標準閲覧設定。
 - PWAインストール、追加のSNSプロバイダー、WordPress向けの配布。
