@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>CorsageJS external trigger demo</title>
+  <link rel="me" href="https://github.com/1008k">
+  <script src="../dist/corsage.js" defer data-trigger=".site-menu"></script>
+  <style>
+    html { color-scheme: light dark; }
+    body { font: 1rem/1.6 system-ui; margin: 2rem; }
+    button { font: inherit; min-height: 44px; }
+    button[aria-busy="true"] { opacity: .6; }
+  </style>
+</head>
+<body>
+  <h1>外部トリガー</h1>
+  <nav><button type="button" class="site-menu">メニュー</button></nav>
+  <footer>
+    <a href="#terms" class="site-menu">フッターメニュー</a>
+    <a rel="privacy-policy" href="./privacy.html">プライバシーポリシー</a>
+    <a rel="terms-of-service" href="#terms">利用規約</a>
+    <p id="terms">利用規約のサンプル</p>
+  </footer>
+</body>
+</html>
