@@ -109,7 +109,7 @@ bun run dev
 
 GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。設定・初回デプロイ前はアクセスできない。
 
-デモは動作確認用で、正式なCDN配布とは分ける。配信対象はデモHTML・フィード、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
+デモは動作確認用で、正式なCDN配布とは分ける。日本語デモでは外部トリガーを含む導入属性とCSS変数を変更し、実際のコンポーネントで確認・変更した属性とCSSをまとめた導入コードをコピーできる。配信対象はデモHTML・CSS・JS・フィード、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
 
 ## CI
 

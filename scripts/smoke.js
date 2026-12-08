@@ -56,6 +56,61 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "ダーク"');
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0].textContent'), "OK");
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until('!' + root + '?.querySelector("dialog")');
+  await until('document.querySelector("#open-preview")?.disabled === false');
+  await view.evaluate(`(() => {
+    const input = document.getElementById("--corsage-border-radius");
+    input.value = "24px";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "24px");
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-border-radius: 24px;")'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentWindow.getComputedStyle(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")).borderTopLeftRadius'), "24px");
+  await view.evaluate('document.querySelector("#reset-customizer").click()');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "");
+  await view.evaluate(`(() => {
+    const input = document.getElementById("--corsage-icon-size");
+    input.value = "large";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.getElementById("--corsage-icon-size").getAttribute("aria-invalid")'), "true");
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-icon-size")'), false);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
+  await view.evaluate(`(() => {
+    const placement = document.querySelector("#placement");
+    placement.value = "top-left";
+    placement.dispatchEvent(new Event("change", { bubbles: true }));
+    const theme = document.querySelector("#theme-mode");
+    theme.value = "color-scheme";
+    theme.dispatchEvent(new Event("change", { bubbles: true }));
+    const exclude = document.querySelector("#exclude-options select[data-item=rss]");
+    exclude.value = "exclude";
+    exclude.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "top-left"');
+  await until('document.querySelector("#open-preview")?.disabled === false');
+  assert.equal(await view.evaluate('Boolean(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")?.open)'), false);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-exclude="rss"\')'), true);
+  await view.evaluate('document.querySelector("#reset-integration").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "bottom-right"');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
+  await view.evaluate(`(() => {
+    const placement = document.querySelector("#placement");
+    placement.value = "trigger";
+    placement.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await until('document.querySelector("#preview").contentDocument.querySelector(".site-menu") !== null');
+  await until('document.querySelector("#open-preview")?.disabled === false');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
