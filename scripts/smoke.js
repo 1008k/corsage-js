@@ -40,6 +40,22 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "ダーク"');
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0].textContent'), "OK");
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until('!' + root + '?.querySelector("dialog")');
+  await until('document.querySelector("#open-preview")?.disabled === false');
+  await view.evaluate(`(() => {
+    const input = document.getElementById("--corsage-border-radius");
+    input.value = "24px";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "24px");
+  assert.equal(await view.evaluate('document.querySelector("#custom-css").value.includes("--corsage-border-radius: 24px;")'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentWindow.getComputedStyle(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")).borderTopLeftRadius'), "24px");
+  await view.evaluate('document.querySelector("#reset-customizer").click()');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "");
+  assert.equal(await view.evaluate('document.querySelector("#copy-css").disabled'), true);
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
