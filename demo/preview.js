@@ -4,11 +4,14 @@ if (en) {
   document.documentElement.lang = "en";
   const alternate = document.querySelector('link[hreflang="en"]');
   alternate.hreflang = "ja";
-  alternate.href = "./index.html";
   document.querySelector("#preview-instruction").textContent = "Open using the menu button.";
   document.querySelector("#help").textContent = "Example custom item destination.";
   document.querySelector("#terms").textContent = "Example terms of service.";
 }
+const alternateURL = new URL(location.href);
+if (en) alternateURL.searchParams.delete("lang");
+else alternateURL.searchParams.set("lang", "en");
+document.querySelector("link[hreflang]").href = alternateURL.href;
 const placement = params.get("placement");
 const theme = params.get("theme");
 const script = document.createElement("script");

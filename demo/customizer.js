@@ -61,6 +61,7 @@ const ids = ["share", "copy", "google", "rss", "social", "language", "theme", "p
 const tokens = value => [...new Set(value.trim().split(/\s+/).filter(id => ids.includes(id)))];
 const excludeChecks = new Map();
 let previewURL = new URL(preview.getAttribute("src"), location.href).href;
+let previewLanguage = ja ? "ja" : "en";
 let previewTimer;
 let loadTimer;
 
@@ -127,7 +128,7 @@ function changeSettings() {
   previewTimer = setTimeout(() => {
     const { params } = settings();
     const url = new URL("./preview.html", location.href);
-    if (!ja) params.set("lang", "en");
+    if (previewLanguage === "en") params.set("lang", "en");
     url.search = params.toString();
     if (url.href === previewURL) return;
     previewURL = url.href;
@@ -256,8 +257,22 @@ function startLoading() {
 }
 
 function previewReady() {
-  const doc = getPreviewDocument();
-  if (!doc) return;
+  let doc = getPreviewDocument();
+  if (!doc) {
+    // Accept only a language change of the expected preview, never another page or stale settings.
+    const candidate = preview.contentDocument;
+    if (!candidate) return;
+    const expected = new URL(previewURL);
+    const actual = new URL(candidate.URL);
+    const lang = actual.searchParams.get("lang");
+    if (lang !== null && lang !== "en") return;
+    expected.searchParams.delete("lang");
+    actual.searchParams.delete("lang");
+    if (expected.href !== actual.href) return;
+    previewURL = candidate.URL;
+    previewLanguage = lang === "en" ? "en" : "ja";
+    doc = candidate;
+  }
   clearTimeout(loadTimer);
   if (!doc.querySelector("web-corsage")?.shadowRoot) {
     previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");

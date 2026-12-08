@@ -111,6 +111,28 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await view.evaluate(`(() => {
+    const input = document.getElementById("--corsage-border-radius");
+    input.value = "24px";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const doc = document.querySelector("#preview").contentDocument;
+    const select = doc.querySelector("web-corsage").shadowRoot.querySelector('select[aria-label="言語"]');
+    select.value = [...select.options].find(option => option.value.includes("lang=en")).value;
+    select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
+  })()`);
+  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "en" && document.querySelector("#preview").contentDocument?.documentElement.style.getPropertyValue("--corsage-border-radius") === "24px"');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector(".site-menu") !== null'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
+  await view.evaluate(`(() => {
+    const doc = document.querySelector("#preview").contentDocument;
+    const select = doc.querySelector("web-corsage").shadowRoot.querySelector('select[aria-label="Language"]');
+    select.value = [...select.options].find(option => option.value && !option.value.includes("lang=en")).value;
+    select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
+  })()`);
+  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "ja" && document.querySelector("#preview").contentDocument?.documentElement.style.getPropertyValue("--corsage-border-radius") === "24px"');
   await view.navigate(new URL("/demo/en.html", server.url).href);
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.documentElement.lang'), "en");
