@@ -52,9 +52,6 @@ svg[part~="icon-trigger"] {
   top: 100%;
   width: max-content;
   max-width: min(16rem, 80vw);
-  background: Canvas;
-  color: CanvasText;
-  font-size: .8rem;
 
   &:empty {
     display: none;

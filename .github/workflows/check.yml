@@ -30,6 +30,8 @@ jobs:
           bun-version-file: package.json
       - run: bun --version
       - run: bun run check
+      - name: Browser smoke test
+        run: bun scripts/smoke.js
       - uses: actions/upload-artifact@v4
         with:
           name: corsage-dist

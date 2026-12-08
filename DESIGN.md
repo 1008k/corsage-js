@@ -39,10 +39,13 @@ CSS変数は `web-corsage` またはその祖先に指定できる。サイト�
 | `--corsage-icon-size` | アイコンサイズ |
 | `--corsage-gap` | 項目間隔 |
 | `--corsage-offset` | 自動配置時の余白 |
+| `--corsage-backdrop` | モーダル背景色 |
 
 | Shadow Part | 対象 |
 | --- | --- |
 | trigger | 三点リーダー |
+| trigger-status | 入口の状態通知 |
+| trigger-busy | 読み込み中の入口 |
 | dialog | ダイアログ |
 | header | ヘッダー |
 | close | 閉じるボタン |
@@ -50,6 +53,9 @@ CSS変数は `web-corsage` またはその祖先に指定できる。サイト�
 | action | 個別の標準アクション |
 | settings | 設定・リンク領域 |
 | item | 個別の標準設定行 |
+| theme-option | 外観の選択肢 |
+| theme-selected | 選択中の外観 |
+| deferred | 遅延項目の読み込み表示 |
 | icon | 標準アイコン共通 |
 | icon-<id> | 個別アイコン（例: icon-instagram、icon-share） |
 

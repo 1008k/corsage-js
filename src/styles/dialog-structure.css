@@ -6,7 +6,7 @@ dialog {
   overflow: auto;
 
   &::backdrop {
-    background: #0005;
+    background: var(--corsage-backdrop, #0005);
   }
 
   header {
@@ -113,7 +113,6 @@ dialog {
   }
 
   .deferred {
-    font-size: .8em;
     align-self: center;
   }
 }

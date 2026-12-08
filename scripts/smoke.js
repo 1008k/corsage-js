@@ -20,10 +20,26 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))'), true);
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => /\\/modules\\/(social|theme)\\.js$/.test(e.name))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))'), false);
   await view.evaluate(root + '.querySelector("dialog").close()');
   await until('!' + root + '?.querySelector("dialog")');
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
+  await view.navigate(new URL("/demo/index.html", server.url).href);
+  await until(root + '?.querySelector("button") !== null && Boolean(' + root + ')');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  await until(root + '?.querySelectorAll("[part~=theme-option]").length === 3');
+  assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-item")'), "help");
+  await view.evaluate(root + '.querySelector("slot").assignedElements()[0].click()');
+  assert.equal(await view.evaluate('document.querySelector("[data-item=help]").textContent'), "OK");
+  await view.evaluate(root + '.querySelector("[part~=theme-option][aria-label=ダーク]").click()');
+  assert.equal(await view.evaluate('document.documentElement.getAttribute("data-theme")'), "dark");
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=theme-selected]").getAttribute("aria-label")'), "ダーク");
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until('!' + root + '?.querySelector("dialog")');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "ダーク"');
+  assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0].textContent'), "OK");
   console.log("Browser smoke test passed");
 } finally {
   view?.close();

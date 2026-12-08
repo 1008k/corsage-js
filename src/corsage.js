@@ -54,6 +54,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       const status = document.createElement("span");
       status.setAttribute("role","status");
       status.setAttribute("data-trigger-status","");
+      status.setAttribute("part","trigger-status");
       root.append(button,status);
       button.addEventListener("click",() => this.#open(button,status));
       button.addEventListener("keydown",event => {
@@ -77,6 +78,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         const options = Object.fromEntries(["items","exclude"].map(key => [key,this.hasAttribute("data-"+key) ? this.getAttribute("data-"+key) : settings[key]]));
         const dialog = module.createDialog(this,options,theme,() => bounded(load("social")));
         if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
+        if (this.#dialog?.open) this.#dialog.close();
         this.#dialog?.remove();
         this.#dialog = dialog;
         this.shadowRoot.append(dialog);
@@ -90,6 +92,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         status.textContent = "";
       } catch {
         if (id === this.#sequence) {
+          if (this.#dialog?.open) this.#dialog.close();
           this.#dialog?.remove(); this.#dialog = undefined;
           status.textContent = label("読み込めませんでした。再試行してください。","Could not load. Try again or reload.");
         }

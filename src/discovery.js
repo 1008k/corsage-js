@@ -32,3 +32,23 @@ export function compose(options,children) {
     id,node:custom.get(id),group:custom.get(id)?.getAttribute("slot")==="actions" ? "actions" : Object.hasOwn(groups,id) ? groups[id] : "settings"
   }));
 }
+
+export function feedItems(doc, alternates){
+    const result=new Map();
+    for(const n of alternates){if(!["application/rss+xml","application/atom+xml"].includes(n.type.toLowerCase()))continue;const url=httpUrl(n.getAttribute("href"),doc.baseURI);if(url&&!result.has(url.href))result.set(url.href,{url:url.href,name:n.title||((n.type.includes("rss")?"RSS":"Atom")+" — "+url.href)});}
+    return [...result.values()];
+  }
+export function languageItems(doc, alternates){
+    const result=new Map();
+    for(const n of alternates){
+      let code;try{code=Intl.getCanonicalLocales(n.hreflang)[0];}catch{continue;}
+      const url=httpUrl(n.getAttribute("href"),doc.baseURI);
+      if(!code||code.toLowerCase()==="x-default"||!url||result.has(code))continue;
+      let name=code;try{name=new Intl.DisplayNames([code],{type:"language"}).of(code)||code;}catch{}
+      result.set(code,{url:url.href,name});
+    }
+    let current;try{current=Intl.getCanonicalLocales(doc.documentElement.lang)[0];}catch{}
+    if(![...result.keys()].some(code=>code!==current))return [];
+    if(current&&!result.has(current)){const url=httpUrl(doc.URL,doc.baseURI);if(url)result.set(current,{url:url.href,name:current});}
+    return [...result].map(([code,value])=>({...value,current:code===current}));
+  }

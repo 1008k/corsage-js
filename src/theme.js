@@ -3,7 +3,12 @@ export function createTheme(implementation) {
   const html = document.documentElement;
   const [kind,key] = implementation.split(":");
   const media = kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
-  const paint = () => { for (const host of document.querySelectorAll("web-corsage")) host.style.colorScheme=mode==="auto"?"light dark":mode; };
+  const paint = () => {
+    for (const host of document.querySelectorAll("web-corsage")) {
+      host.style.colorScheme = mode === "auto" ? "light dark" : mode;
+      host.dispatchEvent(new Event("corsage-theme-change"));
+    }
+  };
   let mode;
   if (kind === "attribute") {
     mode = html.getAttribute(key) ?? "auto";

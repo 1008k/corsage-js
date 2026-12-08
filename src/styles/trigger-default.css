@@ -9,6 +9,11 @@
   web-corsage::part(trigger):hover {
     background: color-mix(in srgb, Canvas 90%, CanvasText);
   }
+  web-corsage::part(trigger-status) {
+    background: var(--corsage-background, Canvas);
+    color: var(--corsage-color, CanvasText);
+    font-size: .8rem;
+  }
   web-corsage::part(trigger-busy) {
     opacity: .65;
   }

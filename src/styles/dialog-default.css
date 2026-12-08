@@ -1,4 +1,7 @@
 @layer corsage {
+  web-corsage::part(deferred) {
+    font-size: .8em;
+  }
   web-corsage::part(dialog) {
     font: inherit;
     color: var(--corsage-color, CanvasText);
