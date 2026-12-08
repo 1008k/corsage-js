@@ -13,6 +13,7 @@ Vanilla JavaScriptのES moduleで開発し、Bunで依存の管理・テスト�
 | composition | 候補の検証・正規化、標準項目と独自項目の統合、表示順・グループを決定する。 |
 | component | web-corsageの入口、dialog、イベント、表示更新、操作結果の通知を担当する。 |
 | actions | 共有・コピーなどのユーザー操作を実行する。 |
+| theme | 明示された外観切替方式、選択状態、設定の保存・復元をページ単位で管理する。 |
 
 責務が分離できる範囲で実装し、機能単位のプラグイン基盤やクラス階層は作らない。ファイル分割は実装量に合わせる。
 
@@ -20,7 +21,7 @@ Vanilla JavaScriptのES moduleで開発し、Bunで依存の管理・テスト�
 
 classic script実行中にdocument.currentScriptのdatasetをコピーする。ES moduleのcurrentScriptを前提にしない。defer以外で読み込まれた場合もDOM準備後に初期化する。既に同じコンポーネントが登録・初期化済みなら再読み込みを無視し、先に読み込んだ設定を維持する。別実装とのカスタム要素名の衝突時は上書きしない。
 
-初期化では入口だけを準備する。ダイアログを開くたびに現在のメタデータと設定から項目を構成し、閉じている間の全DOM監視や外部問い合わせは行わない。共有とコピーは操作時のページURLを使用する。
+初期化では入口を準備し、明示された外観連携があれば保存済み設定を可能な限り早く復元する。deferによる読込では初期描画後に外観が切り替わる可能性がある。描画前の適用が必須の場合はサイト自身が外観を管理し、独自項目で連携する。ダイアログを開くたびに現在のメタデータと設定から項目を構成し、閉じている間の全DOM監視や外部問い合わせは行わない。共有とコピーは操作時のページURLを使用する。
 
 初期実装ではコンポーネントごとにダイアログを持つ。複数の入口でダイアログを共有するためのグローバル管理は行わない。切断時は自身が保持するイベント・開閉状態を解放する。
 
@@ -34,7 +35,7 @@ web-corsageはopen Shadow DOM内にボタンとネイティブdialogを持つ。
 
 ## データと外部連携
 
-検出処理はDOMを読み取るだけとし、元のheadやサイトのグローバル設定に書き込まない。初期機能に永続ストレージは不要。JSON-LDは実行せず解析し、DOMは安全なAPIで構成する。アイコンはローカルのSVGまたは自作図形を使用し、素材のライセンスを確認する。
+検出処理はDOMを読み取るだけとする。外観連携を明示した場合に限り、htmlの指定属性・クラス・color-schemeを更新し、選択状態を仕様書のキーで保存する。テーマ制御はページにつき一つとし、複数コンポーネントの表示を同じ状態に同期する。OS設定の変化を監視する必要があるのはクラス方式の自動モードのみとし、それ以外はCSSに委ねる。外観以外の初期機能に永続ストレージは設けない。JSON-LDは実行せず解析し、DOMは安全なAPIで構成する。アイコンはローカルのSVGまたは自作図形を使用し、素材のライセンスを確認する。
 
 ## 検証
 
@@ -47,3 +48,7 @@ Bunのテストで構成、URL検証、メタデータ解析などを確認す�
 - [Web Share API](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share)
 - [Clipboard.writeText](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText)
 - [Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization)
+- [color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/color-scheme)
+- [light-dark()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/light-dark)
+- [Pico CSS color schemes](https://picocss.com/docs/color-schemes)
+- [Tailwind CSS dark mode](https://tailwindcss.com/docs/dark-mode)

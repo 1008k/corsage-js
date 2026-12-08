@@ -22,6 +22,14 @@
 <script src="/corsage.js" defer data-exclude="rss share"></script>
 ```
 
+サイトがhtmlのdata-theme属性によるライト・ダーク切替と、属性なしでのOS設定への追従に対応している場合:
+
+```html
+<script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
+```
+
+クラスやCSS color-schemeによる切替にも対応する。サイトの外観管理をCorsageJSに委ねる場合に指定する。
+
 ヘッダーやフッターなどに配置し、独自機能を追加する場合:
 
 ```html
