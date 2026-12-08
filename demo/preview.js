@@ -1,0 +1,53 @@
+const params = new URLSearchParams(location.search);
+const en = params.get("lang") === "en";
+if (en) {
+  document.documentElement.lang = "en";
+  const alternate = document.querySelector('link[hreflang="en"]');
+  alternate.hreflang = "ja";
+  document.querySelector("#preview-instruction").textContent = "Open using the menu button.";
+  document.querySelector("#help").textContent = "Example custom item destination.";
+  document.querySelector("#terms").textContent = "Example terms of service.";
+}
+const alternateURL = new URL(location.href);
+if (en) alternateURL.searchParams.delete("lang");
+else alternateURL.searchParams.set("lang", "en");
+document.querySelector("link[hreflang]").href = alternateURL.href;
+const placement = params.get("placement");
+const theme = params.get("theme");
+const script = document.createElement("script");
+script.src = "../dist/corsage.js";
+if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
+  script.dataset.theme = theme;
+  if (theme === "class:dark") document.documentElement.classList.add("preview-class");
+}
+if (["top-left", "top-right", "bottom-left"].includes(placement)) {
+  script.dataset.position = placement;
+} else if (placement === "target") {
+  script.dataset.target = "#site-header";
+} else if (placement === "trigger") {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "site-menu";
+  button.textContent = en ? "Site menu" : "サイトメニュー";
+  document.querySelector("#site-header").append(button);
+  script.dataset.trigger = ".site-menu";
+} else if (placement === "element") {
+  const host = document.createElement("web-corsage");
+  if (params.has("custom")) {
+    const link = document.createElement("a");
+    link.dataset.item = "help";
+    link.href = "#help";
+    link.textContent = en ? "Custom item" : "独自項目";
+    host.append(link);
+  }
+  document.querySelector("#site-header").append(host);
+}
+for (const key of ["items", "exclude"]) {
+  if (params.has(key)) script.dataset[key] = params.get(key);
+}
+// Keep the preview on its sample page rather than navigating away from the editor.
+document.addEventListener("click", (event) => {
+  const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+  if (link) event.preventDefault();
+}, true);
+document.head.append(script);
