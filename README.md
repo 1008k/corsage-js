@@ -1,65 +1,71 @@
-# Project Starter
+# CorsageJS
 
-新規プロジェクトの仕様と文書構成を整える `docs-first` テンプレート。
+サイトに、ひと束の便利を。
 
-Templateからリポジトリを生成したら、このタイトルと冒頭の説明はプロジェクトの内容へ書き換える。仕様は `docs/project-spec.md` に目的や要件、完了条件を記入する。方向が未整理なら、同ファイルの初期メモから記入する。
+既存のWebサイトのメタデータとブラウザ標準機能を活用し、共有・購読・フォロー・言語切替などの便利機能をコンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
 
-## Overview
-- 用途: 新規プロジェクトの仕様整理、実装前レビュー、エージェント作業の入口
-- 対象: Webアプリ、モバイルアプリ、ゲーム、CLI、ライブラリなど
+*Little utilities, naturally gathered.*
 
-## Documents
-参照先と読み順は `docs/policy-index.yaml` に従う。
+## 導入イメージ
 
-### Start Here
-- `docs/policy-index.yaml`: 参照ハブ、優先順位、通常読む範囲
-- `docs/project-spec.md`: 要件、非目的、受け入れ条件の正本
+仕様策定段階。以下は初期実装の仕様であり、まだ利用できる配布物はない。
 
-### Task References
-- `docs/rules-coding.md`: 実装判断の最小ルール
-- `docs/rules-ux.md`: UI/UX判断基準
-- `docs/rules-writing.md`: 文書表記ルール
+配布資産一式を配置し、スクリプトを読み込むだけで、画面右下に三点リーダーのボタンが表示される。内部モジュールは必要時に自動取得する。
 
-### Optional References
-- `DESIGN.md`: UIや体験を持つ案件のデザイン方向テンプレート
-- `ARCHITECTURE.md`: 実装構造、責務分割、依存関係の整理先
-- `docs/project-history.md`: 将来の設計理解に役立つ判断理由を残す補助文書
+```html
+<script src="/corsage.js" defer></script>
+```
 
-Changelog、移行ガイド、FAQなどは標準では作らず、利用者への案内が必要になった時に用意する。バージョン配布ではrelease note、継続デプロイ型ではGitHubのIssue / Pull Request / Git履歴など、提供形態に合う記録方法を選ぶ。新たな文書は必要に応じて `docs/policy-index.yaml` に登録する。
+一部の機能を除外する場合:
 
-### Shared Reference
-共有リファレンスの参照は `AGENTS.md` に従う。開発やContributionに必要なプロジェクト固有の手順・制約は、READMEまたは `CONTRIBUTING.md` に記載する。
+```html
+<script src="/corsage.js" defer data-exclude="rss share"></script>
+```
 
-## How To Start
+サイトがhtmlのdata-theme属性によるライト・ダーク切替と、属性なしでのOS設定への追従に対応している場合:
 
-決定事項は `docs/project-spec.md` にまとめ、未決事項と分ける。補助文書は必要な項目から記入する。
+```html
+<script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
+```
 
-UIや体験の方向を継続して共有する価値がある場合は `DESIGN.md` を使う。実装スタックや構成に応じた整理が必要なら、技術固有のルールを `docs/rules-coding.md`、実装構造や責務分割を `ARCHITECTURE.md` に記載する。実装スタックや外部ツールは固定しない。
+クラスやCSS color-schemeによる切替にも対応する。サイトの外観管理をCorsageJSに委ねる場合に指定する。
 
-公開向けの紹介文やCTAは、必要になった時点の仕様・実装に基づいて作成する。
+ヘッダーやフッターなどに配置し、独自機能を追加する場合:
 
-GitHubでは調査・未決事項をIssue、変更・レビュー履歴をPull Requestに残す。現行仕様は正本文書へ反映し、長期的な判断理由は必要に応じて `docs/project-history.md` に残す。独立したADRや作業trackは標準では作らない。
+```html
+<script src="/corsage.js" defer></script>
+<web-corsage>
+  <button type="button" data-item="privacy" id="privacy-settings">
+    プライバシー設定
+  </button>
+</web-corsage>
+```
 
-作業の基本的な流れ:
+独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
-1. **開始**: 作業の目的と完了状態を把握する。背景や未決事項の記録が必要ならIssueへ残す。
-2. **作業**: 完了条件に直結する最小の次手を進める。自分だけでは解決できない判断や確認が必要な場合、権限不足、想定外の影響がある場合は中断する。
-3. **完了**: 必要な確認を実行し、Pull Requestと正本文書へ必要な内容を反映して、`結果`、`確認`、必要な場合だけ `残件` を報告する。
+## スタイルのカスタマイズ
 
-## Optional Templates
+通常版はデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。
 
-必要な実装だけを取り込む。[デプロイテンプレート](templates/deploy/README.md) は任意利用の実装例であり、採用しない場合は templates/ を削除してよい。
+```html
+<script src="/corsage.js" defer></script>
+<link rel="stylesheet" href="/custom.css">
+```
 
-## Agent Workflow
-リポジトリ側のAIエージェント入口はルートの `AGENTS.md` に統一する。エージェントは `AGENTS.md` から `docs/policy-index.yaml` を解決し、通常の読み順へ作業内容に対応する参照先を加える。
+初期リリースは通常版のみとし、デフォルトの使い勝手と外観を作り込む。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
 
-`AGENTS.md` を自動で読まないエージェントには、ユーザー環境側で参照を設定する。転送専用のツール別入口ファイルは追加しない。
+## 特徴
 
-## Maintenance Notes
-- READMEには理解と着手に必要な入口情報を置き、仕様詳細は `docs/project-spec.md` に集約する。
-- 実装を追加したら、セットアップ、実行、テスト、ビルド手順をこのREADMEに追記する。
-- `ARCHITECTURE.md` を使っている場合は、記載した実装構造の変更に合わせて更新する。
-- 作業履歴やレビュー履歴はIssue / Pull Requestへ委ね、repo内へ同じ内容を重複保存しない。
-- `docs/project-history.md` は長期的な判断理由を中心とし、日報・作業計画・PR要約の置き場所にしない。
-- ツール固有のローカル状態はリポジトリへ残さず、必要な履歴はGitから追跡する。
-- 文書を変更したら、関連する参照先と `docs/policy-index.yaml` の登録・読み順が実際の文書構成と合っているか確認する。
+- HTMLメタデータを二重管理せず、利用可能な機能を自動構成する。
+- CMSやフレームワークに依存しない。
+- 初期ロードを小さく保ち、補助機能を必要時に読み込む。
+- 自身の配布資産の取得を除き、表示や検出のための外部通信・計測を行わない。
+
+## 開発文書
+
+- [プロジェクト仕様](docs/project-spec.md)
+- [デザイン方針](DESIGN.md)
+- [アーキテクチャ](ARCHITECTURE.md)
+- [設計判断の履歴](docs/project-history.md)
+
+開発時の参照先は[policy-index.yaml](docs/policy-index.yaml)および[AGENTS.md](AGENTS.md)に従う。実装追加時にセットアップ・テスト・ビルド手順を追記する。
