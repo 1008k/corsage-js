@@ -1,14 +1,62 @@
-:host{display:inline-block;position:relative;vertical-align:middle}
-:host([data-corsage-position]){position:fixed;z-index:1000}
-:host([data-corsage-position^="bottom"]){bottom:calc(var(--corsage-offset,1rem) + env(safe-area-inset-bottom,0px))}
-:host([data-corsage-position^="top"]){top:calc(var(--corsage-offset,1rem) + env(safe-area-inset-top,0px))}
-:host([data-corsage-position$="right"]){right:calc(var(--corsage-offset,1rem) + env(safe-area-inset-right,0px))}
-:host([data-corsage-position$="left"]){left:calc(var(--corsage-offset,1rem) + env(safe-area-inset-left,0px))}
-button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;cursor:pointer;font:inherit}
-button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-svg{width:var(--corsage-icon-size,1.25rem);height:var(--corsage-icon-size,1.25rem)}
-[data-trigger-status]{position:absolute;right:0;top:100%;width:max-content;max-width: min(16rem,80vw);background:Canvas;color:CanvasText;font-size:.8rem}
-[data-trigger-status]:empty{display:none}
-:host([data-corsage-position^="bottom"]) [data-trigger-status]{top:auto;bottom:100%}
+:host {
+  display: inline-block;
+  position: relative;
+  vertical-align: middle;
+}
+:host([data-corsage-position]) {
+  position: fixed;
+  z-index: 1000;
+}
+:host([data-corsage-position^="bottom"]) {
+  bottom: calc(var(--corsage-offset, 1rem) + env(safe-area-inset-bottom, 0px));
 
-:host([data-corsage-position$="left"]) [data-trigger-status]{left:0;right:auto}
+  [data-trigger-status] {
+    top: auto;
+    bottom: 100%;
+  }
+}
+:host([data-corsage-position^="top"]) {
+  top: calc(var(--corsage-offset, 1rem) + env(safe-area-inset-top, 0px));
+}
+:host([data-corsage-position$="right"]) {
+  right: calc(var(--corsage-offset, 1rem) + env(safe-area-inset-right, 0px));
+}
+:host([data-corsage-position$="left"]) {
+  left: calc(var(--corsage-offset, 1rem) + env(safe-area-inset-left, 0px));
+
+  [data-trigger-status] {
+    left: 0;
+    right: auto;
+  }
+}
+button[part~="trigger"] {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+svg[part~="icon-trigger"] {
+  width: var(--corsage-icon-size, 1.25rem);
+  height: var(--corsage-icon-size, 1.25rem);
+}
+[data-trigger-status] {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: max-content;
+  max-width: min(16rem, 80vw);
+  background: Canvas;
+  color: CanvasText;
+  font-size: .8rem;
+
+  &:empty {
+    display: none;
+  }
+}

@@ -2,7 +2,7 @@ import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
 (() => {
   const script = document.currentScript;
-  if (!script?.src || customElements.get("web-corsage") || !globalThis.HTMLDialogElement?.prototype.showModal || !globalThis.HTMLSlotElement?.prototype.assign || !globalThis.CSSStyleSheet?.prototype.replaceSync || !("adoptedStyleSheets" in document)) return;
+  if (!script?.src || !globalThis.customElements || customElements.get("web-corsage") || !globalThis.HTMLDialogElement?.prototype.showModal || !globalThis.HTMLSlotElement?.prototype.assign || !globalThis.CSSStyleSheet?.prototype.replaceSync || !("adoptedStyleSheets" in document) || !globalThis.CSS?.supports("selector(&)") || !CSS.supports("color", "color-mix(in srgb, black, white)")) return;
   const settings = { ...script.dataset };
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);

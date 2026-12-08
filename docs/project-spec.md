@@ -173,9 +173,23 @@ data-itemsとdata-excludeはtheme行の表示を制御する。明示された�
 - メタデータや属性を信頼済みHTMLとして挿入しない。生成するリンクはHTTP(S)に限定し、認証情報を含むURLや無効値を除外する。
 - 外部リンク、フィード、共有先への通信はユーザーの操作時に限る。第三者favicon・フォント・外部画像は自動取得しない。
 - 不正JSON-LD、非対応API、操作失敗は他の機能に波及させない。
-- 対象は共有基準のBrowserslist defaults相当の現行ブラウザ。dialogなど必須機能の非対応時は安全に何も表示しない。JavaScript無効時に元のサイトを妨げない。
+- 対応ブラウザは次節で定義する。JavaScript無効時や必須機能がない場合も元のサイトを妨げない。
 - 初期UIは日本語と英語。html langの主要言語がjaなら日本語、それ以外は英語とする。
 - 総合UIフレームワーク、汎用ナビゲーション生成、SNS別シェアボタン群の常設、CMP、分析基盤、アクセシビリティ修復オーバーレイ、WCAG準拠保証は対象外。
+
+### 対応ブラウザ
+
+初期版の設計上の最低対応バージョンは以下とする。現行の主要ブラウザを対象とし、公開前に実ブラウザで主要導線を検証する。
+
+| ブラウザ | 最低バージョン |
+| --- | --- |
+| Chrome / Edge / Chrome for Android | 120 |
+| Firefox / Firefox for Android | 117 |
+| Safari / iOS Safari | 17.2 |
+
+基準は[CSS Nestingの緩和構文](https://developer.chrome.com/blog/css-nesting-relaxed-syntax-update)と、[手動slot割り当て](https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/assign)、Constructable Stylesheets、ネイティブdialogなどの使用機能による。上記は設計目標であり、最低バージョンでの動作確認済みを意味しない。WebViewやその他のブラウザは個別保証しない。
+
+必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。Polyfillや旧ブラウザ向け別ビルドは提供しない。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
 
 ## 6. 受け入れ条件
 
