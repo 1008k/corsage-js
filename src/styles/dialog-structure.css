@@ -1,0 +1,24 @@
+dialog{box-sizing:border-box;max-width:calc(100% - 2rem);width:min(26rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+dialog button,dialog a{font:inherit;min-height:44px;box-sizing:border-box}
+dialog button{cursor:pointer}
+dialog button:focus-visible,dialog a:focus-visible,dialog select:focus-visible,dialog input:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:var(--corsage-gap,.5rem)}
+.actions button,.actions a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;gap:.35rem}
+.settings{display:grid;gap:var(--corsage-gap,.5rem)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.item select{max-width:100%;font:inherit}
+dialog svg{width:var(--corsage-icon-size,1.25rem);height:var(--corsage-icon-size,1.25rem);flex:none}
+dialog input{width:100%;box-sizing:border-box;font:inherit}
+dialog [role=status]:empty{display:none}
+::slotted([data-item]){max-width:100%}
+
+dialog [hidden]{display:none}
+dialog .item > span{display:inline-flex;align-items:center;gap:.5rem}
+dialog .theme-choices{display:flex;gap:.25rem}
+dialog .theme-choices button{display:grid;place-items:center;min-width:44px}
+dialog .settings a{display:flex;align-items:center;gap:.5rem}
+dialog .deferred{font-size:.8em;align-self:center}
+dialog::backdrop{background:#0005}
+dialog select{min-height:44px}
+dialog .actions a{overflow-wrap:anywhere}

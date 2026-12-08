@@ -2,7 +2,8 @@ const modes = ["light","dark","auto"];
 export function createTheme(implementation) {
   const html = document.documentElement;
   const [kind,key] = implementation.split(":");
-  const media = matchMedia("(prefers-color-scheme: dark)");
+  const media = kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const paint = () => { for (const host of document.querySelectorAll("web-corsage")) host.style.colorScheme=mode==="auto"?"light dark":mode; };
   let mode;
   if (kind === "attribute") {
     mode = html.getAttribute(key) ?? "auto";
@@ -20,12 +21,13 @@ export function createTheme(implementation) {
       applyClass();
       if (mode === "auto") media.addEventListener("change",applyClass);
     } else html.style.colorScheme = mode === "auto" ? "light dark" : mode;
+    paint();
   }
   try {
     const saved = JSON.parse(localStorage.getItem("corsage:theme"));
     if (saved?.implementation === implementation && modes.includes(saved.mode)) apply(saved.mode);
   } catch {}
-  return { get mode(){return mode;}, set(next) {
+  return { get mode(){return mode;}, sync(host){host.style.colorScheme=mode==="auto"?"light dark":mode;}, set(next) {
     if (!modes.includes(next)) return;
     apply(next);
     try { localStorage.setItem("corsage:theme",JSON.stringify({implementation,mode})); } catch {}

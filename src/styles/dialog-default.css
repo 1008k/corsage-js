@@ -1,0 +1,10 @@
+@layer corsage{web-corsage::part(dialog){font:inherit;color:var(--corsage-color,CanvasText);background:var(--corsage-background,Canvas);border:1px solid var(--corsage-border-color,GrayText);border-radius:var(--corsage-border-radius, .75rem);box-shadow:var(--corsage-shadow,0 10px 40px #0003);padding:1rem}
+web-corsage::part(header){margin-bottom:.75rem}
+web-corsage::part(actions){margin-block:.5rem 1rem}
+web-corsage::part(action),web-corsage::part(close),web-corsage::part(item){color:inherit;background:transparent;border:0;border-radius:.4rem;text-decoration:none}
+web-corsage::part(action):hover,web-corsage::part(close):hover{background:color-mix(in srgb,Canvas 90%,CanvasText)}
+web-corsage::part(settings){padding-top:.5rem}
+web-corsage::part(theme-option){background:transparent;color:inherit;border:1px solid transparent;border-radius:.4rem}
+web-corsage::part(theme-selected){border-color:var(--corsage-accent,currentColor);background:color-mix(in srgb,Canvas 85%,CanvasText)}
+}
+

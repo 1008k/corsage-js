@@ -6,13 +6,14 @@ export function httpUrl(value, base) {
   } catch { return null; }
 }
 export function links(doc, rel) {
-  return [...doc.head.querySelectorAll("link[rel]")].filter(node => node.relList.contains(rel));
+  return [...doc.head.querySelectorAll("link[rel]")].filter(node => node.rel.toLowerCase().split(/\s+/).includes(rel));
 }
 export function canonical(doc) {
   return links(doc,"canonical").map(n => httpUrl(n.getAttribute("href"),doc.baseURI)).find(Boolean) || httpUrl(doc.URL,doc.baseURI);
 }
 export function googleUrl(host) {
-  if (!host.includes(".") || /^(?:\d+\.){3}\d+$/.test(host) || /(?:^|\.)(?:localhost|local|test|invalid|example)$/.test(host)) return null;
+  host = host.toLowerCase().replace(/\.$/,"");
+  if (!host.includes(".") || host.includes(":") || /^(?:\d+\.){3}\d+$/.test(host) || /(?:^|\.)(?:localhost|local|test|invalid|example)$/.test(host)) return null;
   const url = new URL("https://www.google.com/preferences/favorites");
   url.searchParams.set("q",host);
   return url.href;

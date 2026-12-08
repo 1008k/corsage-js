@@ -1,0 +1,5 @@
+@layer corsage{web-corsage::part(trigger){background:var(--corsage-background,Canvas);color:var(--corsage-color,CanvasText);border:1px solid var(--corsage-border-color,GrayText);border-radius:var(--corsage-border-radius, .75rem);box-shadow:var(--corsage-shadow,0 2px 10px #0002)}
+web-corsage::part(trigger):hover{background:color-mix(in srgb,Canvas 90%,CanvasText)}
+web-corsage::part(trigger-busy){opacity:.65}
+}
+

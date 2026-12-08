@@ -7,7 +7,7 @@ for (const [entry, outdir, format] of [
   ["src/theme.js", "dist/modules", "esm"],
   ["src/social.js", "dist/modules", "esm"],
 ]) {
-  const result = await Bun.build({ entrypoints: [entry], outdir, format, target: "browser", minify: true });
+  const result = await Bun.build({ entrypoints: [entry], outdir, format, target: "browser", loader: { ".css": "text" }, minify: true });
   if (!result.success) throw new Error(result.logs.map(String).join("\n"));
   for (const file of result.outputs) console.log(file.path, file.size, "bytes");
 }
