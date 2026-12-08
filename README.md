@@ -43,6 +43,16 @@
 
 独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
+## 配布予定
+
+公開後はjsDelivrからバージョンを固定して読み込めるようにする。以下は予定のURL形式であり、現時点では未公開。
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
+```
+
+GitHub ReleasesのZIPによる自己ホストにも対応する予定。デモはGitHub Pages、製品紹介はhappas.jpに掲載する。初回リリースのバージョンや公開日は未確定。詳細は[公開・配布方針](docs/project-spec.md#公開配布方針)を参照。
+
 ## 対応ブラウザ
 
 Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を初期版の設計目標とする。実機確認は公開前に行う。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
@@ -84,7 +94,7 @@ bun run dev
 
 `bun lint` は使用中の安定版で利用可能と確認できた段階で導入する。`bun check` は型検査であり、現状のJavaScriptプロジェクトでは必須にしない。
 
-`http://127.0.0.1:4173/` でデモを確認する。配布する際は `dist/` 一式を同じディレクトリ構成で配置する。生成物はGit管理しない。
+`http://127.0.0.1:4173/` でデモを確認する。配布する際は `dist/` 一式を同じディレクトリ構成で配置する。通常の開発ブランチでは生成物をGit管理しない。
 
 ## CI
 
