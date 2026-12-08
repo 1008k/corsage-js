@@ -49,13 +49,19 @@ try {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   })()`);
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "24px");
-  assert.equal(await view.evaluate('document.querySelector("#custom-css").value.includes("--corsage-border-radius: 24px;")'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-border-radius: 24px;")'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#preview").contentWindow.getComputedStyle(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")).borderTopLeftRadius'), "24px");
   await view.evaluate('document.querySelector("#reset-customizer").click()');
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "");
-  assert.equal(await view.evaluate('document.querySelector("#copy-css").disabled'), true);
+  await view.evaluate(`(() => {
+    const input = document.getElementById("--corsage-icon-size");
+    input.value = "large";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.getElementById("--corsage-icon-size").getAttribute("aria-invalid")'), "true");
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-icon-size")'), false);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
@@ -64,9 +70,14 @@ try {
     const theme = document.querySelector("#theme-mode");
     theme.value = "color-scheme";
     theme.dispatchEvent(new Event("change", { bubbles: true }));
-    document.querySelector("#exclude-options input[value=rss]").click();
+    const exclude = document.querySelector("#exclude-options select[data-item=rss]");
+    exclude.value = "exclude";
+    exclude.dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "top-left"');
+  await until('document.querySelector("#open-preview")?.disabled === false');
+  assert.equal(await view.evaluate('Boolean(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")?.open)'), false);
+  await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);

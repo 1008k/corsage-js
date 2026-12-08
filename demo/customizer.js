@@ -1,11 +1,11 @@
 const variables = [
-  ["background", "背景色", "background-color", "Canvas", "#ffffff"],
+  ["background", "背景色", "background", "Canvas", "#ffffff"],
   ["color", "文字・アイコン色", "color", "CanvasText", "#222222"],
   ["accent", "強調色", "color", "currentColor", "#4477aa"],
   ["border-color", "境界色", "border-top-color", "GrayText", "#888888"],
   ["border-radius", "角丸", "border-radius", ".75rem"],
   ["shadow", "影", "box-shadow", "0 10px 40px #0003"],
-  ["icon-size", "アイコンサイズ", "font-size", "1.25rem"],
+  ["icon-size", "アイコンサイズ", "width", "1.25rem"],
   ["gap", "項目間隔", "gap", ".5rem"],
   ["offset", "固定配置の余白", "padding-top", "1rem"],
   ["backdrop", "モーダル背景色", "background-color", "#0005", "#000000"],
@@ -14,9 +14,8 @@ const variables = [
 const form = document.querySelector("#customizer-fields");
 const preview = document.querySelector("#preview");
 const openButton = document.querySelector("#open-preview");
-const output = document.querySelector("#custom-css");
-const copyButton = document.querySelector("#copy-css");
-const status = document.querySelector("#copy-status");
+const previewStatus = document.querySelector("#preview-status");
+const values = new Map();
 const fields = [];
 const integration = document.querySelector("#integration-fields");
 const placement = document.querySelector("#placement");
@@ -29,11 +28,10 @@ const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const ids = ["share", "copy", "google", "rss", "social", "language", "theme", "privacy", "terms", "help"];
 const tokens = value => [...new Set(value.trim().split(/\s+/).filter(id => ids.includes(id)))];
-const itemChecks = new Map();
 const excludeChecks = new Map();
-let reopenPreview = false;
 let previewURL = new URL("./preview.html", location.href).href;
 let previewTimer;
+let loadTimer;
 
 function getPreviewDocument() {
   try {
@@ -60,7 +58,7 @@ function settings() {
     attributes["data-items"] = tokens(items.value).join(" ");
     params.set("items", attributes["data-items"]);
   }
-  const excluded = ids.filter(id => excludeChecks.get(id)?.checked);
+  const excluded = ids.filter(id => excludeChecks.get(id)?.value === "exclude");
   if (excluded.length) {
     attributes["data-exclude"] = excluded.join(" ");
     params.set("exclude", attributes["data-exclude"]);
@@ -76,18 +74,16 @@ function renderIntegration() {
   const element = placement.value === "element"
     ? "\n<web-corsage>" + (customItem.checked ? '\n  <a data-item="help" href="#help">独自項目</a>\n' : "") + "</web-corsage>"
     : "";
-  integrationCode.value = script + element + (values.size ? "\n<style>\n" + output.value + "\n</style>" : "");
+  const css = fields.filter(({ name }) => values.has(name))
+    .map(({ name }) => "  " + name + ": " + values.get(name) + ";").join("\n");
+  integrationCode.value = script + element + (css ? "\n<style>\nweb-corsage {\n" + css + "\n}\n</style>" : "");
   integrationStatus.textContent = "";
 }
 
 function syncItemControls() {
-  const selected = tokens(items.value);
   items.disabled = !useItems.checked;
   customRow.hidden = placement.value !== "element";
-  for (const [id, check] of itemChecks) {
-    check.disabled = !useItems.checked;
-    check.checked = selected.includes(id);
-  }
+
 }
 
 function changeSettings() {
@@ -100,44 +96,33 @@ function changeSettings() {
     const url = new URL("./preview.html", location.href);
     url.search = params.toString();
     if (url.href === previewURL) return;
-    reopenPreview ||= Boolean(getPreviewDocument()?.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open);
     previewURL = url.href;
-    openButton.disabled = true;
+    startLoading();
     preview.src = previewURL;
   }, 150);
 }
 
-function addCheck(container, id, map) {
+const labels = ["共有", "URLコピー", "Googleのお気に入り", "RSS / Atom", "SNSフォロー", "言語切替", "外観切替", "プライバシー", "利用規約", "独自項目"];
+for (const [index, id] of ids.entries()) {
   const label = document.createElement("label");
-  const check = document.createElement("input");
-  check.type = "checkbox";
-  check.value = id;
-  label.append(check, id);
-  container.append(label);
-  map.set(id, check);
-  return check;
-}
-
-for (const id of ids) {
-  const check = addCheck(document.querySelector("#item-options"), id, itemChecks);
-  check.addEventListener("change", () => {
-    const selected = tokens(items.value).filter(value => value !== id);
-    if (check.checked) selected.push(id);
-    items.value = selected.join(" ");
-    changeSettings();
-  });
-  addCheck(document.querySelector("#exclude-options"), id, excludeChecks);
+  label.textContent = labels[index] + " (" + id + ")";
+  const select = document.createElement("select");
+  select.setAttribute("aria-label", labels[index] + "の表示設定");
+  select.dataset.item = id;
+  select.append(new Option("自動", "auto"), new Option("除外", "exclude"));
+  label.append(select);
+  document.querySelector("#exclude-options").append(label);
+  excludeChecks.set(id, select);
 }
 integration.addEventListener("submit", event => event.preventDefault());
 integration.addEventListener("change", changeSettings);
 items.addEventListener("input", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
+  resetStyles();
   changeSettings();
 });
 syncItemControls();
-
-const values = new Map();
 
 function apply() {
   const roots = [document.documentElement, getPreviewDocument()?.documentElement];
@@ -148,19 +133,13 @@ function apply() {
       else root.style.removeProperty(name);
     }
   }
-  output.value = values.size
-    ? "web-corsage {\n" + fields.filter(({ name }) => values.has(name))
-        .map(({ name }) => "  " + name + ": " + values.get(name) + ";").join("\n") + "\n}"
-    : "/* 標準スタイルを使用 */";
-  copyButton.disabled = !values.size;
-  status.textContent = "";
   renderIntegration();
 }
 
 function update(field) {
   const value = field.input.value.trim();
   // Reject declaration delimiters rather than exporting multiple CSS declarations.
-  const valid = !value || (!/[;{}<>]/.test(value) && !/\/\*|\*\//.test(value) && CSS.supports(field.property, value));
+  const valid = !value || (!/[;{}<>]/.test(value) && !/\/\*|\*\//.test(value) && CSS.supports(field.property, value) && (field.name !== "--corsage-icon-size" || CSS.supports("height", value)) && (field.name !== "--corsage-offset" || CSS.supports("top", "calc(" + value + " + 0px)")));
   field.input.setAttribute("aria-invalid", String(!valid));
   field.error.hidden = valid;
   if (value && valid) values.set(field.name, value);
@@ -213,7 +192,7 @@ for (const [id, label, property, placeholder, color] of variables) {
 }
 
 form.addEventListener("submit", (event) => event.preventDefault());
-document.querySelector("#reset-customizer").addEventListener("click", () => {
+function resetStyles() {
   form.reset();
   values.clear();
   for (const field of fields) {
@@ -223,31 +202,38 @@ document.querySelector("#reset-customizer").addEventListener("click", () => {
     if (field.picker) field.picker.value = variables.find(([id]) => "--corsage-" + id === field.name)[4];
   }
   apply();
-});
+}
+document.querySelector("#reset-customizer").addEventListener("click", resetStyles);
 
 function openPreview() {
   const root = getPreviewDocument()?.querySelector("web-corsage")?.shadowRoot;
   if (!root?.querySelector("dialog")?.open) root?.querySelector('[part~="trigger"]')?.click();
 }
 
-async function previewReady() {
+function startLoading() {
+  clearTimeout(loadTimer);
+  openButton.disabled = true;
+  previewStatus.textContent = "プレビューを読み込み中…";
+  loadTimer = setTimeout(() => {
+    previewStatus.textContent = "プレビューを読み込めませんでした。再読み込みしてください。";
+  }, 10000);
+}
+
+function previewReady() {
   const doc = getPreviewDocument();
   if (!doc) return;
-  const frame = doc.defaultView;
-  await frame.customElements.whenDefined("web-corsage");
-  if (doc !== getPreviewDocument()) return;
+  clearTimeout(loadTimer);
+  if (!doc.querySelector("web-corsage")?.shadowRoot) {
+    previewStatus.textContent = "プレビューを利用できません。対応ブラウザで再読み込みしてください。";
+    return;
+  }
   apply();
   openButton.disabled = false;
-  if (reopenPreview) {
-    reopenPreview = false;
-    openPreview();
-  }
+  previewStatus.textContent = "";
 }
-preview.addEventListener("load", () => {
-  openButton.disabled = true;
-  void previewReady();
-});
-if (getPreviewDocument()?.readyState === "complete") void previewReady();
+preview.addEventListener("load", previewReady);
+startLoading();
+if (getPreviewDocument()?.readyState === "complete") previewReady();
 openButton.addEventListener("click", openPreview);
 
 async function copyCode(source, message, label) {
@@ -260,6 +246,5 @@ async function copyCode(source, message, label) {
     message.textContent = label + "を選択しました。手動でコピーしてください。";
   }
 }
-copyButton.addEventListener("click", () => copyCode(output, status, "CSS"));
 document.querySelector("#copy-integration").addEventListener("click", () => copyCode(integrationCode, integrationStatus, "導入コード"));
 apply();
