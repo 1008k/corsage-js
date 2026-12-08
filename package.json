@@ -5,7 +5,14 @@
   "type": "module",
   "scripts": {
     "build": "bun scripts/build.js",
+    "dev": "bun run build && bun scripts/serve.js",
+    "format": "bun fmt src scripts tests demo package.json",
     "test": "bun test",
-    "dev": "bun scripts/serve.js"
-  }
+    "check": "bun test && bun run build",
+    "test:browser": "bun run build && bun scripts/smoke.js"
+  },
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "packageManager": "bun@1.4.5"
 }

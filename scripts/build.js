@@ -9,5 +9,8 @@ for (const [entry, outdir, format] of [
 ]) {
   const result = await Bun.build({ entrypoints: [entry], outdir, format, target: "browser", loader: { ".css": "text" }, minify: true });
   if (!result.success) throw new Error(result.logs.map(String).join("\n"));
-  for (const file of result.outputs) console.log(file.path, file.size, "bytes");
+  for (const file of result.outputs) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    console.log(file.path, `${file.size} B`, `(gzip ${Bun.gzipSync(bytes).byteLength} B)`);
+  }
 }
