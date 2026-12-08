@@ -43,6 +43,24 @@
 
 独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
+## スタイルのカスタマイズ
+
+通常版はデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。
+
+```html
+<script src="/corsage.js" defer></script>
+<link rel="stylesheet" href="/custom.css">
+```
+
+デフォルトの装飾を使用しない場合はCore版を使う。
+
+```html
+<script src="/corsage-core.js" defer></script>
+<link rel="stylesheet" href="/my-skin.css">
+```
+
+デフォルトスタイルだけを別途読み込む場合は、Core版と `corsage.css` を組み合わせる。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
+
 ## 特徴
 
 - HTMLメタデータを二重管理せず、利用可能な機能を自動構成する。
