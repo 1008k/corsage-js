@@ -1,0 +1,7 @@
+import {test,expect} from "bun:test";
+import {httpUrl,googleUrl,compose} from "../src/discovery.js";
+import {classify} from "../src/social.js";
+test("URL safety",()=>{expect(httpUrl("javascript:alert(1)","https://example.com")).toBeNull();expect(httpUrl("https://a:b@example.com")).toBeNull();expect(httpUrl("/feed","https://example.com").href).toBe("https://example.com/feed");});
+test("Google local host exclusion",()=>{expect(googleUrl("localhost")).toBeNull();expect(googleUrl("127.0.0.1")).toBeNull();expect(googleUrl("example.com")).toContain("q=example.com");});
+test("composition respects replacement and exclusion",()=>{const node={getAttribute:key=>key==="data-item"?"copy":null};expect(compose({items:"copy copy unknown share",exclude:"share"},[node])).toEqual([{id:"copy",node,group:"actions"}]);expect(compose({items:""},[])).toEqual([]);});
+test("profile paths and host boundaries",()=>{expect(classify(new URL("https://instagram.com/example/")).id).toBe("instagram");expect(classify(new URL("https://instagram.com/p/123"))).toBeNull();expect(classify(new URL("https://instagram.com.evil.test/example"))).toBeNull();});

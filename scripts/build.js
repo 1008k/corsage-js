@@ -1,0 +1,13 @@
+import { mkdir, rm } from "node:fs/promises";
+await rm("dist", { recursive: true, force: true });
+await mkdir("dist/modules", { recursive: true });
+for (const [entry, outdir, format] of [
+  ["src/corsage.js", "dist", "iife"],
+  ["src/dialog.js", "dist/modules", "esm"],
+  ["src/theme.js", "dist/modules", "esm"],
+  ["src/social.js", "dist/modules", "esm"],
+]) {
+  const result = await Bun.build({ entrypoints: [entry], outdir, format, target: "browser", minify: true });
+  if (!result.success) throw new Error(result.logs.map(String).join("\n"));
+  for (const file of result.outputs) console.log(file.path, file.size, "bytes");
+}

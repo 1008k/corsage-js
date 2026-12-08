@@ -1,0 +1,27 @@
+const paths = {
+  share:"M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7",
+  copy:"M9 9h11v11H9zM15 9V4H4v11h5",
+  google:"M12 3v18M3 12h18M5 5l14 14M19 5 5 19",
+  rss:"M4 5a15 15 0 0 1 15 15M4 12a8 8 0 0 1 8 8M4 19h1v1H4z",
+  link:"M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2m3 6a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+  close:"m6 6 12 12M18 6 6 18",
+  language:"M3 5h12M9 3v2M5 8c1 4 4 7 8 9m0-12C12 11 8 15 3 17m11 4 4-10 4 10m-6-3h4",
+  theme:"M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z",
+  privacy:"M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z",
+  terms:"M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"
+};
+export function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("part","icon icon-"+id);
+  svg.setAttribute("aria-hidden","true");
+  const path = document.createElementNS(svg.namespaceURI,"path");
+  path.setAttribute("d",paths[id] || paths.link);
+  path.setAttribute("fill","none");
+  path.setAttribute("stroke","currentColor");
+  path.setAttribute("stroke-width","1.8");
+  path.setAttribute("stroke-linecap","round");
+  path.setAttribute("stroke-linejoin","round");
+  svg.append(path);
+  return svg;
+}
