@@ -20,8 +20,6 @@ const english = {
   "外観切替": "Appearance",
   "プライバシー": "Privacy",
   "利用規約": "Terms of service",
-  "自動": "Auto",
-  "除外": "Exclude",
   "無効なCSS値です。標準値を使用します。": "Invalid CSS value. Using the default.",
   "プレビューを読み込み中…": "Loading preview…",
   "プレビューを読み込めませんでした。再読み込みしてください。": "Could not load preview. Reload the page.",
@@ -52,14 +50,13 @@ const integration = document.querySelector("#integration-fields");
 const placement = document.querySelector("#placement");
 const themeMode = document.querySelector("#theme-mode");
 const useItems = document.querySelector("#use-items");
-const items = document.querySelector("#items");
+const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
 const customRow = document.querySelector("#custom-item-row");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const ids = ["share", "copy", "google", "rss", "social", "language", "theme", "privacy", "terms", "help"];
-const tokens = value => [...new Set(value.trim().split(/\s+/).filter(id => ids.includes(id)))];
-const excludeChecks = new Map();
+const itemChecks = new Map();
 let previewURL = new URL(preview.getAttribute("src"), location.href).href;
 let previewLanguage = ja ? "ja" : "en";
 let previewTimer;
@@ -88,15 +85,10 @@ function settings() {
     params.set("theme", themeMode.value);
   }
   if (useItems.checked) {
-    attributes["data-items"] = tokens(items.value).join(" ");
+    attributes["data-items"] = ids.filter(id => itemChecks.get(id).checked && (id !== "help" || hasCustomItem())).join(" ");
     params.set("items", attributes["data-items"]);
   }
-  const excluded = ids.filter(id => excludeChecks.get(id)?.value === "exclude");
-  if (excluded.length) {
-    attributes["data-exclude"] = excluded.join(" ");
-    params.set("exclude", attributes["data-exclude"]);
-  }
-  if (placement.value === "element" && customItem.checked) params.set("custom", "1");
+  if (hasCustomItem()) params.set("custom", "1");
   return { attributes, params };
 }
 
@@ -113,11 +105,16 @@ function renderIntegration() {
   integrationStatus.textContent = "";
 }
 
-function syncItemControls() {
-  items.disabled = !useItems.checked;
-  customRow.hidden = placement.value !== "element";
-  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
+function hasCustomItem() {
+  return placement.value === "element" && customItem.checked;
+}
 
+function syncItemControls() {
+  itemOptions.hidden = !useItems.checked;
+  customRow.hidden = placement.value !== "element";
+  const help = itemChecks.get("help");
+  help.closest("label").hidden = !hasCustomItem();
+  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
 }
 
 function changeSettings() {
@@ -140,18 +137,16 @@ function changeSettings() {
 const labels = [t("共有"), t("URLコピー"), t("Googleのお気に入り"), "RSS / Atom", t("SNSフォロー"), t("言語切替"), t("外観切替"), t("プライバシー"), t("利用規約"), t("独自項目")];
 for (const [index, id] of ids.entries()) {
   const label = document.createElement("label");
-  label.textContent = labels[index] + " (" + id + ")";
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", ja ? labels[index] + "の表示設定" : labels[index] + " display setting");
-  select.dataset.item = id;
-  select.append(new Option(t("自動"), "auto"), new Option(t("除外"), "exclude"));
-  label.append(select);
-  document.querySelector("#exclude-options").append(label);
-  excludeChecks.set(id, select);
+  const check = document.createElement("input");
+  check.type = "checkbox";
+  check.dataset.item = id;
+  check.defaultChecked = true;
+  label.append(check, labels[index] + " (" + id + ")");
+  itemOptions.append(label);
+  itemChecks.set(id, check);
 }
 integration.addEventListener("submit", event => event.preventDefault());
 integration.addEventListener("change", changeSettings);
-items.addEventListener("input", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
   resetStyles();

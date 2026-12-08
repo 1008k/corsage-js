@@ -16,10 +16,10 @@
 <script src="/corsage.js" defer></script>
 ```
 
-一部の機能を除外する場合:
+表示する機能を指定する場合（指定順はグループ内に適用）:
 
 ```html
-<script src="/corsage.js" defer data-exclude="rss share"></script>
+<script src="/corsage.js" defer data-items="share copy rss"></script>
 ```
 
 サイトがhtmlのdata-theme属性によるライト・ダーク切替と、属性なしでのOS設定への追従に対応している場合:
