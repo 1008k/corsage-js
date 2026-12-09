@@ -143,6 +143,6 @@ dialog {
   to { transform: rotate(1turn); }
 
 }
-::slotted([data-item]) {
+::slotted(*) {
   max-width: 100%;
 }

@@ -32,16 +32,18 @@ if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   button.textContent = en ? "Site menu" : "サイトメニュー";
   document.querySelector("#site-header").append(button);
   script.dataset.trigger = ".site-menu";
-} else if (placement === "element") {
-  const host = document.createElement("web-corsage");
-  if (params.has("custom")) {
-    const link = document.createElement("a");
-    link.dataset.item = "help";
-    link.href = "#help";
-    link.textContent = en ? "Custom item" : "独自項目";
-    host.append(link);
-  }
-  document.querySelector("#site-header").append(host);
+}
+if (params.has("custom")) {
+  const source = document.createElement("div");
+  source.id = "site-utilities";
+  source.hidden = true;
+  const link = document.createElement("a");
+  link.dataset.key = "help";
+  link.href = "#help";
+  link.textContent = en ? "Custom item" : "独自項目";
+  source.append(link);
+  document.body.append(source);
+  script.dataset.custom = "#site-utilities";
 }
 if (params.has("items")) script.dataset.items = params.get("items");
 // Keep the preview on its sample page rather than navigating away from the editor.

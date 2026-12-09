@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - name: Check release version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(bun -p 'JSON.parse(await Bun.file("package.json").text()).version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]]; then
+            echo "Tag $tag already exists; do not overwrite a published version."
+            exit 1
+          fi
+          export VERSION="$version"
+          bun -e 'const version = process.env.VERSION; const lines = (await Bun.file("CHANGELOG.md").text()).split(/\r?\n/); const start = lines.indexOf("## " + version); if (start < 0) throw new Error("Missing changelog for " + version); const next = lines.findIndex((line, index) => index > start && line.startsWith("## ")); const notes = lines.slice(start + 1, next < 0 ? undefined : next).join("\n").trim(); if (!notes) throw new Error("Empty changelog"); await Bun.write(process.env.RUNNER_TEMP + "/release-notes.md", notes + "\n");'
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Test and build
+        run: bun run check
+      - name: Browser smoke test
+        run: bun scripts/smoke.js
+      - name: Package distribution
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          test -s dist/corsage.js
+          for module in dialog theme social; do test -s "dist/modules/$module.js"; done
+          zip -r "$RUNNER_TEMP/corsage-js-$TAG.zip" dist LICENSE
+      - name: Publish versioned distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist
+          git commit -m "Build $TAG distribution"
+          git tag "$TAG"
+          gh auth setup-git
+          git push origin "refs/tags/$TAG:refs/tags/$TAG"
+          gh release create "$TAG" "$RUNNER_TEMP/corsage-js-$TAG.zip" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"

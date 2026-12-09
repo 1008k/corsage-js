@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0
+
+Initial public release for early adoption. The API and appearance may change before 1.0.
+
+### Features
+
+- Add a compact site menu with a single script, using existing metadata and browser capabilities.
+- Share the current page using the Web Share API where available, or copy its canonical URL.
+- Discover RSS/Atom feeds, social profiles, alternate languages, and privacy/terms links.
+- Offer a Google Favorites link for public hosts, subject to eligibility on Google's side.
+- Integrate light, dark, and system appearance modes with an existing site theme using `data-theme`.
+- Choose placement, use an existing trigger, customize visible items, and add custom HTML actions.
+- Customize the appearance through CSS custom properties and Shadow Parts.
+- Support Japanese and English menu labels, with optional features loaded on demand.
+
+### Distribution
+
+- Version-pinned jsDelivr delivery and a ZIP for self-hosting.
+- No runtime dependencies, analytics, or third-party SDKs in the library itself.
+- Interactive demo with editable metadata, CSS, and generated integration code.
+
+Browser minimum versions are design targets; cross-browser and production-site verification is ongoing.

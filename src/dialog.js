@@ -123,8 +123,8 @@ export function createDialog(host,options,theme,loadSocial) {
         for(const [value,name] of [["auto",t("自動","Auto")],["light",t("ライト","Light")],["dark",t("ダーク","Dark")]]){
           const b=el("button","theme-option");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(value));b.addEventListener("click",()=>{controller.set(value);});buttons.push([b,value]);choices.append(b);
         }
-        host.addEventListener("corsage-theme-change", update);
-        dialog.addEventListener("close", () => host.removeEventListener("corsage-theme-change", update), { once: true });
+        host.addEventListener("corsage-js-theme-change", update);
+        dialog.addEventListener("close", () => host.removeEventListener("corsage-js-theme-change", update), { once: true });
         update();n.append(choices);placeholder.replaceWith(n);refreshGroups();
       });return placeholder;
     },

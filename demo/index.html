@@ -12,7 +12,7 @@
   <link rel="privacy-policy" href="./privacy.html">
   <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
-  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme"></script>
+  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-target="body > header" data-custom="#site-utilities"></script>
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
@@ -21,7 +21,7 @@
 <body>
   <header>
     <div><h1>CorsageJS</h1><p>サイトに、ひと束の便利を。</p></div>
-    <web-corsage><button data-item="help" type="button" onclick="this.textContent='OK'">独自項目</button></web-corsage>
+    <div id="site-utilities" hidden><button data-key="help" type="button" onclick="this.textContent='OK'">独自項目</button></div>
   </header>
   <p>既存のメタデータから、サイトの便利機能を自動構成します。</p>
   <p><a href="./en.html" lang="en">English</a> · <a href="./minimal.html">最小構成</a> · <a href="https://github.com/1008k/corsage-js">GitHub</a></p>
@@ -61,11 +61,10 @@
               <option value="top-left">左上</option>
               <option value="target">ヘッダー末尾（data-target）</option>
               <option value="trigger">既存の要素から開く（data-trigger）</option>
-              <option value="element">明示配置（web-corsage）</option>
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>プレビュー内の既存ボタンを利用します。導入先では実際の要素に合うセレクターを指定してください。</p>
-          <label class="field" id="custom-item-row" hidden><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-item）</span></label>
+          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-item）</span></label>
           <label class="field">外観連携（data-theme）
             <select id="theme-mode">
               <option value="">なし（標準）</option>

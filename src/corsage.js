@@ -2,7 +2,7 @@ import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
 (() => {
   const script = document.currentScript;
-  if (!script?.src || !globalThis.customElements || customElements.get("web-corsage") || !globalThis.HTMLDialogElement?.prototype.showModal || !globalThis.HTMLSlotElement?.prototype.assign || !globalThis.CSSStyleSheet?.prototype.replaceSync || !("adoptedStyleSheets" in document) || !globalThis.CSS?.supports("selector(&)") || !CSS.supports("color", "color-mix(in srgb, black, white)")) return;
+  if (!script?.src || !globalThis.customElements || customElements.get("corsage-js") || !globalThis.HTMLDialogElement?.prototype.showModal || !globalThis.HTMLSlotElement?.prototype.assign || !globalThis.CSSStyleSheet?.prototype.replaceSync || !("adoptedStyleSheets" in document) || !globalThis.CSS?.supports("selector(&)") || !CSS.supports("color", "color-mix(in srgb, black, white)")) return;
   const settings = { ...script.dataset };
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
@@ -65,7 +65,7 @@ import defaultsCSS from "./styles/trigger-default.css";
     connectedCallback() { theme?.then(controller=>{if(this.isConnected)controller?.sync(this);}); }
     bindTriggers(buttons) {
       this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
-      this.setAttribute("data-corsage-external","");
+      this.setAttribute("data-corsage-js-external","");
       this.#external = new AbortController();
       const {signal} = this.#external;
       for (const button of buttons) {
@@ -109,7 +109,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       try {
         const module = await bounded(load("dialog"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence) return;
-        const options = {items: this.getAttribute("data-items") ?? settings.items};
+        const options = {items: settings.items};
         const dialog = module.createDialog(this,options,theme,() => bounded(load("social")));
         if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
         if (this.#dialog?.open) this.#dialog.close();
@@ -148,26 +148,37 @@ import defaultsCSS from "./styles/trigger-default.css";
       this.#dialog=undefined;
     }
   }
-  customElements.define("web-corsage",Corsage);
+  customElements.define("corsage-js",Corsage);
   function place() {
-    if (document.querySelector("web-corsage")) return;
-    const element = document.createElement("web-corsage");
+    if (document.getElementById("corsage-js")) { console.warn("CorsageJS: ID corsage-js is already in use"); return; }
+    const element = document.createElement("corsage-js");
+    element.id = "corsage-js";
+    let target = document.body;
+    let buttons;
     if (settings.trigger !== undefined) {
-      let buttons;
       try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLElement || node instanceof SVGElement); } catch {}
-      if (!buttons?.length) { console.warn("Corsage: invalid data-trigger"); return; }
-      element.bindTriggers(buttons);
-      document.body.append(element);
+      if (!buttons?.length) { console.warn("CorsageJS: invalid data-trigger"); return; }
     } else if (settings.target !== undefined) {
-      let target;
-      try { target = document.querySelector(settings.target); } catch {}
-      if (!target) { console.warn("Corsage: invalid data-target"); return; }
-      target.append(element);
+      try { target = document.querySelector(settings.target); } catch { target = null; }
+      if (!target) { console.warn("CorsageJS: invalid data-target"); return; }
     } else {
       const position = ["bottom-right","bottom-left","top-right","top-left"].includes(settings.position) ? settings.position : "bottom-right";
-      element.setAttribute("data-corsage-position",position);
-      document.body.append(element);
+      element.setAttribute("data-corsage-js-position",position);
     }
+    if (settings.custom !== undefined) {
+      let source;
+      try { source = document.querySelector(settings.custom); } catch {}
+      if (source?.contains(target) || buttons?.some(button => source?.contains(button))) {
+        console.warn("CorsageJS: data-custom conflicts with placement"); return;
+      }
+      if (!(source instanceof HTMLElement) || !source.hidden) {
+        console.warn("CorsageJS: invalid data-custom (use a separate hidden container)");
+      } else {
+        element.append(...[...source.children].filter(node => node instanceof HTMLElement && !["script","style","template","link"].includes(node.localName)));
+      }
+    }
+    if (buttons) element.bindTriggers(buttons);
+    target.append(element);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",place,{once:true}); else place();
 })();

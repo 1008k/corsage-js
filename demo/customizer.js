@@ -36,7 +36,7 @@ const styleExamples = [
   ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
 ];
 const defaultCSS = [
-  "web-corsage {",
+  "#corsage-js {",
   ...styleExamples.flatMap(([id, value, japanese, english]) => [
     "  /* " + (ja ? japanese : english) + " */",
     "  /* --corsage-" + id + ": " + value + "; */",
@@ -45,7 +45,7 @@ const defaultCSS = [
   "",
   "/* " + (ja ? "Shadow Partsで個別要素を調整する例" : "Customize individual elements with Shadow Parts") + " */",
   "/*",
-  "web-corsage::part(action-label) {",
+  "#corsage-js::part(action-label) {",
   "  font-size: .8em;",
   "}",
   "*/",
@@ -87,7 +87,6 @@ const themeMode = document.querySelector("#theme-mode");
 const useItems = document.querySelector("#use-items");
 const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
-const customRow = document.querySelector("#custom-item-row");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const groups = [
@@ -119,7 +118,7 @@ function settings() {
     params.set("placement", placement.value);
     if (placement.value === "target") attributes["data-target"] = "#site-header";
     else if (placement.value === "trigger") attributes["data-trigger"] = ".site-menu";
-    else if (placement.value !== "element") attributes["data-position"] = placement.value;
+    else attributes["data-position"] = placement.value;
   }
   if (themeMode.value) {
     attributes["data-theme"] = themeMode.value;
@@ -129,7 +128,7 @@ function settings() {
     attributes["data-items"] = [...itemOptions.querySelectorAll("input:checked")].map(check => check.dataset.item).filter(id => id !== "help" || hasCustomItem()).join(" ");
     params.set("items", attributes["data-items"]);
   }
-  if (hasCustomItem()) params.set("custom", "1");
+  if (hasCustomItem()) { attributes["data-custom"] = "#site-utilities"; params.set("custom", "1"); }
   return { attributes, params };
 }
 
@@ -137,20 +136,19 @@ function renderIntegration() {
   const { attributes } = settings();
   const attrs = Object.entries(attributes).map(([name, value]) => ' ' + name + '="' + value + '"').join("");
   const script = '<script src="/corsage.js" defer' + attrs + '></script>';
-  const element = placement.value === "element"
-    ? "\n<web-corsage>" + (customItem.checked ? '\n  <a data-item="help" href="#help">' + t("独自項目") + '</a>\n' : "") + "</web-corsage>"
+  const element = hasCustomItem()
+    ? '\n<div id="site-utilities" hidden>\n  <a data-key="help" href="#help">' + t("独自項目") + '</a>\n</div>'
     : "";
   integrationCode.value = script + element + (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
   integrationStatus.textContent = "";
 }
 
 function hasCustomItem() {
-  return placement.value === "element" && customItem.checked;
+  return customItem.checked;
 }
 
 function syncItemControls() {
   itemOptions.hidden = !useItems.checked;
-  customRow.hidden = placement.value !== "element";
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
   document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
@@ -364,7 +362,7 @@ function applyMetadata(doc) {
 }
 
 function guardPreviewNavigation(doc) {
-  const root = doc.querySelector("web-corsage")?.shadowRoot;
+  const root = doc.querySelector("#corsage-js")?.shadowRoot;
   root?.addEventListener("change", event => {
     const select = event.target;
     if (select.localName !== "select") return;
@@ -405,7 +403,7 @@ headApply.addEventListener("click", () => {
   try {
     parseMetadata(headInput.value);
     editedHead = headInput.value;
-    const dialog = doc.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog");
+    const dialog = doc.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog");
     if (dialog?.open) dialog.close();
     applyMetadata(doc);
     headStatus.textContent = t("メタデータを反映しました。");
@@ -417,7 +415,7 @@ headReset.addEventListener("click", resetMetadata);
 
 function openPreview() {
   const doc = getPreviewDocument();
-  const root = doc?.querySelector("web-corsage")?.shadowRoot;
+  const root = doc?.querySelector("#corsage-js")?.shadowRoot;
   if (!root || root.querySelector("dialog")?.open) return;
   (doc.querySelector(".site-menu") ?? root.querySelector('[part~="trigger"]'))?.click();
 }
@@ -451,7 +449,7 @@ function previewReady() {
     doc = candidate;
   }
   clearTimeout(loadTimer);
-  if (!doc.querySelector("web-corsage")?.shadowRoot) {
+  if (!doc.querySelector("#corsage-js")?.shadowRoot) {
     previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
     return;
   }

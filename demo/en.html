@@ -12,7 +12,7 @@
   <link rel="privacy-policy" href="./privacy.html">
   <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
-  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme"></script>
+  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-target="body > header" data-custom="#site-utilities"></script>
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
@@ -21,7 +21,7 @@
 <body>
   <header>
     <div><h1>CorsageJS</h1><p>Little utilities, naturally gathered.</p></div>
-    <web-corsage><button data-item="help" type="button" onclick="this.textContent='OK'">Custom item</button></web-corsage>
+    <div id="site-utilities" hidden><button data-key="help" type="button" onclick="this.textContent='OK'">Custom item</button></div>
   </header>
   <p>Automatically discover useful website features from existing metadata.</p>
   <p><a href="./index.html" lang="ja">日本語</a> · <a href="./minimal.html">Minimal demo</a> · <a href="https://github.com/1008k/corsage-js">GitHub</a></p>
@@ -61,11 +61,10 @@
               <option value="top-left">Top left</option>
               <option value="target">Append to header (data-target)</option>
               <option value="trigger">Use existing element (data-trigger)</option>
-              <option value="element">Explicit element (web-corsage)</option>
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>Uses an existing button in the preview. Specify a selector matching your own site's element.</p>
-          <label class="field" id="custom-item-row" hidden><span><input id="custom-item" type="checkbox"> Add a custom item example (data-item)</span></label>
+          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> Add a custom item example (data-custom)</span></label>
           <label class="field">Theme integration (data-theme)
             <select id="theme-mode">
               <option value="">None (default)</option>
