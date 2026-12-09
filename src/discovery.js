@@ -21,21 +21,17 @@ export function googleUrl(host) {
 export function tokens(value) { return value === undefined ? null : [...new Set(value.trim().split(/\s+/).filter(Boolean))]; }
 export const groups = {share:"actions",copy:"actions",google:"follow",rss:"follow",social:"follow",language:"settings",theme:"settings",privacy:"information",terms:"information"};
 export function compose(options,children) {
-  const custom = new Map();
-  const added = [];
-  for (const node of children) {
-    const id = node.getAttribute("data-key")?.trim() || null;
-    if (id && /\s/.test(id)) continue;
-    if (id && custom.has(id)) continue;
-    if (id) custom.set(id,node);
-    if (!id || !Object.hasOwn(groups,id)) added.push(id ? {id} : {id,node});
-  }
-  const entry = (id,node=custom.get(id)) => ({
+  const entry = (id,node) => ({
     id,node,group:node?.getAttribute("slot")==="actions" ? "actions" : Object.hasOwn(groups,id) ? groups[id] : "settings"
   });
+  const entries = new Map(Object.keys(groups).map(id => [id,entry(id)]));
+  for (const node of children) {
+    const id = node.getAttribute("data-key")?.trim() || null;
+    if (id && (/\s/.test(id) || entries.get(id)?.node)) continue;
+    entries.set(id ?? node,entry(id,node));
+  }
   const order = tokens(options.items);
-  if (order !== null) return order.filter(id => Object.hasOwn(groups,id) || custom.has(id)).map(id => entry(id));
-  return [...Object.keys(groups).map(id => entry(id)),...added.map(({id,node}) => entry(id,node))];
+  return order === null ? [...entries.values()] : order.filter(id => entries.has(id)).map(id => entries.get(id));
 }
 
 export function feedItems(doc, alternates){

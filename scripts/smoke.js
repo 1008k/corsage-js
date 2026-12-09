@@ -24,6 +24,49 @@ try {
   await view.evaluate(root + '.querySelector("dialog").close()');
   await until('!' + root + '?.querySelector("dialog")');
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
+  // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
+  for (const placement of ["fixed","target","trigger"]) {
+    await view.navigate(new URL("/demo/minimal.html", server.url).href);
+    // A same-origin iframe supplies an isolated page without an existing CorsageJS instance.
+    await view.evaluate(`(() => {
+      const frame = document.createElement("iframe");
+      frame.id = "custom-test";
+      document.body.append(frame);
+      const doc = frame.contentDocument;
+      doc.open();
+      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-key="privacy" id="keyed">Privacy</button></div></body></html>');
+      doc.close();
+      const button = doc.getElementById("plain");
+      button.addEventListener("click", () => { button.textContent = "Clicked"; });
+      const script = doc.createElement("script");
+      script.src = new URL("/dist/corsage.js", location.href).href;
+      script.dataset.custom = "#utilities";
+      if (${JSON.stringify(placement)} === "target") script.dataset.target = "#mount";
+      if (${JSON.stringify(placement)} === "trigger") {
+        script.dataset.trigger = "#external";
+        script.dataset.items = "privacy";
+      }
+      doc.head.append(script);
+    })()`);
+    const doc = 'document.querySelector("#custom-test").contentDocument';
+    const host = doc + '.getElementById("corsage-js")';
+    const shadow = host + '?.shadowRoot';
+    await until('Boolean(' + shadow + ')');
+    assert.equal(await view.evaluate(doc + '.getElementById("utilities").children.length'), 0);
+    assert.equal(await view.evaluate(host + '.parentElement.id'), placement === "target" ? "mount" : "");
+    assert.equal(await view.evaluate(host + '.getAttribute("data-corsage-js-position")'), placement === "fixed" ? "bottom-right" : null);
+    await view.evaluate(placement === "trigger" ? doc + '.getElementById("external").click()' : shadow + '.querySelector("[part~=trigger]").click()');
+    await until(shadow + '?.querySelector("dialog")?.open === true');
+    const assigned = '[...(' + shadow + ').querySelectorAll("slot")].flatMap(slot => slot.assignedElements()).map(node => node.id)';
+    assert.equal(await view.evaluate(assigned + '.includes("keyed")'), true);
+    assert.equal(await view.evaluate(assigned + '.includes("plain")'), placement !== "trigger");
+    if (placement !== "trigger") {
+      await view.evaluate(doc + '.getElementById("plain").click()');
+      assert.equal(await view.evaluate(doc + '.getElementById("plain").textContent'), "Clicked");
+    }
+    await view.evaluate(shadow + '.querySelector("dialog").close()');
+    await view.evaluate('document.querySelector("#custom-test").remove()');
+  }
   await view.navigate(new URL("/demo/trigger.html", server.url).href);
   await until(root + '?.querySelector("[part~=trigger]")?.hidden === true');
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);

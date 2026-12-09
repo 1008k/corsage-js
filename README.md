@@ -205,7 +205,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 ```html
 <script src="/corsage.js" defer data-target="#site-header" data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
-  <a href="/contact/" data-key="contact">お問い合わせ</a>
+  <a href="/contact/">お問い合わせ</a>
   <button type="button" data-key="privacy" id="privacy-settings">
     Cookie設定
   </button>
@@ -214,7 +214,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。
 
-`data-key` は任意。標準IDと一致する場合は標準項目を置き換える。`data-items` を指定すると、そのIDに一致する項目だけが表示され、キーのない独自項目は表示されない。省略時は利用可能な標準項目と独自項目を表示する。
+`data-key` は任意。標準項目の置き換えや `data-items` での選択・順序指定が必要な場合に付ける。標準IDと一致する場合は標準項目を置き換える。`data-items` を指定すると、そのIDに一致する項目だけが表示され、キーのない独自項目は表示されない。省略時は利用可能な標準項目と独自項目を表示する。
 
 配置の優先順位はtrigger、target、position。独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
