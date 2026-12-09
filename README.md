@@ -8,7 +8,7 @@
 
 ## 導入イメージ
 
-開発中のプロジェクト。正式リリース前のため、APIや外観は変更される可能性がある。ソースからビルドして試す。
+0.xは初期利用向けのバージョン。1.0まではAPIや外観が変更される可能性がある。
 
 配布資産一式を配置し、スクリプトを読み込むだけで、画面右下に三点リーダーのボタンが表示される。内部モジュールは必要時に自動取得する。
 
@@ -52,15 +52,15 @@
 
 独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
-## 配布予定
+## CDN・自己ホスト
 
-公開後はjsDelivrからバージョンを固定して読み込めるようにする。以下は予定のURL形式であり、現時点では未公開。
+[jsDelivr](https://www.jsdelivr.com/)から公開済みのバージョンを固定して読み込む。以下は0.1.0の導入コード（タグ公開後に利用可能）。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.0/dist/corsage.js" defer></script>
 ```
 
-GitHub ReleasesのZIPによる自己ホストにも対応する予定。デモはGitHub Pages、製品紹介はhappas.jpに掲載する。初回リリースのバージョンや公開日は未確定。詳細は[公開・配布方針](docs/project-spec.md#公開配布方針)を参照。
+自己ホストする場合は[GitHub Releases](https://github.com/1008k/corsage-js/releases)からZIPを取得し、`dist/` の構成を維持して配置する。[Changelog](CHANGELOG.md)で変更内容を確認できる。[デモ](https://1008k.github.io/corsage-js/)はGitHub Pagesで公開する。
 
 ## 対応ブラウザ
 
@@ -118,6 +118,12 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 コード・ビルド設定に変更があるPull Requestで `bun run check` と、生成済み配布資産を使ったブラウザスモークテストを実行する。ランナーにはChrome系ブラウザが必要。ビルド成功後はActionsのArtifactsから `corsage-dist`（配布資産一式）を取得できる。開発中の動作確認にも使うためDraftでも実行する。新しい実行が始まると同じPRの古い実行をキャンセルする。手動実行にも対応する。
 
 ランナーはリポジトリ変数 `CI_RUNNER` で変更でき、未設定時は `ubuntu-latest` を使う。CIの成果物は検証用であり、正式リリース・デプロイは行わない。
+
+## リリース
+
+`package.json` のversionと `CHANGELOG.md` の対応する見出し（`## 0.1.0` 形式）をmainに反映し、Actionsの「Release」をmainから手動実行する。テスト・ビルド・ブラウザスモーク成功後、生成物を含む配布用コミットにバージョンタグを付け、GitHub ReleasesにZIPと変更内容を公開する。mainには生成物を追加しない。公開済みタグは上書きしない。
+
+タグ作成前に失敗した場合は原因を修正して再実行する。タグ作成後にRelease登録だけ失敗した場合は、既存タグの `dist/` と `LICENSE` からZIPを作り、対応するChangelogを添えて同じタグのReleaseを手動作成する。タグを移動しない。公開後はCDNの入口と各モジュールが取得できること、CORS・MIME type、実サイトでの初回操作を確認する。
 
 ## ライセンス
 

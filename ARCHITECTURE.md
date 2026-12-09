@@ -58,12 +58,12 @@ web-corsageはopen Shadow DOM内にボタンとネイティブdialogを持つ。
 
 ## ビルドと公開配布
 
-[公開・配布方針](docs/project-spec.md#公開配布方針)に沿い、GitHub ActionsでBunによるビルドと公開処理を行う構成を想定する。検証用CIと手動のPagesデプロイを分離する。正式リリース用workflowは未実装。
+[公開・配布方針](docs/project-spec.md#公開配布方針)に沿い、GitHub ActionsでBunによるビルドと公開処理を行う構成を想定する。検証用CIと手動のPagesデプロイを分離する。正式リリース用workflowはmainからの手動実行とし、手順は[README](README.md#リリース)を参照。
 
 - GitHub Pagesは既存の `demo/` と `dist/` を配置した静的サイトとする。プロジェクトサイトのサブパスでも動作するよう、デモ内のリンク・資産参照を調整する。開発中はmainからの手動実行に限定する。公開後の自動デプロイは必要に応じて導入する。Pagesの成果物はdemo・dist・入口HTML・ライセンスに限定し、デプロイjobだけにPagesの書き込み権限とOIDC権限を与える。個人アカウントのPagesはprivateリポジトリ由来でも一般公開されることがあるため、公開範囲・利用可能な契約プランを事前確認する。
 - 正式リリースは検証済みmainのソースからビルドし、同一成果物をZIPとGitHub上の配布用コミットに使用する。通常の開発ブランチには生成物を含めない。配布用コミットにはソースの履歴を保持し、`dist/` と必要なライセンス情報を含め、対応するバージョンタグを付ける。GitHub Releasesはそのタグを参照する。公開済みタグや資産は上書きせず、修正は新しいバージョンで配布する。
-- jsDelivrは公開GitHubリポジトリのタグ内ファイルを取得する。GitHub ReleasesへのZIP添付だけではCDN配信できない。URL形式は `https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js` を想定する（タグ名・バージョンは例）。入口と全モジュールを同じ固定タグから配信し、実際のCDN経由で取得・CORS・MIME type・CSP・遅延読み込みを確認する。
-- Pagesのデプロイと正式リリースはGitHub標準ランナーを使用し、必要なジョブに限って公開権限を付与する。実装時に具体的なタグ作成・バージョン整合・再実行・失敗時の復旧手順を定める。
+- jsDelivrは公開GitHubリポジトリのタグ内ファイルを取得する。GitHub ReleasesへのZIP添付だけではCDN配信できない。URL形式は `https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.0/dist/corsage.js` を想定する（タグ名・バージョンは例）。入口と全モジュールを同じ固定タグから配信し、実際のCDN経由で取得・CORS・MIME type・CSP・遅延読み込みを確認する。
+- Pagesのデプロイと正式リリースはGitHub標準ランナーを使用し、必要なジョブに限って公開権限を付与する。リリースworkflowのversionはpackage.jsonを正本とし、Changelogとの整合を確認する。タグは新規作成に限る。
 
 ## 検証
 
