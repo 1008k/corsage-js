@@ -34,11 +34,11 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 | URLコピー | `copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
 | Googleのお気に入り | `google` | 公開ホスト名からリンクを生成 |
 | RSS / Atom | `rss` | `link[rel=alternate]` とフィードのMIME type |
-| SNSフォロー | `social` | twitter:site、article:publisher、rel=me、運営主体のJSON-LD sameAs |
+| SNSフォロー | `social` | `meta` の `twitter:site` / `article:publisher`、`link` / `a` の `rel="me"`、運営主体のJSON-LD `sameAs` |
 | 言語切替 | `language` | `link[rel=alternate][hreflang]` に他言語のURL |
 | 外観切替 | `theme` | 対応するサイトの切替方式を `data-theme` で明示 |
-| プライバシーポリシー | `privacy` | `rel=privacy-policy` |
-| 利用規約 | `terms` | `rel=terms-of-service` |
+| プライバシーポリシー | `privacy` | `link` / `a` の `rel="privacy-policy"` |
+| 利用規約 | `terms` | `link` / `a` の `rel="terms-of-service"` |
 
 ### 共有・購読・言語・ポリシー
 
@@ -54,7 +54,7 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 <link rel="terms-of-service" href="/terms/">
 ```
 
-言語切替にはHTMLの `lang` も正しく設定する。ポリシーリンクはbody内のa要素にも指定できる。共有は対応ブラウザの標準UIを使用し、コピーには手動操作の代替がある。Googleのお気に入りはGoogle側の対象サイトで利用できる機能であり、掲載可否は自動判定しない。
+言語切替にはHTMLの `lang` も正しく設定する。ポリシーリンクはbody内の既存の `a` 要素にも指定できる。共有は対応ブラウザの標準UIを使用し、コピーには手動操作の代替がある。Googleのお気に入りはGoogle側の対象サイトで利用できる機能であり、掲載可否は自動判定しない。
 
 ### SNSフォロー
 
