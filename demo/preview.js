@@ -42,9 +42,7 @@ if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   }
   document.querySelector("#site-header").append(host);
 }
-for (const key of ["items", "exclude"]) {
-  if (params.has(key)) script.dataset[key] = params.get(key);
-}
+if (params.has("items")) script.dataset.items = params.get("items");
 // Keep the preview on its sample page rather than navigating away from the editor.
 document.addEventListener("click", (event) => {
   const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);

@@ -12,6 +12,9 @@ const english = {
   "項目間隔": "Item gap",
   "固定配置の余白": "Fixed placement offset",
   "モーダル背景色": "Backdrop color",
+  "フォロー": "Follow",
+  "設定": "Settings",
+  "サイト情報": "Site information",
   "共有": "Share",
   "URLコピー": "Copy URL",
   "Googleのお気に入り": "Google Favorites",
@@ -20,8 +23,6 @@ const english = {
   "外観切替": "Appearance",
   "プライバシー": "Privacy",
   "利用規約": "Terms of service",
-  "自動": "Auto",
-  "除外": "Exclude",
   "無効なCSS値です。標準値を使用します。": "Invalid CSS value. Using the default.",
   "プレビューを読み込み中…": "Loading preview…",
   "プレビューを読み込めませんでした。再読み込みしてください。": "Could not load preview. Reload the page.",
@@ -52,14 +53,19 @@ const integration = document.querySelector("#integration-fields");
 const placement = document.querySelector("#placement");
 const themeMode = document.querySelector("#theme-mode");
 const useItems = document.querySelector("#use-items");
-const items = document.querySelector("#items");
+const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
 const customRow = document.querySelector("#custom-item-row");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
-const ids = ["share", "copy", "google", "rss", "social", "language", "theme", "privacy", "terms", "help"];
-const tokens = value => [...new Set(value.trim().split(/\s+/).filter(id => ids.includes(id)))];
-const excludeChecks = new Map();
+const groups = [
+  [t("共有"), ["share", "copy"]],
+  [t("フォロー"), ["google", "rss", "social"]],
+  [t("設定"), ["language", "theme", "help"]],
+  [t("サイト情報"), ["privacy", "terms"]],
+];
+const ids = groups.flatMap(([, items]) => items);
+const itemRows = new Map();
 let previewURL = new URL(preview.getAttribute("src"), location.href).href;
 let previewLanguage = ja ? "ja" : "en";
 let previewTimer;
@@ -88,15 +94,10 @@ function settings() {
     params.set("theme", themeMode.value);
   }
   if (useItems.checked) {
-    attributes["data-items"] = tokens(items.value).join(" ");
+    attributes["data-items"] = [...itemOptions.querySelectorAll("input:checked")].map(check => check.dataset.item).filter(id => id !== "help" || hasCustomItem()).join(" ");
     params.set("items", attributes["data-items"]);
   }
-  const excluded = ids.filter(id => excludeChecks.get(id)?.value === "exclude");
-  if (excluded.length) {
-    attributes["data-exclude"] = excluded.join(" ");
-    params.set("exclude", attributes["data-exclude"]);
-  }
-  if (placement.value === "element" && customItem.checked) params.set("custom", "1");
+  if (hasCustomItem()) params.set("custom", "1");
   return { attributes, params };
 }
 
@@ -113,11 +114,16 @@ function renderIntegration() {
   integrationStatus.textContent = "";
 }
 
-function syncItemControls() {
-  items.disabled = !useItems.checked;
-  customRow.hidden = placement.value !== "element";
-  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
+function hasCustomItem() {
+  return placement.value === "element" && customItem.checked;
+}
 
+function syncItemControls() {
+  itemOptions.hidden = !useItems.checked;
+  customRow.hidden = placement.value !== "element";
+  itemRows.get("help").hidden = !hasCustomItem();
+  syncOrderButtons();
+  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
 }
 
 function changeSettings() {
@@ -137,23 +143,80 @@ function changeSettings() {
   }, 150);
 }
 
-const labels = [t("共有"), t("URLコピー"), t("Googleのお気に入り"), "RSS / Atom", t("SNSフォロー"), t("言語切替"), t("外観切替"), t("プライバシー"), t("利用規約"), t("独自項目")];
-for (const [index, id] of ids.entries()) {
-  const label = document.createElement("label");
-  label.textContent = labels[index] + " (" + id + ")";
-  const select = document.createElement("select");
-  select.setAttribute("aria-label", ja ? labels[index] + "の表示設定" : labels[index] + " display setting");
-  select.dataset.item = id;
-  select.append(new Option(t("自動"), "auto"), new Option(t("除外"), "exclude"));
-  label.append(select);
-  document.querySelector("#exclude-options").append(label);
-  excludeChecks.set(id, select);
+const labels = {share:t("共有"),copy:t("URLコピー"),google:t("Googleのお気に入り"),rss:"RSS / Atom",social:t("SNSフォロー"),language:t("言語切替"),theme:t("外観切替"),privacy:t("プライバシー"),terms:t("利用規約"),help:t("独自項目")};
+function visibleRows(list) {
+  return [...list.children].filter(row => !row.hidden);
+}
+
+function syncOrderButtons() {
+  for (const list of itemOptions.querySelectorAll(".item-group")) {
+    const rows = visibleRows(list);
+    for (const [index, row] of rows.entries()) {
+      for (const button of row.querySelectorAll("button[data-move]")) {
+        const next = index + Number(button.dataset.move);
+        button.setAttribute("aria-disabled", String(next < 0 || next >= rows.length));
+      }
+    }
+  }
+}
+
+for (const [name, groupIds] of groups) {
+  const section = document.createElement("div");
+  const heading = document.createElement("strong");
+  heading.textContent = name;
+  const list = document.createElement("div");
+  list.className = "item-group";
+  list.setAttribute("role", "group");
+  list.setAttribute("aria-label", name);
+  section.append(heading, list);
+  itemOptions.append(section);
+  for (const id of groupIds) {
+    const name = labels[id];
+    const row = document.createElement("div");
+    row.className = "item-row";
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.dataset.item = id;
+    check.defaultChecked = true;
+    label.append(check, name);
+    row.append(label);
+    if (groupIds.length > 1) {
+      for (const [direction, symbol] of [[-1, "↑"], [1, "↓"]]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.move = String(direction);
+        button.textContent = symbol;
+        const action = ja ? name + (direction < 0 ? "を上へ" : "を下へ") : "Move " + name + (direction < 0 ? " up" : " down");
+        button.setAttribute("aria-label", action);
+        button.title = action;
+        button.addEventListener("click", () => {
+          const rows = visibleRows(list);
+          const other = rows[rows.indexOf(row) + direction];
+          if (!other) return;
+          if (direction < 0) list.insertBefore(row, other);
+          else list.insertBefore(other, row);
+          button.focus();
+          changeSettings();
+        });
+        row.append(button);
+      }
+    }
+    list.append(row);
+    itemRows.set(id, row);
+  }
+}
+function resetOrder() {
+  for (const id of ids) {
+    const row = itemRows.get(id);
+    row.parentElement.append(row);
+  }
 }
 integration.addEventListener("submit", event => event.preventDefault());
 integration.addEventListener("change", changeSettings);
-items.addEventListener("input", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
+  resetOrder();
   resetStyles();
   changeSettings();
 });

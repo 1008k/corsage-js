@@ -19,16 +19,15 @@ export function googleUrl(host) {
   return url.href;
 }
 export function tokens(value) { return value === undefined ? null : [...new Set(value.trim().split(/\s+/).filter(Boolean))]; }
-export const groups = {share:"actions",copy:"actions",google:"actions",rss:"actions",social:"social",language:"settings",theme:"settings",privacy:"settings",terms:"settings"};
+export const groups = {share:"actions",copy:"actions",google:"follow",rss:"follow",social:"follow",language:"settings",theme:"settings",privacy:"information",terms:"information"};
 export function compose(options,children) {
   const custom = new Map();
   for (const node of children) {
     const id = node.getAttribute("data-item");
     if (id && !custom.has(id)) custom.set(id,node);
   }
-  const excluded = new Set(tokens(options.exclude) || []);
   const order = tokens(options.items) ?? [...Object.keys(groups),...custom.keys()].filter((id,i,all)=>all.indexOf(id)===i);
-  return order.filter(id => !excluded.has(id) && (Object.hasOwn(groups,id) || custom.has(id))).map(id => ({
+  return order.filter(id => Object.hasOwn(groups,id) || custom.has(id)).map(id => ({
     id,node:custom.get(id),group:custom.get(id)?.getAttribute("slot")==="actions" ? "actions" : Object.hasOwn(groups,id) ? groups[id] : "settings"
   }));
 }
