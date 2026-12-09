@@ -200,23 +200,56 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
 
-独自項目の追加例（配置方法と組み合わせ可能）:
+配置の優先順位はtrigger、target、position。
+
+### 独自項目の追加
+
+`data-custom` で取得元を指定すると、標準項目に独自項目を追加できる。どの配置方法とも組み合わせられる。
 
 ```html
-<script src="/corsage.js" defer data-target="#site-header" data-custom="#site-utilities"></script>
+<script src="/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <a href="/contact/">お問い合わせ</a>
-  <button type="button" data-key="privacy" id="privacy-settings">
-    Cookie設定
-  </button>
+  <button type="button" id="cookie-settings">Cookie設定</button>
 </div>
 ```
 
+通常の追加では `data-key` は不要。自動検出された標準項目も引き続き表示される。
+
 取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。
 
-`data-key` は任意。標準項目の置き換えや `data-items` での選択・順序指定が必要な場合に付ける。標準IDと一致する場合は標準項目を置き換える。`data-items` を指定すると、そのIDに一致する項目だけが表示され、キーのない独自項目は表示されない。省略時は利用可能な標準項目と独自項目を表示する。
+### 標準項目の置き換え
 
-配置の優先順位はtrigger、target、position。独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+標準項目を独自のHTMLで置き換える場合は、その機能IDを `data-key` に指定する。次の例では標準の外観切替に代わり、サイト独自の切替ボタンを表示する（操作処理はサイト側で実装し、CorsageJSの `data-theme` は指定しない）。
+
+```html
+<script src="/corsage.js" defer data-custom="#site-utilities"></script>
+<div id="site-utilities" hidden>
+  <button type="button" data-key="theme" id="theme-toggle">外観切替</button>
+</div>
+```
+
+同じIDの標準項目が検出されなくても独自項目は表示される。
+
+### 独自項目の表示対象・順序を指定
+
+`data-items` で表示項目を明示する場合は、表示したい独自項目にも `data-key` を付け、その値を `data-items` に含める。
+
+```html
+<script src="/corsage.js" defer
+  data-custom="#site-utilities"
+  data-items="copy contact cookie-settings">
+</script>
+<div id="site-utilities" hidden>
+  <a href="/contact/" data-key="contact">お問い合わせ</a>
+  <button type="button" data-key="cookie-settings" id="cookie-settings">Cookie設定</button>
+</div>
+```
+
+この例ではURLコピーと2つの独自項目を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。
+
+独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+
 
 ## 外観のカスタマイズ
 

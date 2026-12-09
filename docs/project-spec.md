@@ -97,13 +97,13 @@ scriptのdata-itemsで表示対象を指定する。空属性も明示指定と�
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <a href="/contact/">お問い合わせ</a>
-  <button type="button" data-key="privacy" id="privacy-settings">
+  <button type="button" id="cookie-settings">
     プライバシー設定
   </button>
 </div>
 ```
 
-data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-keyは任意で、空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。新規項目は設定グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
+data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-keyは通常の追加では不要。標準項目の置き換え、またはdata-itemsで独自項目を選択・順序指定する場合に付ける。空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。新規項目は設定グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
 
 初期実装では独自のプラグイン登録API、設定JSON、複雑なグループ制御を設けない。属性とHTMLによる利用で不足する具体的な用途が出た時に拡張する。
 
