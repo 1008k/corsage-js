@@ -10,4 +10,4 @@ test("rejects IPv6 and local host variants",()=>{expect(googleUrl("[::ffff:192.0
 test("does not infer Mastodon from an arbitrary handle URL",()=>{expect(classify(new URL("https://example.com/@user"),true).id).toBe("link");});
 test("LINE share URLs are not profiles",()=>{expect(classify(new URL("https://line.me/share"))).toBeNull();expect(classify(new URL("https://line.me/R/ti/p/@example")).id).toBe("line");});
 
-test("social follows are separate from share actions",()=>{expect(compose({items:"social share"},[])).toEqual([{id:"social",node:undefined,group:"social"},{id:"share",node:undefined,group:"actions"}]);});
+test("items are grouped by user purpose",()=>{expect(compose({},[]).map(e=>e.group)).toEqual(["actions","actions","follow","follow","follow","settings","settings","information","information"]);expect(compose({items:"social rss google share terms"},[]).map(e=>[e.id,e.group])).toEqual([["social","follow"],["rss","follow"],["google","follow"],["share","actions"],["terms","information"]]);});

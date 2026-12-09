@@ -12,8 +12,9 @@ const english = {
   "項目間隔": "Item gap",
   "固定配置の余白": "Fixed placement offset",
   "モーダル背景色": "Backdrop color",
-  "共有・購読": "Share and subscribe",
-  "設定・リンク": "Settings and links",
+  "フォロー": "Follow",
+  "設定": "Settings",
+  "サイト情報": "Site information",
   "共有": "Share",
   "URLコピー": "Copy URL",
   "Googleのお気に入り": "Google Favorites",
@@ -58,9 +59,10 @@ const customRow = document.querySelector("#custom-item-row");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const groups = [
-  [t("共有・購読"), ["share", "copy", "google", "rss"]],
-  [t("SNSフォロー"), ["social"]],
-  [t("設定・リンク"), ["language", "theme", "privacy", "terms", "help"]],
+  [t("共有"), ["share", "copy"]],
+  [t("フォロー"), ["google", "rss", "social"]],
+  [t("設定"), ["language", "theme", "help"]],
+  [t("サイト情報"), ["privacy", "terms"]],
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();
@@ -141,7 +143,7 @@ function changeSettings() {
   }, 150);
 }
 
-const labels = [t("共有"), t("URLコピー"), t("Googleのお気に入り"), "RSS / Atom", t("SNSフォロー"), t("言語切替"), t("外観切替"), t("プライバシー"), t("利用規約"), t("独自項目")];
+const labels = {share:t("共有"),copy:t("URLコピー"),google:t("Googleのお気に入り"),rss:"RSS / Atom",social:t("SNSフォロー"),language:t("言語切替"),theme:t("外観切替"),privacy:t("プライバシー"),terms:t("利用規約"),help:t("独自項目")};
 function visibleRows(list) {
   return [...list.children].filter(row => !row.hidden);
 }
@@ -169,7 +171,7 @@ for (const [name, groupIds] of groups) {
   section.append(heading, list);
   itemOptions.append(section);
   for (const id of groupIds) {
-    const name = labels[ids.indexOf(id)];
+    const name = labels[id];
     const row = document.createElement("div");
     row.className = "item-row";
     const label = document.createElement("label");

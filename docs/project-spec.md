@@ -86,7 +86,7 @@ scriptのdata-itemsを共通の初期設定とし、各web-corsageにdata-items�
 
 空白区切りのIDは大文字小文字を区別し、重複IDは最初の出現を採用する。未知IDは無視する。空のitemsは項目なしを表す。空グループは表示しない。項目のないダイアログは空状態を表示する。
 
-標準の表示グループは共有・購読（アクションのアイコン列）、SNSフォロー、設定・リンク（行形式）の三つとする。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSやフィードがある場合も個別サービスの並び順設定は設けない。
+標準の表示グループは共有（Share）、フォロー（Follow）、設定（Settings）、サイト情報（Information）の四つとする。共有・フォローは短いラベル付きアイコン列、設定・サイト情報は行形式とする。複数フィードはフォロー内の選択行とする。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSやフィードがある場合も個別サービスの並び順設定は設けない。
 
 ### 独自項目
 
@@ -98,7 +98,7 @@ scriptのdata-itemsを共通の初期設定とし、各web-corsageにdata-items�
 </web-corsage>
 ```
 
-直接の子要素にdata-itemを付けて登録する。リンク、ボタン、任意のHTML要素を利用できる。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。新規項目は行形式を既定とし、`slot="actions"` を指定するとアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
+直接の子要素にdata-itemを付けて登録する。リンク、ボタン、任意のHTML要素を利用できる。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。新規項目は設定グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
 
 初期実装では独自のプラグイン登録API、設定JSON、複雑なグループ制御を設けない。属性とHTMLによる利用で不足する具体的な用途が出た時に拡張する。
 
@@ -108,15 +108,15 @@ scriptのdata-itemsを共通の初期設定とし、各web-corsageにdata-items�
 
 | ID | 機能 | 検出・動作 | グループ |
 | --- | --- | --- | --- |
-| share | 共有 | Web Share API | アクション |
-| copy | URLコピー | Clipboard API / 手動コピー | アクション |
-| google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | アクション |
-| rss | RSS / Atom | alternate + MIME type | アクション |
-| social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | SNSフォロー |
-| language | 言語切替 | alternate + hreflang | 設定・リンク |
-| theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定・リンク |
-| privacy | プライバシーポリシー | rel=privacy-policy | 設定・リンク |
-| terms | 利用規約 | rel=terms-of-service | 設定・リンク |
+| share | 共有 | Web Share API | 共有 |
+| copy | URLコピー | Clipboard API / 手動コピー | 共有 |
+| google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | フォロー |
+| rss | RSS / Atom | alternate + MIME type | フォロー |
+| social | フォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | SNSフォロー |
+| language | 言語切替 | alternate + hreflang | 設定 |
+| theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定 |
+| privacy | プライバシーポリシー | rel=privacy-policy | サイト情報 |
+| terms | 利用規約 | rel=terms-of-service | サイト情報 |
 
 ### 共有とコピー
 
