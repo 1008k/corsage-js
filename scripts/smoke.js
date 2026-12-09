@@ -21,7 +21,20 @@ try {
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))'), true);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))'), false);
-  await view.evaluate(root + '.querySelector("dialog").close()');
+  await view.evaluate(`(() => {
+    const dialog = ${root}.querySelector("dialog");
+    const rect = dialog.getBoundingClientRect();
+    const press = (x,y) => dialog.dispatchEvent(new PointerEvent("pointerdown",{button:0,isPrimary:true,clientX:x,clientY:y}));
+    const click = (x,y) => dialog.dispatchEvent(new MouseEvent("click",{clientX:x,clientY:y}));
+    press(rect.left+5,rect.top+5);
+    click(0,0);
+    if (!dialog.open) throw new Error("Drag from dialog must not dismiss");
+    press(rect.left+5,rect.top+5);
+    click(rect.left+5,rect.top+5);
+    if (!dialog.open) throw new Error("Dialog padding must not dismiss");
+    press(0,0);
+    click(0,0);
+  })()`);
   await until('!' + root + '?.querySelector("dialog")');
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
   // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
@@ -93,6 +106,7 @@ try {
     feed.type = "application/atom+xml";
     feed.href = "./feed.xml?format=atom";
     feed.title = "Atom";
+    feed.hreflang = "ja";
     document.head.append(feed);
   })()`);
   await view.evaluate(root + '.querySelector("button").click()');
@@ -100,8 +114,8 @@ try {
   await until(root + '?.querySelectorAll("[part~=theme-option]").length === 3');
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').querySelector(\'option[value=""]\') === null'), true);
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').value === location.href'), true);
-  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').value'), "");
-  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').options[0].disabled'), true);
+  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=icon-rss]").length'), 1);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=icon-rss]").closest("a").href.endsWith("/feed.xml?format=atom")'), true);
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").parentElement === document.querySelector("body > header")'), true);
   assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);

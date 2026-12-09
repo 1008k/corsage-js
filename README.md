@@ -62,11 +62,11 @@ localhost、IPアドレスなどのローカル向けホストでは表示しな
 headのalternateリンクからRSS・Atomフィードを検出する。
 
 ```html
-<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS">
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS" hreflang="ja">
 <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
 ```
 
-有効なフィードが1件なら直接リンク、複数ならタイトル付きの選択欄を表示する。タイトルがなければフィード種別とURLを使う。同一URLは重複表示しない。フィードがなければ非表示とする。購読そのものはブラウザやフィードリーダーに委ねる。
+有効なフィードから代表1件を選び、フォローのアイコン列に直接リンクを表示する。フィードの `hreflang` がページのhtml langと一致するものを優先し、一致するものがなければ記述順で最初の有効なフィードを採用する。RSSとAtomは同等に扱う。フィードがなければ非表示とする。複数のフィードを案内したい場合は `data-custom` と `data-key="rss"` で独自項目に置き換えられる。購読そのものはブラウザやフィードリーダーに委ねる。
 
 ### SNSフォロー
 

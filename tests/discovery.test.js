@@ -1,5 +1,5 @@
 import {test,expect} from "bun:test";
-import {httpUrl,googleUrl,compose} from "../src/discovery.js";
+import {httpUrl,googleUrl,compose,feedItem,languageItems} from "../src/discovery.js";
 import {classify} from "../src/social.js";
 test("URL safety",()=>{expect(httpUrl("javascript:alert(1)","https://example.com")).toBeNull();expect(httpUrl("https://a:b@example.com")).toBeNull();expect(httpUrl("/feed","https://example.com").href).toBe("https://example.com/feed");});
 test("Google local host exclusion",()=>{expect(googleUrl("localhost")).toBeNull();expect(googleUrl("127.0.0.1")).toBeNull();expect(googleUrl("example.com")).toContain("q=example.com");});
@@ -21,4 +21,15 @@ test("custom keys keep first occurrence, original order and group",()=>{
   expect(entries.slice(-3).map(e=>e.node)).toEqual([first,plain,secondPlain]);
   expect(entries.find(e=>e.id==="privacy")).toEqual({id:"privacy",node:replacement,group:"actions"});
   expect(compose({items:"contact privacy bad unknown"},[first,duplicate,invalid,replacement])).toEqual([{id:"contact",node:first,group:"settings"},{id:"privacy",node:replacement,group:"actions"}]);
+});
+
+test("representative feed prefers the page language, then document order",()=>{
+  const doc={baseURI:"https://example.com/",URL:"https://example.com/",documentElement:{lang:"ja"}};
+  const item=(href,hreflang="",type="application/rss+xml",title="")=>({type,hreflang,title,getAttribute:key=>key==="href"?href:null});
+  const en=item("/en/feed","en"),ja=item("/ja/feed","JA","APPLICATION/ATOM+XML","Japanese"),plain=item("/feed"),bad=item("javascript:alert(1)","ja");
+  expect(feedItem(doc,[bad,en,ja,plain])).toEqual({url:"https://example.com/ja/feed",name:"Japanese"});
+  expect(feedItem(doc,[bad,en,plain])).toEqual({url:"https://example.com/en/feed",name:"RSS"});
+  expect(feedItem(doc,[bad,item("/en","en","text/html")])).toBeNull();
+  expect(languageItems(doc,[en,ja])).toEqual([]);
+  expect(languageItems(doc,[en,item("/en","en","text/html")]).map(x=>x.url)).toEqual(["https://example.com/en","https://example.com/"]);
 });

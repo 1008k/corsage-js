@@ -34,21 +34,34 @@ export function compose(options,children) {
   return order === null ? [...entries.values()] : order.filter(id => entries.has(id)).map(id => entries.get(id));
 }
 
-export function feedItems(doc, alternates){
-    const result=new Map();
-    for(const n of alternates){if(!["application/rss+xml","application/atom+xml"].includes(n.type.toLowerCase()))continue;const url=httpUrl(n.getAttribute("href"),doc.baseURI);if(url&&!result.has(url.href))result.set(url.href,{url:url.href,name:n.title||((n.type.includes("rss")?"RSS":"Atom")+" — "+url.href)});}
-    return [...result.values()];
+const isFeed = n => ["application/rss+xml","application/atom+xml"].includes(n.type.toLowerCase());
+function languageCode(value) {
+  try { return Intl.getCanonicalLocales(value)[0]; } catch { return undefined; }
+}
+export function feedItem(doc, alternates) {
+  const current = languageCode(doc.documentElement.lang);
+  let first = null;
+  for (const n of alternates) {
+    if (!isFeed(n)) continue;
+    const url = httpUrl(n.getAttribute("href"),doc.baseURI);
+    if (!url) continue;
+    const item = {url:url.href,name:n.title || (n.type.toLowerCase().includes("rss") ? "RSS" : "Atom")};
+    first ??= item;
+    if (current && languageCode(n.hreflang) === current) return item;
   }
+  return first;
+}
 export function languageItems(doc, alternates){
     const result=new Map();
     for(const n of alternates){
-      let code;try{code=Intl.getCanonicalLocales(n.hreflang)[0];}catch{continue;}
+      if(isFeed(n))continue;
+      const code=languageCode(n.hreflang);
       const url=httpUrl(n.getAttribute("href"),doc.baseURI);
       if(!code||code.toLowerCase()==="x-default"||!url||result.has(code))continue;
       let name=code;try{name=new Intl.DisplayNames([code],{type:"language"}).of(code)||code;}catch{}
       result.set(code,{url:url.href,name});
     }
-    let current;try{current=Intl.getCanonicalLocales(doc.documentElement.lang)[0];}catch{}
+    const current=languageCode(doc.documentElement.lang);
     if(![...result.keys()].some(code=>code!==current))return [];
     if(current&&!result.has(current)){const url=httpUrl(doc.URL,doc.baseURI);if(url)result.set(current,{url:url.href,name:current});}
     return [...result].map(([code,value])=>({...value,current:code===current}));

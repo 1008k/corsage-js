@@ -1,6 +1,6 @@
 import structureCSS from "./styles/dialog-structure.css";
 import defaultsCSS from "./styles/dialog-default.css";
-import { httpUrl,links,canonical,googleUrl,compose,feedItems,languageItems } from "./discovery.js";
+import { httpUrl,links,canonical,googleUrl,compose,feedItem,languageItems } from "./discovery.js";
 import { icon } from "./icons.js";
 import { canShare, sharePage, copyPage } from "./actions.js";
 const structure = new CSSStyleSheet();
@@ -17,6 +17,21 @@ export function createDialog(host,options,theme,loadSocial) {
   if (!installed){document.adoptedStyleSheets=[...document.adoptedStyleSheets,defaults];installed=true;}
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure)) host.shadowRoot.adoptedStyleSheets=[...host.shadowRoot.adoptedStyleSheets,structure];
   const dialog=el("dialog","dialog");
+  // Backdrop events target the dialog itself; its padding is not the backdrop.
+  const outside = event => {
+    if (event.target !== dialog) return false;
+    const rect = dialog.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX >= rect.right || event.clientY < rect.top || event.clientY >= rect.bottom;
+  };
+  let backdropPress = false;
+  dialog.addEventListener("pointerdown", event => {
+    backdropPress = event.isPrimary && event.button === 0 && outside(event);
+  });
+  dialog.addEventListener("pointercancel", () => { backdropPress = false; });
+  dialog.addEventListener("click", event => {
+    if (backdropPress && outside(event)) dialog.close();
+    backdropPress = false;
+  });
   const title=el("strong",null,t("サイトメニュー","Site menu"));
   title.id="corsage-title";dialog.setAttribute("aria-labelledby",title.id);
   const header=el("header","header");const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());header.append(title,close);
@@ -93,7 +108,7 @@ export function createDialog(host,options,theme,loadSocial) {
       });
     },
     google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action","Google"):null;},
-    rss:()=>{const items=feedItems(document,alternates);if(items.length===1)return link(items[0].name,items[0].url,"rss","action","RSS / Atom");if(items.length>1)return selectList("RSS / Atom","rss",items);return null;},
+    rss:()=>{const item=feedItem(document,alternates);return item?link(item.name,item.url,"rss","action","RSS / Atom"):null;},
     social:()=>{
       if(!socialCandidate)return null;
       const placeholder=loading(t("SNS読み込み中…","Loading social links…"));
