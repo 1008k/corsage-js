@@ -216,7 +216,23 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 `data-key` は任意。標準IDと一致する場合は標準項目を置き換える。`data-items` を指定すると、そのIDに一致する項目だけが表示され、キーのない独自項目は表示されない。省略時は利用可能な標準項目と独自項目を表示する。
 
-配置の優先順位はtrigger、target、position。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+配置の優先順位はtrigger、target、position。独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+
+## 外観のカスタマイズ
+
+CSS変数とShadow Partsは、自動生成される `#corsage-js` に指定する。
+
+```css
+#corsage-js {
+  --corsage-border-radius: .5rem;
+  --corsage-background: Canvas;
+}
+#corsage-js::part(trigger) {
+  color: navy;
+}
+```
+
+利用できるCSS変数・パーツは[デザイン仕様](DESIGN.md)を参照。
 
 ## AIエージェントで導入
 

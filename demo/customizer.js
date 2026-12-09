@@ -36,7 +36,7 @@ const styleExamples = [
   ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
 ];
 const defaultCSS = [
-  "web-corsage {",
+  "#corsage-js {",
   ...styleExamples.flatMap(([id, value, japanese, english]) => [
     "  /* " + (ja ? japanese : english) + " */",
     "  /* --corsage-" + id + ": " + value + "; */",
@@ -45,7 +45,7 @@ const defaultCSS = [
   "",
   "/* " + (ja ? "Shadow Partsで個別要素を調整する例" : "Customize individual elements with Shadow Parts") + " */",
   "/*",
-  "web-corsage::part(action-label) {",
+  "#corsage-js::part(action-label) {",
   "  font-size: .8em;",
   "}",
   "*/",
@@ -362,7 +362,7 @@ function applyMetadata(doc) {
 }
 
 function guardPreviewNavigation(doc) {
-  const root = doc.querySelector("web-corsage")?.shadowRoot;
+  const root = doc.querySelector("#corsage-js")?.shadowRoot;
   root?.addEventListener("change", event => {
     const select = event.target;
     if (select.localName !== "select") return;
@@ -403,7 +403,7 @@ headApply.addEventListener("click", () => {
   try {
     parseMetadata(headInput.value);
     editedHead = headInput.value;
-    const dialog = doc.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog");
+    const dialog = doc.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog");
     if (dialog?.open) dialog.close();
     applyMetadata(doc);
     headStatus.textContent = t("メタデータを反映しました。");
@@ -415,7 +415,7 @@ headReset.addEventListener("click", resetMetadata);
 
 function openPreview() {
   const doc = getPreviewDocument();
-  const root = doc?.querySelector("web-corsage")?.shadowRoot;
+  const root = doc?.querySelector("#corsage-js")?.shadowRoot;
   if (!root || root.querySelector("dialog")?.open) return;
   (doc.querySelector(".site-menu") ?? root.querySelector('[part~="trigger"]'))?.click();
 }
@@ -449,7 +449,7 @@ function previewReady() {
     doc = candidate;
   }
   clearTimeout(loadTimer);
-  if (!doc.querySelector("web-corsage")?.shadowRoot) {
+  if (!doc.querySelector("#corsage-js")?.shadowRoot) {
     previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
     return;
   }

@@ -13,9 +13,9 @@ async function until(expression) {
 try {
   view = new Bun.WebView({ backend: { type: "chrome", url: false } });
   await view.navigate(new URL("/demo/minimal.html", server.url).href);
-  const root = 'document.querySelector("web-corsage")?.shadowRoot';
+  const root = 'document.querySelector("#corsage-js")?.shadowRoot';
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ')');
-  assert.equal(await view.evaluate('document.querySelectorAll("web-corsage").length'), 1);
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
@@ -26,7 +26,7 @@ try {
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
   await view.navigate(new URL("/demo/trigger.html", server.url).href);
   await until(root + '?.querySelector("[part~=trigger]")?.hidden === true');
-  assert.equal(await view.evaluate('document.querySelectorAll("web-corsage").length'), 1);
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
   for (const index of [0,1]) {
     await view.evaluate('document.querySelectorAll(".site-menu")[' + index + '].click()');
@@ -60,7 +60,7 @@ try {
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').value'), "");
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').options[0].disabled'), true);
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
-  assert.equal(await view.evaluate('document.querySelector("web-corsage").parentElement === document.querySelector("body > header")'), true);
+  assert.equal(await view.evaluate('document.querySelector("#corsage-js").parentElement === document.querySelector("body > header")'), true);
   assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);
   await view.evaluate(root + '.querySelector("slot").assignedElements()[0].click()');
   assert.equal(await view.evaluate('document.querySelector("[data-key=help]").textContent'), "OK");
@@ -82,16 +82,16 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#integration-code").readOnly'), true);
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
-    input.value = "web-corsage { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } web-corsage::part(action-label) { font-size: 12px; }";
+    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } #corsage-js::part(action-label) { font-size: 12px; }";
     document.querySelector("#apply-css").click();
   })()`);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-border-radius: 24px;")'), true);
   assert.equal(await view.evaluate('document.querySelector("#preview-custom-css") === null'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate(`(() => {
     const doc = document.querySelector("#preview").contentDocument;
-    const root = doc.querySelector("web-corsage").shadowRoot;
+    const root = doc.querySelector("#corsage-js").shadowRoot;
     const dialog = root.querySelector("dialog");
     doc.documentElement.style.colorScheme = "light";
     const light = doc.defaultView.getComputedStyle(dialog).backgroundColor;
@@ -118,11 +118,11 @@ try {
     }
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "top-left"');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.getAttribute("data-corsage-js-position") === "top-left"');
   await until('document.querySelector("#open-preview")?.disabled === false');
-  assert.equal(await view.evaluate('Boolean(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")?.open)'), false);
+  assert.equal(await view.evaluate('Boolean(document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("dialog")?.open)'), false);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')'), true);
@@ -130,10 +130,10 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy theme language"\')'), true);
   await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled');
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("[part~=theme-option]") !== null && Boolean(document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("[part~=theme-option]"))');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=settings] .row-list").firstElementChild.querySelector("[part~=icon-theme]") !== null'), true);
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-copy]") !== null'), true);
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=theme-option]") !== null && Boolean(document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=theme-option]"))');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=settings] .row-list").firstElementChild.querySelector("[part~=icon-theme]") !== null'), true);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-copy]") !== null'), true);
   await view.evaluate(`(() => {
     for (const check of document.querySelectorAll("#item-options input")) check.checked = false;
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
@@ -141,13 +141,13 @@ try {
   await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "" && !document.querySelector("#open-preview").disabled');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items=""\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelectorAll("[part~=action]").length'), 0);
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelectorAll("[part~=action]").length'), 0);
   await view.evaluate('document.querySelector("#reset-integration").click()');
   assert.equal(await view.evaluate('document.querySelector("#use-items").checked'), false);
   assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].every(check => check.checked)'), true);
   assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].map(check => check.dataset.item).join(" ")'), "share copy google rss social language theme help privacy terms");
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.getAttribute("data-corsage-position") === "bottom-right"');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.getAttribute("data-corsage-js-position") === "bottom-right"');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
@@ -158,7 +158,7 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-head");
     input.value = input.value.replace("CorsageJS preview", "Edited preview");
@@ -166,12 +166,12 @@ try {
   })()`);
   await until('document.querySelector("#preview").contentDocument.title === "Edited preview"');
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
   await view.evaluate(`(() => {
-    document.querySelector("#preview-css").value = "web-corsage { --corsage-border-radius: 24px; }";
+    document.querySelector("#preview-css").value = "#corsage-js { --corsage-border-radius: 24px; }";
     document.querySelector("#apply-css").click();
     const doc = document.querySelector("#preview").contentDocument;
-    const select = doc.querySelector("web-corsage").shadowRoot.querySelector('select[aria-label="言語"]');
+    const select = doc.querySelector("#corsage-js").shadowRoot.querySelector('select[aria-label="言語"]');
     select.value = [...select.options].find(option => option.value.includes("lang=en")).value;
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
@@ -179,11 +179,11 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector(".site-menu") !== null'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
   await view.evaluate(`(() => {
     const doc = document.querySelector("#preview").contentDocument;
-    const select = doc.querySelector("web-corsage").shadowRoot.querySelector('select[aria-label="Language"]');
+    const select = doc.querySelector("#corsage-js").shadowRoot.querySelector('select[aria-label="Language"]');
     select.value = [...select.options].find(option => option.value && !option.value.includes("lang=en")).value;
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
@@ -196,8 +196,8 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("Background of the trigger, dialog and select")'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-head");
     input.value = '<title>Metadata test</title><link rel="privacy-policy" href="https://example.com/privacy"><meta name="twitter:site" content="@example">';
@@ -205,9 +205,9 @@ try {
   })()`);
   await until('document.querySelector("#preview").contentDocument.title === "Metadata test"');
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("[part~=icon-privacy]") !== null'), true);
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-privacy]") !== null'), true);
   await view.evaluate(`(() => {
     document.querySelector("#preview-head").value = '<script>window.metadataExecuted = true</script>';
     document.querySelector("#apply-head").click();
