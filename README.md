@@ -1,8 +1,8 @@
 # CorsageJS
 
-サイトに、ひと束の便利を。
+サイトに、ひと束の便利機能を。
 
-既存のWebサイトのメタデータとブラウザ標準機能を活用し、共有・購読・フォロー・言語切替などの便利機能をコンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
+既存のWebサイトのメタデータとブラウザ標準機能を活用し、共有・購読・フォロー・言語切替などの便利機能を、設定なしでコンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
 
 *Little utilities, naturally gathered.*
 
@@ -16,10 +16,10 @@
 <script src="/corsage.js" defer></script>
 ```
 
-一部の機能を除外する場合:
+表示する機能を指定する場合（指定順はグループ内に適用）:
 
 ```html
-<script src="/corsage.js" defer data-exclude="rss share"></script>
+<script src="/corsage.js" defer data-items="share copy rss"></script>
 ```
 
 サイトがhtmlのdata-theme属性によるライト・ダーク切替と、属性なしでのOS設定への追従に対応している場合:

@@ -46,14 +46,18 @@ dialog {
   }
 
   select {
+    box-sizing: border-box;
     min-height: 44px;
+    max-width: 100%;
+    min-width: 0;
+    font: inherit;
   }
 
   [role="status"]:empty, [hidden] {
     display: none;
   }
 
-  :is(.actions, .social):not([hidden]) {
+  .icon-list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--corsage-gap, .5rem);
@@ -64,14 +68,21 @@ dialog {
       justify-content: center;
       min-width: 44px;
       gap: .35rem;
+      max-width: 100%;
     }
 
-    a {
+    [part~="action"] {
+      flex-direction: column;
+      text-align: center;
       overflow-wrap: anywhere;
+    }
+
+    .item {
+      flex-basis: 100%;
     }
   }
 
-  .settings:not([hidden]) {
+  .row-list {
     display: grid;
     gap: var(--corsage-gap, .5rem);
 
@@ -88,11 +99,6 @@ dialog {
     justify-content: space-between;
     gap: .5rem;
     flex-wrap: wrap;
-
-    select {
-      max-width: 100%;
-      font: inherit;
-    }
 
     > span {
       display: inline-flex;

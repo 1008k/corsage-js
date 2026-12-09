@@ -20,21 +20,28 @@ export function createDialog(host,options,theme,loadSocial) {
   const title=el("strong",null,t("サイトメニュー","Site menu"));
   title.id="corsage-title";dialog.setAttribute("aria-labelledby",title.id);
   const header=el("header","header");const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());header.append(title,close);
-  const actions=el("div","actions");actions.className="actions";
-  const social=el("div","social");social.className="social";
-  for (const [group,name] of [[actions,t("共有・購読","Share and subscribe")],[social,t("フォロー","Follow")]]) {
-    group.setAttribute("role","group");group.setAttribute("aria-label",name);
+  const groups=new Map();
+  for(const [id,name,heading] of [
+    ["actions",t("共有","Share"),true],
+    ["follow",t("フォロー","Follow"),true],
+    ["settings",t("設定","Settings"),false],
+    ["information",t("サイト情報","Site information"),false]
+  ]){
+    const section=el("div",id);
+    section.setAttribute("role","group");section.setAttribute("aria-label",name);
+    const content=el("div");content.className=heading?"icon-list":"row-list";
+    if(heading)section.append(el("div","group-label",name));
+    section.append(content);groups.set(id,{section,content});
   }
-  const settings=el("div","settings");settings.className="settings";
   const status=el("p");status.setAttribute("role","status");
   const notify=text=>{if(dialog.open&&dialog.isConnected)status.textContent=text;};
   const row=(name,id)=>{const n=el("div","item");n.className="item";const label=el("span",null,name);if(id)label.prepend(icon(id));n.append(label);return n;};
-  function link(name,url,id,part="action",visible=false) {
+  function link(name,url,id,part="action",visible=name) {
     const a=el("a",part);a.href=url;a.setAttribute("aria-label",name);a.title=name;
-    if(id)a.append(icon(id));if(visible)a.append(document.createTextNode(name));return a;
+    if(id)a.append(icon(id));if(visible)a.append(el("span",part==="action"?"action-label":null,visible===true?name:visible));return a;
   }
   function button(name,id,fn) {
-    const b=el("button","action");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(id));b.addEventListener("click",fn);return b;
+    const b=el("button","action");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(id),el("span","action-label",id==="copy"?t("コピー","Copy"):name));b.addEventListener("click",fn);return b;
   }
   const entries=compose(options,host.children);
   const enabled=id=>entries.some(e=>e.id===id&&!e.node);
@@ -43,8 +50,10 @@ export function createDialog(host,options,theme,loadSocial) {
   const socialCandidate=enabled("social")&&document.querySelector('head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]');
   const alternates=enabled("rss")||enabled("language") ? links(document,"alternate") : [];
   function selectList(name,id,items){
-    const n=row(name,id),select=el("select");select.setAttribute("aria-label",name);
-    const placeholder=el("option",null,t("選択","Select"));placeholder.value="";select.append(placeholder);
+    const n=row(name,id),select=el("select","select");select.setAttribute("aria-label",name);
+    if(!items.some(item=>item.current)){
+      const placeholder=el("option",null,t("選択","Select"));placeholder.value="";placeholder.disabled=true;placeholder.selected=true;select.append(placeholder);
+    }
     for(const item of items){const opt=el("option",null,item.name);opt.value=item.url;opt.selected=!!item.current;select.append(opt);}
     select.addEventListener("change",()=>{if(select.value)location.assign(select.value);});n.append(select);return n;
   }
@@ -83,8 +92,8 @@ export function createDialog(host,options,theme,loadSocial) {
         }
       });
     },
-    google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google"):null;},
-    rss:()=>{const items=feedItems(document,alternates);if(items.length===1)return link(items[0].name,items[0].url,"rss");if(items.length>1)return selectList("RSS / Atom","rss",items);return null;},
+    google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action","Google"):null;},
+    rss:()=>{const items=feedItems(document,alternates);if(items.length===1)return link(items[0].name,items[0].url,"rss","action","RSS / Atom");if(items.length>1)return selectList("RSS / Atom","rss",items);return null;},
     social:()=>{
       if(!socialCandidate)return null;
       const placeholder=loading(t("SNS読み込み中…","Loading social links…"));
@@ -124,7 +133,7 @@ export function createDialog(host,options,theme,loadSocial) {
   };
   function policy(rel,name,id){const url=[...links(document,rel),...document.querySelectorAll('body a[rel~="'+rel+'" i]')].map(n=>httpUrl(n.getAttribute("href"),document.baseURI)).find(Boolean);return url?link(name,url.href,id,"item",true):null;}
   for(const entry of entries){
-    const group=entry.group==="actions"?actions:entry.group==="social"?social:settings;
+    const group=groups.get(entry.group).content;
     if(entry.node){const slot=el("slot");group.append(slot);assignments.push([slot,entry.node]);continue;}
     const nodes=builders[entry.id]?.();if(nodes)group.append(...[nodes].flat());
   }
@@ -132,14 +141,14 @@ export function createDialog(host,options,theme,loadSocial) {
   const empty=el("p",null,t("利用できる機能はありません。","No utilities available."));
   function refreshGroups(){
     let previous=false;
-    for(const group of [actions,social,settings]){
-      group.hidden=!group.childNodes.length;
-      group.part.toggle("separated",previous&&!group.hidden);
-      if(!group.hidden)previous=true;
+    for(const {section,content} of groups.values()){
+      section.hidden=!content.childNodes.length;
+      section.part.toggle("separated",previous&&!section.hidden);
+      if(!section.hidden)previous=true;
     }
     empty.hidden=previous;
   }
-  dialog.append(actions,social,settings,empty,status);refreshGroups();
+  dialog.append(...[...groups.values()].map(g=>g.section),empty,status);refreshGroups();
   deferred.set(dialog,()=>{for(const job of jobs)void job();});
   for (const [slot,node] of assignments) slot.assign(node);
   return dialog;

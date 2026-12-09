@@ -69,18 +69,11 @@
               <option value="color-scheme">color-scheme</option>
             </select>
           </label>
-          <details>
-            <summary>Advanced item selection (data-items)</summary>
-            <label><input id="use-items" type="checkbox"> Specify items and order</label>
-            <label class="field">Item IDs (space separated)
-              <input id="items" type="text" value="share copy google rss social language theme privacy terms" disabled spellcheck="false">
-            </label>
-            <p class="hint">Specify items and order within groups using space-separated IDs. An empty value shows no items. Only available features are shown.</p>
-          </details>
           <fieldset>
-            <legend>Items (auto / exclude)</legend>
-            <div id="exclude-options" class="item-options"></div>
-            <p class="hint">Exclusion takes precedence over item selection.</p>
+            <legend>Menu items (data-items)</legend>
+            <label><input id="use-items" type="checkbox"> Choose menu items</label>
+            <div id="item-options" class="item-options" hidden></div>
+            <p class="hint">By default, all available features are detected automatically. In custom mode, choose items and use the arrow buttons to reorder within each group.</p>
           </fieldset>
         </form>
         <details class="metadata-editor">

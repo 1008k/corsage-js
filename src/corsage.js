@@ -109,7 +109,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       try {
         const module = await bounded(load("dialog"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence) return;
-        const options = Object.fromEntries(["items","exclude"].map(key => [key,this.hasAttribute("data-"+key) ? this.getAttribute("data-"+key) : settings[key]]));
+        const options = {items: this.getAttribute("data-items") ?? settings.items};
         const dialog = module.createDialog(this,options,theme,() => bounded(load("social")));
         if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
         if (this.#dialog?.open) this.#dialog.close();
