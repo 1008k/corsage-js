@@ -6,6 +6,10 @@
 
 *Little utilities, naturally gathered.*
 
+**[ライブデモを試す](https://1008k.github.io/corsage-js/)** · [English demo](https://1008k.github.io/corsage-js/demo/en.html)
+
+ブラウザ上で配置・表示項目・メタデータ・CSSを変更し、プレビューを確認しながら導入コードを生成できる。
+
 ## 導入イメージ
 
 0.xは初期利用向けのバージョン。1.0まではAPIや外観が変更される可能性がある。
@@ -60,7 +64,7 @@
 <script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.0/dist/corsage.js" defer></script>
 ```
 
-自己ホストする場合は[GitHub Releases](https://github.com/1008k/corsage-js/releases)からZIPを取得し、`dist/` の構成を維持して配置する。[Changelog](CHANGELOG.md)で変更内容を確認できる。[デモ](https://1008k.github.io/corsage-js/)はGitHub Pagesで公開する。
+自己ホストする場合は[GitHub Releases](https://github.com/1008k/corsage-js/releases)からZIPを取得し、`dist/` の構成を維持して配置する。[Changelog](CHANGELOG.md)で変更内容を確認できる。
 
 ## 対応ブラウザ
 
