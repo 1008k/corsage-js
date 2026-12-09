@@ -22,7 +22,16 @@ h2 { margin-top: 2rem; }
   gap: 2rem;
   align-items: start;
 }
-.preview-panel { position: sticky; top: 1rem; }
+.preview-panel {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+  background: color-mix(in srgb, Canvas 95%, CanvasText);
+  border-radius: .75rem;
+  padding: 1rem;
+}
+iframe { background: Canvas; }
+.metadata-editor textarea { font-size: .85rem; }
 iframe {
   display: block;
   width: 100%;
@@ -46,7 +55,7 @@ textarea { margin-top: .5rem; font-family: monospace; resize: vertical; }
 .error { font-size: .85rem; }
 @media (max-width: 48rem) {
   .customizer { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .preview-panel { top: 0; z-index: 1; background: Canvas; padding-block: .5rem; }
+  .preview-panel { top: 0; z-index: 1; padding: .5rem .75rem; }
   iframe { height: clamp(9rem, 32dvh, 16rem); }
   .integration-output textarea { max-height: 4rem; }
   .integration-output > .hint { font-size: .75rem; }

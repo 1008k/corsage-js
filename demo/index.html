@@ -76,6 +76,17 @@
             <p class="hint">標準では利用可能な機能をすべて自動検出します。個別指定ではチェックした機能だけを表示し、上下ボタンでグループ内の順序を変更できます。</p>
           </fieldset>
         </form>
+        <details class="metadata-editor">
+          <summary>プレビューのhead（メタデータ）</summary>
+          <label class="field" for="preview-head">検出に使用するHTML</label>
+          <textarea id="preview-head" rows="9" spellcheck="false" disabled></textarea>
+          <p class="hint">title、meta（name/property/content）、link（対応するrel）、JSON-LDを編集できます。実行用スクリプトやスタイルは対象外です。言語・フィードの移動先はプレビュー内に限定します。</p>
+          <div class="panel-header">
+            <button id="apply-head" type="button" disabled>プレビューに反映</button>
+            <button id="reset-head" type="button" disabled>標準に戻す</button>
+          </div>
+          <p id="head-status" role="status" class="hint"></p>
+        </details>
         <details>
           <summary>スタイル（CSS変数）</summary>
         <div class="panel-header">
