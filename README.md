@@ -149,6 +149,32 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
 
+#### 初期描画時のちらつき防止（任意）
+
+本体をdeferで読み込む場合、保存済みの外観設定が復元されるまで異なる配色が一瞬表示されることがある。これを抑えるには、head内のスタイルシートより前に保存値を復元するインラインscriptを置く。
+
+以下は `data-theme="attribute:data-theme"` の場合の例。
+
+```html
+<script>
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("corsage-js:theme")
+    );
+
+    if (saved?.implementation === "attribute:data-theme") {
+      if (["light", "dark"].includes(saved.mode)) {
+        document.documentElement.dataset.theme = saved.mode;
+      } else if (saved.mode === "auto") {
+        document.documentElement.removeAttribute("data-theme");
+      }
+    }
+  } catch {}
+</script>
+```
+
+CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
+
 ### プライバシーポリシー・利用規約
 
 headのlink要素またはbodyのa要素に指定されたrel属性から、各ポリシーページへのリンクを表示する。
