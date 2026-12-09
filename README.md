@@ -169,7 +169,7 @@ Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロ�
 
 ## AIエージェントで導入
 
-既存サイトのコードを扱えるAIコーディングエージェントに、以下のプロンプトを渡して導入を依頼できる。手順と設定は対象サイトに合わせて判断させる。
+既存サイトのコードを扱えるAIコーディングエージェントに、以下のプロンプトを渡して導入を依頼できる。既存サイトの調査結果をもとに、未掲載のSNSアカウントやフィードなど、利用者がすでに持っている情報を確認してから導入する。任意項目は省略できる。
 
 ```text
 Install CorsageJS on this website.
@@ -188,8 +188,24 @@ if required by the project. Add the script once using the existing layout
 or asset-loading mechanism. Do not install unrelated dependencies.
 
 Reuse existing canonical, RSS/Atom, hreflang, social profile and policy
-metadata. Add missing metadata only when the actual values are known and
-appropriate. Do not invent URLs, accounts or translations.
+metadata. Compare what the site already exposes with the features supported
+by CorsageJS.
+
+Before editing, summarize which features and profiles are already available.
+Ask the user in one concise set of optional questions about relevant assets
+they already have but the site does not yet expose: additional social
+profiles (name the supported services not yet found), existing RSS/Atom
+feeds, translated pages, and privacy policy or terms pages.
+Also identify existing theme controls that could be integrated if relevant.
+Ask for actual public URLs or settings, not credentials. Do not ask again
+for information already found or supplied. Allow partial answers or skipping
+all optional items, and wait for the user's response before adding them.
+If interactive clarification is unavailable, use only confirmed information
+and report the remaining opportunities.
+
+Add only confirmed, relevant metadata using the site's existing metadata
+generation mechanism. Do not invent URLs, accounts or translations, create
+new accounts or pages, or introduce a new theme system as part of installation.
 
 Use the default menu unless the existing layout calls for another placement.
 Configure data-theme only when compatible with the site's actual theme
