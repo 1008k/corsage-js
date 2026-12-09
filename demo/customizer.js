@@ -34,6 +34,7 @@ const styleExamples = [
   ["gap", ".5rem", "グループ内の項目間隔", "Spacing within groups"],
   ["offset", "1rem", "画面端から固定配置の入口までの余白", "Offset of fixed trigger from viewport edges"],
   ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
+  ["animation-duration", "150ms", "表示時のフェードイン時間（0sで無効）", "Fade-in duration (0s disables it)"],
 ];
 const defaultCSS = [
   "#corsage-js {",
