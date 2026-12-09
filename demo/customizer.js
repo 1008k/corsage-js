@@ -366,7 +366,7 @@ function guardPreviewNavigation(doc) {
   root?.addEventListener("change", event => {
     const select = event.target;
     if (select.localName !== "select") return;
-    // Only language and feed selectors navigate. Keep normal ja/en preview switching;
+    // Only language selectors navigate. Keep normal ja/en preview switching;
     // suppress other destinations and reset the selection.
     const selected = select.value;
     if (!selected) return;
@@ -380,7 +380,7 @@ function guardPreviewNavigation(doc) {
       else url.searchParams.delete("lang");
       startLoading();
       doc.defaultView.location.assign(url.href);
-    } else if (select.getAttribute("aria-label") === "RSS / Atom" || select.getAttribute("aria-label") === "言語" || select.getAttribute("aria-label") === "Language") {
+    } else if (languageSelect) {
       event.stopImmediatePropagation();
       select.value = [...select.options].find(option => option.defaultSelected)?.value ?? "";
     }
