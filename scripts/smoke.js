@@ -73,25 +73,32 @@ try {
   await view.evaluate(root + '.querySelector("dialog").close()');
   await until('!' + root + '?.querySelector("dialog")');
   await until('document.querySelector("#open-preview")?.disabled === false');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
+  assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("/* --corsage-background: Canvas; */")'), true);
   await view.evaluate(`(() => {
-    const input = document.getElementById("--corsage-border-radius");
-    input.value = "24px";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const input = document.querySelector("#preview-css");
+    input.value = "web-corsage { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } web-corsage::part(action-label) { font-size: 12px; }";
+    document.querySelector("#apply-css").click();
   })()`);
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "24px");
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-border-radius: 24px;")'), true);
+  assert.equal(await view.evaluate('document.querySelector("#preview-custom-css") === null'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentWindow.getComputedStyle(document.querySelector("#preview").contentDocument.querySelector("web-corsage").shadowRoot.querySelector("dialog")).borderTopLeftRadius'), "24px");
+  assert.equal(await view.evaluate(`(() => {
+    const doc = document.querySelector("#preview").contentDocument;
+    const root = doc.querySelector("web-corsage").shadowRoot;
+    const dialog = root.querySelector("dialog");
+    doc.documentElement.style.colorScheme = "light";
+    const light = doc.defaultView.getComputedStyle(dialog).backgroundColor;
+    doc.documentElement.style.colorScheme = "dark";
+    const dark = doc.defaultView.getComputedStyle(dialog).backgroundColor;
+    doc.documentElement.style.removeProperty("color-scheme");
+    return light === "rgb(255, 255, 255)" && dark === "rgb(32, 32, 32)" &&
+      doc.defaultView.getComputedStyle(dialog).borderTopLeftRadius === "24px" &&
+      doc.defaultView.getComputedStyle(root.querySelector("[part~=action-label]")).fontSize === "12px";
+  })()`), true);
   await view.evaluate('document.querySelector("#reset-customizer").click()');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.style.getPropertyValue("--corsage-border-radius")'), "");
-  await view.evaluate(`(() => {
-    const input = document.getElementById("--corsage-icon-size");
-    input.value = "large";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  })()`);
-  assert.equal(await view.evaluate('document.getElementById("--corsage-icon-size").getAttribute("aria-invalid")'), "true");
-  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-icon-size")'), false);
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#preview-custom-css") === null'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
@@ -156,15 +163,14 @@ try {
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
   await view.evaluate(`(() => {
-    const input = document.getElementById("--corsage-border-radius");
-    input.value = "24px";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    document.querySelector("#preview-css").value = "web-corsage { --corsage-border-radius: 24px; }";
+    document.querySelector("#apply-css").click();
     const doc = document.querySelector("#preview").contentDocument;
     const select = doc.querySelector("web-corsage").shadowRoot.querySelector('select[aria-label="言語"]');
     select.value = [...select.options].find(option => option.value.includes("lang=en")).value;
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
-  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "en" && document.querySelector("#preview").contentDocument?.documentElement.style.getPropertyValue("--corsage-border-radius") === "24px"');
+  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "en" && document.querySelector("#preview").contentDocument?.querySelector("#preview-custom-css")?.textContent.includes("--corsage-border-radius: 24px;")');
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector(".site-menu") !== null'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
@@ -176,13 +182,13 @@ try {
     select.value = [...select.options].find(option => option.value && !option.value.includes("lang=en")).value;
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
-  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "ja" && document.querySelector("#preview").contentDocument?.documentElement.style.getPropertyValue("--corsage-border-radius") === "24px"');
+  await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "ja" && document.querySelector("#preview").contentDocument?.querySelector("#preview-custom-css")?.textContent.includes("--corsage-border-radius: 24px;")');
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.title'), "Edited preview");
   await view.navigate(new URL("/demo/en.html", server.url).href);
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.documentElement.lang'), "en");
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.lang'), "en");
-  assert.equal(await view.evaluate('document.querySelector("#customizer-fields").querySelectorAll(".field").length'), 10);
+  assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("Background of the trigger, dialog and select")'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');

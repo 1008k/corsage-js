@@ -4,16 +4,8 @@ const english = {
   "メタデータを反映しました。": "Metadata applied.",
   "対応するメタデータ要素・属性だけを指定してください。": "Use only supported metadata elements and attributes.",
   "導入コード": "Integration code",
-  "背景色": "Background",
-  "文字・アイコン色": "Text and icon color",
-  "強調色": "Accent color",
-  "境界色": "Border color",
-  "角丸": "Border radius",
-  "影": "Shadow",
-  "アイコンサイズ": "Icon size",
-  "項目間隔": "Item gap",
-  "固定配置の余白": "Fixed placement offset",
-  "モーダル背景色": "Backdrop color",
+  "CSSを反映しました。": "CSS applied.",
+  "style終了タグを含むCSSは使用できません。": "CSS must not contain a closing style tag.",
   "フォロー": "Follow",
   "設定": "Settings",
   "サイト情報": "Site information",
@@ -25,27 +17,44 @@ const english = {
   "外観切替": "Appearance",
   "プライバシー": "Privacy",
   "利用規約": "Terms of service",
-  "無効なCSS値です。標準値を使用します。": "Invalid CSS value. Using the default.",
   "プレビューを読み込み中…": "Loading preview…",
   "プレビューを読み込めませんでした。再読み込みしてください。": "Could not load preview. Reload the page.",
   "プレビューを利用できません。対応ブラウザで再読み込みしてください。": "Preview unavailable. Reload in a supported browser."
 };
 const t = text => ja ? text : english[text] ?? text;
 
-const variables = [
-  ["background", t("背景色"), "background", "Canvas", "#ffffff"],
-  ["color", t("文字・アイコン色"), "color", "CanvasText", "#222222"],
-  ["accent", t("強調色"), "color", "currentColor", "#4477aa"],
-  ["border-color", t("境界色"), "border-top-color", "GrayText", "#888888"],
-  ["border-radius", t("角丸"), "border-radius", ".75rem"],
-  ["shadow", t("影"), "box-shadow", "0 10px 40px #0003"],
-  ["icon-size", t("アイコンサイズ"), "width", "1.25rem"],
-  ["gap", t("項目間隔"), "gap", ".5rem"],
-  ["offset", t("固定配置の余白"), "padding-top", "1rem"],
-  ["backdrop", t("モーダル背景色"), "background-color", "#0005", "#000000"],
+const styleExamples = [
+  ["background", "Canvas", "入口・ダイアログ・選択欄の背景色", "Background of the trigger, dialog and select"],
+  ["color", "CanvasText", "文字・アイコンの基本色", "Base text and icon color"],
+  ["accent", "currentColor", "選択中の外観の強調色", "Accent color for selected appearance"],
+  ["border-color", "GrayText", "枠線・区切り線の色", "Border and separator color"],
+  ["border-radius", ".75rem", "入口・ダイアログ・選択欄の角丸", "Corner radius of the trigger, dialog and select"],
+  ["shadow", "0 10px 40px #0003", "影（ダイアログの標準値。入口は 0 2px 10px #0002）", "Shadow (dialog default; trigger uses 0 2px 10px #0002)"],
+  ["icon-size", "1.25rem", "標準アイコンのサイズ", "Standard icon size"],
+  ["gap", ".5rem", "グループ内の項目間隔", "Spacing within groups"],
+  ["offset", "1rem", "画面端から固定配置の入口までの余白", "Offset of fixed trigger from viewport edges"],
+  ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
 ];
+const defaultCSS = [
+  "web-corsage {",
+  ...styleExamples.flatMap(([id, value, japanese, english]) => [
+    "  /* " + (ja ? japanese : english) + " */",
+    "  /* --corsage-" + id + ": " + value + "; */",
+  ]),
+  "}",
+  "",
+  "/* " + (ja ? "Shadow Partsで個別要素を調整する例" : "Customize individual elements with Shadow Parts") + " */",
+  "/*",
+  "web-corsage::part(action-label) {",
+  "  font-size: .8em;",
+  "}",
+  "*/",
+].join("\n");
 
-const form = document.querySelector("#customizer-fields");
+const cssInput = document.querySelector("#preview-css");
+const cssStatus = document.querySelector("#css-status");
+let appliedCSS = "";
+cssInput.value = defaultCSS;
 const preview = document.querySelector("#preview");
 const openButton = document.querySelector("#open-preview");
 const previewStatus = document.querySelector("#preview-status");
@@ -54,8 +63,6 @@ const headApply = document.querySelector("#apply-head");
 const headReset = document.querySelector("#reset-head");
 const headStatus = document.querySelector("#head-status");
 let editedHead = null;
-const values = new Map();
-const fields = [];
 const integration = document.querySelector("#integration-fields");
 const placement = document.querySelector("#placement");
 const themeMode = document.querySelector("#theme-mode");
@@ -115,9 +122,7 @@ function renderIntegration() {
   const element = placement.value === "element"
     ? "\n<web-corsage>" + (customItem.checked ? '\n  <a data-item="help" href="#help">' + t("独自項目") + '</a>\n' : "") + "</web-corsage>"
     : "";
-  const css = fields.filter(({ name }) => values.has(name))
-    .map(({ name }) => "  " + name + ": " + values.get(name) + ";").join("\n");
-  integrationCode.value = script + element + (css ? "\n<style>\nweb-corsage {\n" + css + "\n}\n</style>" : "");
+  integrationCode.value = script + element + (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
   integrationStatus.textContent = "";
 }
 
@@ -230,84 +235,46 @@ document.querySelector("#reset-integration").addEventListener("click", () => {
 });
 syncItemControls();
 
-function apply() {
-  const roots = [document.documentElement, getPreviewDocument()?.documentElement];
-  for (const root of roots) {
-    if (!root) continue;
-    for (const { name } of fields) {
-      if (values.has(name)) root.style.setProperty(name, values.get(name));
-      else root.style.removeProperty(name);
+function applyStyles() {
+  const doc = getPreviewDocument();
+  if (doc) {
+    doc.getElementById("preview-custom-css")?.remove();
+    if (appliedCSS) {
+      const style = doc.createElement("style");
+      style.id = "preview-custom-css";
+      style.textContent = appliedCSS;
+      doc.head.append(style);
     }
   }
   renderIntegration();
 }
 
-function update(field) {
-  const value = field.input.value.trim();
-  // Reject declaration delimiters rather than exporting multiple CSS declarations.
-  const valid = !value || (!/[;{}<>]/.test(value) && !/\/\*|\*\//.test(value) && CSS.supports(field.property, value) && (field.name !== "--corsage-icon-size" || CSS.supports("height", value)) && (field.name !== "--corsage-offset" || CSS.supports("top", "calc(" + value + " + 0px)")));
-  field.input.setAttribute("aria-invalid", String(!valid));
-  field.error.hidden = valid;
-  if (value && valid) values.set(field.name, value);
-  else values.delete(field.name);
-  if (field.picker && /^#[0-9a-f]{6}$/i.test(value)) field.picker.value = value;
-  apply();
+function compileCSS(source) {
+  // Use the browser parser, not string splitting. Constructed sheets ignore @import.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(source);
+  return [...sheet.cssRules]
+    .filter(rule => !(rule instanceof CSSStyleRule) || rule.style.length || rule.cssRules?.length)
+    .map(rule => rule.cssText).join("\n");
 }
 
-for (const [id, label, property, placeholder, color] of variables) {
-  const name = "--corsage-" + id;
-  const row = document.createElement("div");
-  row.className = "field";
-  const caption = document.createElement("label");
-  caption.htmlFor = name;
-  caption.textContent = label;
-  const code = document.createElement("code");
-  code.textContent = name;
-  const controls = document.createElement("div");
-  controls.className = "value-row";
-  const input = document.createElement("input");
-  input.type = "text";
-  input.id = name;
-  input.placeholder = placeholder;
-  input.autocomplete = "off";
-  input.spellcheck = false;
-  const error = document.createElement("span");
-  error.id = name + "-error";
-  error.className = "error";
-  error.textContent = t("無効なCSS値です。標準値を使用します。");
-  error.hidden = true;
-  input.setAttribute("aria-describedby", error.id);
-  const field = { name, property, input, error };
-  controls.append(input);
-  if (color) {
-    const picker = document.createElement("input");
-    picker.type = "color";
-    picker.value = color;
-    picker.setAttribute("aria-label", ja ? label + "の色を選択" : "Choose " + label);
-    picker.addEventListener("input", () => {
-      input.value = picker.value;
-      update(field);
-    });
-    field.picker = picker;
-    controls.append(picker);
+document.querySelector("#apply-css").addEventListener("click", () => {
+  const css = compileCSS(cssInput.value);
+  // Integration code embeds CSS in HTML; never emit a raw closing style tag.
+  if (/<\/style/i.test(css)) {
+    cssStatus.textContent = t("style終了タグを含むCSSは使用できません。");
+    return;
   }
-  input.addEventListener("input", () => update(field));
-  row.append(caption, code, controls, error);
-  form.append(row);
-  fields.push(field);
-}
+  appliedCSS = css;
+  applyStyles();
+  cssStatus.textContent = t("CSSを反映しました。");
+});
 
-form.addEventListener("submit", (event) => event.preventDefault());
 function resetStyles() {
-  form.reset();
-  values.clear();
-  for (const field of fields) {
-    field.input.value = "";
-    field.input.setAttribute("aria-invalid", "false");
-    field.error.hidden = true;
-    if (field.picker) field.picker.value = variables.find(([id]) => "--corsage-" + id === field.name)[4];
-  }
-  apply();
+  cssInput.value = defaultCSS;
+  appliedCSS = "";
+  cssStatus.textContent = "";
+  applyStyles();
 }
 document.querySelector("#reset-customizer").addEventListener("click", resetStyles);
 
@@ -472,7 +439,7 @@ function previewReady() {
   }
   applyMetadata(doc);
   guardPreviewNavigation(doc);
-  apply();
+  applyStyles();
   headInput.disabled = false;
   headApply.disabled = false;
   headReset.disabled = false;
@@ -495,4 +462,4 @@ async function copyCode(source, message, label) {
   }
 }
 document.querySelector("#copy-integration").addEventListener("click", () => copyCode(integrationCode, integrationStatus, t("導入コード")));
-apply();
+applyStyles();

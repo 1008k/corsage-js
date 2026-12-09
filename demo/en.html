@@ -87,14 +87,16 @@
           </div>
           <p id="head-status" role="status" class="hint"></p>
         </details>
-        <details>
-          <summary>Styles (CSS variables)</summary>
-        <div class="panel-header">
-          <h3>CSS variables</h3>
-          <button id="reset-customizer" type="button">Reset</button>
-        </div>
-        <form id="customizer-fields"></form>
-
+        <details class="css-editor">
+          <summary>Styles (CSS)</summary>
+          <label class="field" for="preview-css">CSS applied to the preview</label>
+          <textarea id="preview-css" rows="12" spellcheck="false"></textarea>
+          <p class="hint">Uncomment and edit the variables you need. Use light-dark(), var() and Shadow Parts as needed. Invalid CSS and @import are ignored by the browser.</p>
+          <div class="panel-header">
+            <button id="apply-css" type="button">Apply to preview</button>
+            <button id="reset-customizer" type="button">Reset styles</button>
+          </div>
+          <p id="css-status" role="status" class="hint"></p>
         </details>
       </section>
     </div>
