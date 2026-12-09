@@ -22,14 +22,20 @@ export function tokens(value) { return value === undefined ? null : [...new Set(
 export const groups = {share:"actions",copy:"actions",google:"follow",rss:"follow",social:"follow",language:"settings",theme:"settings",privacy:"information",terms:"information"};
 export function compose(options,children) {
   const custom = new Map();
+  const added = [];
   for (const node of children) {
-    const id = node.getAttribute("data-item");
-    if (id && !custom.has(id)) custom.set(id,node);
+    const id = node.getAttribute("data-key")?.trim() || null;
+    if (id && /\s/.test(id)) continue;
+    if (id && custom.has(id)) continue;
+    if (id) custom.set(id,node);
+    if (!id || !Object.hasOwn(groups,id)) added.push(id ? {id} : {id,node});
   }
-  const order = tokens(options.items) ?? [...Object.keys(groups),...custom.keys()].filter((id,i,all)=>all.indexOf(id)===i);
-  return order.filter(id => Object.hasOwn(groups,id) || custom.has(id)).map(id => ({
-    id,node:custom.get(id),group:custom.get(id)?.getAttribute("slot")==="actions" ? "actions" : Object.hasOwn(groups,id) ? groups[id] : "settings"
-  }));
+  const entry = (id,node=custom.get(id)) => ({
+    id,node,group:node?.getAttribute("slot")==="actions" ? "actions" : Object.hasOwn(groups,id) ? groups[id] : "settings"
+  });
+  const order = tokens(options.items);
+  if (order !== null) return order.filter(id => Object.hasOwn(groups,id) || custom.has(id)).map(id => entry(id));
+  return [...Object.keys(groups).map(id => entry(id)),...added.map(({id,node}) => entry(id,node))];
 }
 
 export function feedItems(doc, alternates){

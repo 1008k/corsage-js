@@ -87,7 +87,6 @@ const themeMode = document.querySelector("#theme-mode");
 const useItems = document.querySelector("#use-items");
 const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
-const customRow = document.querySelector("#custom-item-row");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const groups = [
@@ -119,7 +118,7 @@ function settings() {
     params.set("placement", placement.value);
     if (placement.value === "target") attributes["data-target"] = "#site-header";
     else if (placement.value === "trigger") attributes["data-trigger"] = ".site-menu";
-    else if (placement.value !== "element") attributes["data-position"] = placement.value;
+    else attributes["data-position"] = placement.value;
   }
   if (themeMode.value) {
     attributes["data-theme"] = themeMode.value;
@@ -129,7 +128,7 @@ function settings() {
     attributes["data-items"] = [...itemOptions.querySelectorAll("input:checked")].map(check => check.dataset.item).filter(id => id !== "help" || hasCustomItem()).join(" ");
     params.set("items", attributes["data-items"]);
   }
-  if (hasCustomItem()) params.set("custom", "1");
+  if (hasCustomItem()) { attributes["data-custom"] = "#site-utilities"; params.set("custom", "1"); }
   return { attributes, params };
 }
 
@@ -137,20 +136,19 @@ function renderIntegration() {
   const { attributes } = settings();
   const attrs = Object.entries(attributes).map(([name, value]) => ' ' + name + '="' + value + '"').join("");
   const script = '<script src="/corsage.js" defer' + attrs + '></script>';
-  const element = placement.value === "element"
-    ? "\n<web-corsage>" + (customItem.checked ? '\n  <a data-item="help" href="#help">' + t("独自項目") + '</a>\n' : "") + "</web-corsage>"
+  const element = hasCustomItem()
+    ? '\n<div id="site-utilities" hidden>\n  <a data-key="help" href="#help">' + t("独自項目") + '</a>\n</div>'
     : "";
   integrationCode.value = script + element + (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
   integrationStatus.textContent = "";
 }
 
 function hasCustomItem() {
-  return placement.value === "element" && customItem.checked;
+  return customItem.checked;
 }
 
 function syncItemControls() {
   itemOptions.hidden = !useItems.checked;
-  customRow.hidden = placement.value !== "element";
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
   document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";

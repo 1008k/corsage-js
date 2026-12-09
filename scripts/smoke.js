@@ -59,9 +59,11 @@ try {
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').value === location.href'), true);
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').value'), "");
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').options[0].disabled'), true);
-  assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-item")'), "help");
+  assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
+  assert.equal(await view.evaluate('document.querySelector("web-corsage").parentElement === document.querySelector("body > header")'), true);
+  assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);
   await view.evaluate(root + '.querySelector("slot").assignedElements()[0].click()');
-  assert.equal(await view.evaluate('document.querySelector("[data-item=help]").textContent'), "OK");
+  assert.equal(await view.evaluate('document.querySelector("[data-key=help]").textContent'), "OK");
   await view.evaluate(root + '.querySelector("[part~=theme-option][aria-label=ダーク]").click()');
   assert.equal(await view.evaluate('document.documentElement.getAttribute("data-theme")'), "dark");
   assert.equal(await view.evaluate(root + '.querySelector("[part~=theme-selected]").getAttribute("aria-label")'), "ダーク");

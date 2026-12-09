@@ -174,9 +174,10 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 | `data-position` | script | 固定位置。bottom-right（既定）、bottom-left、top-right、top-left |
 | `data-target` | script | 指定した要素の末尾に配置 |
 | `data-trigger` | script | 指定した既存要素を入口にする |
-| `data-items` | script / web-corsage | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
+| `data-items` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-theme` | script | サイト全体の外観切替方式 |
-| `data-item` | web-corsageの直接の子要素 | 独自項目の追加・標準項目の置き換え |
+| `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |
+| `data-key` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
 
 表示項目と固定位置を指定する例:
 
@@ -199,18 +200,23 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
 
-明示配置と独自項目の例:
+独自項目の追加例（配置方法と組み合わせ可能）:
 
 ```html
-<script src="/corsage.js" defer></script>
-<web-corsage>
-  <button type="button" data-item="privacy" id="privacy-settings">
-    プライバシー設定
+<script src="/corsage.js" defer data-target="#site-header" data-custom="#site-utilities"></script>
+<div id="site-utilities" hidden>
+  <a href="/contact/" data-key="contact">お問い合わせ</a>
+  <button type="button" data-key="privacy" id="privacy-settings">
+    Cookie設定
   </button>
-</web-corsage>
+</div>
 ```
 
-明示配置は自動配置より優先する。独自ボタンの処理はサイト側で実装する。詳細な検出条件、優先順位、例外は[プロジェクト仕様](docs/project-spec.md)を参照。
+取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。
+
+`data-key` は任意。標準IDと一致する場合は標準項目を置き換える。`data-items` を指定すると、そのIDに一致する項目だけが表示され、キーのない独自項目は表示されない。省略時は利用可能な標準項目と独自項目を表示する。
+
+配置の優先順位はtrigger、target、position。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
 ## AIエージェントで導入
 
