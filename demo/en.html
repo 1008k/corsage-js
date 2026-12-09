@@ -83,6 +83,17 @@
             <p class="hint">Exclusion takes precedence over item selection.</p>
           </fieldset>
         </form>
+        <details class="metadata-editor">
+          <summary>Preview head (metadata)</summary>
+          <label class="field" for="preview-head">HTML used for discovery</label>
+          <textarea id="preview-head" rows="9" spellcheck="false" disabled></textarea>
+          <p class="hint">Edit title, meta (name/property/content), link (supported rel values) and JSON-LD. Runtime scripts and styles are excluded. Language and feed navigation stays within the preview.</p>
+          <div class="panel-header">
+            <button id="apply-head" type="button" disabled>Apply to preview</button>
+            <button id="reset-head" type="button" disabled>Reset metadata</button>
+          </div>
+          <p id="head-status" role="status" class="hint"></p>
+        </details>
         <details>
           <summary>Styles (CSS variables)</summary>
         <div class="panel-header">

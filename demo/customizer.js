@@ -1,6 +1,8 @@
 const ja = document.documentElement.lang === "ja";
 const english = {
   "独自項目": "Custom item",
+  "メタデータを反映しました。": "Metadata applied.",
+  "対応するメタデータ要素・属性だけを指定してください。": "Use only supported metadata elements and attributes.",
   "導入コード": "Integration code",
   "背景色": "Background",
   "文字・アイコン色": "Text and icon color",
@@ -46,6 +48,11 @@ const form = document.querySelector("#customizer-fields");
 const preview = document.querySelector("#preview");
 const openButton = document.querySelector("#open-preview");
 const previewStatus = document.querySelector("#preview-status");
+const headInput = document.querySelector("#preview-head");
+const headApply = document.querySelector("#apply-head");
+const headReset = document.querySelector("#reset-head");
+const headStatus = document.querySelector("#head-status");
+let editedHead = null;
 const values = new Map();
 const fields = [];
 const integration = document.querySelector("#integration-fields");
@@ -154,6 +161,7 @@ integration.addEventListener("change", changeSettings);
 items.addEventListener("input", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
+  resetMetadata();
   resetStyles();
   changeSettings();
 });
@@ -240,6 +248,108 @@ function resetStyles() {
 }
 document.querySelector("#reset-customizer").addEventListener("click", resetStyles);
 
+const metadataSelector = "[data-preview-metadata]";
+function readMetadata(doc) {
+  return [...doc.head.querySelectorAll(metadataSelector)].map(node => {
+    const copy = node.cloneNode(true);
+    copy.removeAttribute("data-preview-metadata");
+    return copy.outerHTML;
+  }).join("\n");
+}
+
+function parseMetadata(source) {
+  const template = document.createElement("template");
+  template.innerHTML = source;
+  const nodes = [];
+  for (const node of template.content.childNodes) {
+    if (node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())) continue;
+    if (!(node instanceof HTMLElement)) throw new Error("Unsupported metadata");
+    const tag = node.localName;
+    const allowed = {
+      title: [],
+      meta: ["name", "property", "content"],
+      link: ["rel", "href", "type", "hreflang", "title"],
+      script: ["type"],
+    }[tag];
+    if (!Array.isArray(allowed) || [...node.attributes].some(attr => !allowed.includes(attr.name))) throw new Error("Unsupported metadata");
+    if (tag === "link") {
+      const rels = node.rel.toLowerCase().trim().split(/\s+/);
+      if (rels.some(rel => !["alternate", "canonical", "me", "privacy-policy", "terms-of-service"].includes(rel))) throw new Error("Unsupported rel");
+    }
+    if (tag === "script") {
+      if (node.getAttribute("type") !== "application/ld+json") throw new Error("Unsupported script");
+      JSON.parse(node.textContent);
+    }
+    const clean = document.createElement(tag);
+    for (const attr of node.attributes) clean.setAttribute(attr.name, attr.value);
+    if (tag === "title" || tag === "script") clean.textContent = node.textContent;
+    clean.setAttribute("data-preview-metadata", "");
+    nodes.push(clean);
+  }
+  return nodes;
+}
+
+function applyMetadata(doc) {
+  if (editedHead === null) {
+    headInput.value = readMetadata(doc);
+    return;
+  }
+  const nodes = parseMetadata(editedHead);
+  doc.head.querySelectorAll(metadataSelector).forEach(node => node.remove());
+  doc.head.append(...nodes);
+  headInput.value = readMetadata(doc);
+}
+
+function guardPreviewNavigation(doc) {
+  const root = doc.querySelector("web-corsage")?.shadowRoot;
+  root?.addEventListener("change", event => {
+    const select = event.target;
+    if (select.localName !== "select") return;
+    // Only language and feed selectors navigate. Keep normal ja/en preview switching;
+    // suppress other destinations and reset the selection.
+    const selected = select.value;
+    if (!selected) return;
+    const link = [...doc.head.querySelectorAll("link[hreflang]")].find(node => node.href === selected);
+    const lang = link?.hreflang.toLowerCase();
+    if (lang === "ja" || lang === "en") {
+      event.stopImmediatePropagation();
+      const url = new URL(doc.URL);
+      if (lang === "en") url.searchParams.set("lang", "en");
+      else url.searchParams.delete("lang");
+      doc.defaultView.location.assign(url.href);
+    } else if (select.getAttribute("aria-label") === "RSS / Atom" || select.getAttribute("aria-label") === "言語" || select.getAttribute("aria-label") === "Language") {
+      event.stopImmediatePropagation();
+      select.value = [...select.options].find(option => option.defaultSelected)?.value ?? "";
+    }
+  }, true);
+}
+
+function resetMetadata() { {
+  editedHead = null;
+  headStatus.textContent = "";
+  const doc = getPreviewDocument();
+  if (!doc) return;
+  // Restore the original metadata by reloading the preview with its current settings.
+  startLoading();
+  preview.src = previewURL;
+}
+
+headApply.addEventListener("click", () => {
+  const doc = getPreviewDocument();
+  if (!doc) return;
+  try {
+    parseMetadata(headInput.value);
+    editedHead = headInput.value;
+    const dialog = doc.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog");
+    if (dialog?.open) dialog.close();
+    applyMetadata(doc);
+    headStatus.textContent = t("メタデータを反映しました。");
+  } catch {
+    headStatus.textContent = t("対応するメタデータ要素・属性だけを指定してください。");
+  }
+});
+headReset.addEventListener("click", resetMetadata);
+
 function openPreview() {
   const doc = getPreviewDocument();
   const root = doc?.querySelector("web-corsage")?.shadowRoot;
@@ -250,6 +360,8 @@ function openPreview() {
 function startLoading() {
   clearTimeout(loadTimer);
   openButton.disabled = true;
+  headApply.disabled = true;
+  headReset.disabled = true;
   previewStatus.textContent = t("プレビューを読み込み中…");
   loadTimer = setTimeout(() => {
     previewStatus.textContent = t("プレビューを読み込めませんでした。再読み込みしてください。");
@@ -278,7 +390,12 @@ function previewReady() {
     previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
     return;
   }
+  applyMetadata(doc);
+  guardPreviewNavigation(doc);
   apply();
+  headInput.disabled = false;
+  headApply.disabled = false;
+  headReset.disabled = false;
   openButton.disabled = false;
   previewStatus.textContent = "";
 }
