@@ -5,6 +5,7 @@ if (en) {
   const alternate = document.querySelector('link[hreflang="en"]');
   alternate.hreflang = "ja";
   document.querySelector("#preview-instruction").textContent = "Open using the menu button.";
+  document.querySelector("#sample-social").textContent = "Social links are examples for testing, not endorsements or affiliations.";
   document.querySelector("#help").textContent = "Example custom item destination.";
   document.querySelector("#terms").textContent = "Example terms of service.";
 }

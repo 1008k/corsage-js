@@ -51,6 +51,24 @@ const defaultCSS = [
   "*/",
 ].join("\n");
 
+// Optional demo-only enhancement. Keep native controls when the libraries fail to load.
+if (globalThis.Prism && globalThis.codeInput && customElements.get("code-input")) {
+  codeInput.registerTemplate("demo", new codeInput.templates.Prism(Prism));
+  for (const [id, language] of [["preview-head", "html"], ["preview-css", "css"], ["integration-code", "html"]]) {
+    const textarea = document.getElementById(id);
+    const editor = document.createElement("code-input");
+    editor.setAttribute("template", "demo");
+    editor.setAttribute("language", language);
+    for (const attribute of textarea.attributes) editor.setAttribute(attribute.name, attribute.value);
+    textarea.removeAttribute("id");
+    textarea.setAttribute("data-code-input-fallback", "");
+    const parent = textarea.parentNode;
+    const next = textarea.nextSibling;
+    editor.append(textarea);
+    parent.insertBefore(editor, next);
+  }
+}
+
 const cssInput = document.querySelector("#preview-css");
 const cssStatus = document.querySelector("#css-status");
 let appliedCSS = "";

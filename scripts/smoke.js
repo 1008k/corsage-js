@@ -75,6 +75,9 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("/* --corsage-background: Canvas; */")'), true);
+  await until('document.querySelector("#integration-code pre .token.tag") !== null');
+  await until('document.querySelector("#preview-head").value.includes("bsky.app/profile/bsky.app")');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").readOnly'), true);
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
     input.value = "web-corsage { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } web-corsage::part(action-label) { font-size: 12px; }";
