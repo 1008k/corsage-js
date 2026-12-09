@@ -50,8 +50,10 @@ export function createDialog(host,options,theme,loadSocial) {
   const socialCandidate=enabled("social")&&document.querySelector('head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]');
   const alternates=enabled("rss")||enabled("language") ? links(document,"alternate") : [];
   function selectList(name,id,items){
-    const n=row(name,id),select=el("select");select.setAttribute("aria-label",name);
-    const placeholder=el("option",null,t("選択","Select"));placeholder.value="";select.append(placeholder);
+    const n=row(name,id),select=el("select","select");select.setAttribute("aria-label",name);
+    if(!items.some(item=>item.current)){
+      const placeholder=el("option",null,t("選択","Select"));placeholder.value="";placeholder.disabled=true;placeholder.selected=true;select.append(placeholder);
+    }
     for(const item of items){const opt=el("option",null,item.name);opt.value=item.url;opt.selected=!!item.current;select.append(opt);}
     select.addEventListener("change",()=>{if(select.value)location.assign(select.value);});n.append(select);return n;
   }

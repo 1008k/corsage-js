@@ -44,9 +44,21 @@ try {
   }
   await view.navigate(new URL("/demo/index.html", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ')');
+  await view.evaluate(`(() => {
+    const feed = document.createElement("link");
+    feed.rel = "alternate";
+    feed.type = "application/atom+xml";
+    feed.href = "./feed.xml?format=atom";
+    feed.title = "Atom";
+    document.head.append(feed);
+  })()`);
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelectorAll("[part~=theme-option]").length === 3');
+  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').querySelector(\'option[value=""]\') === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').value === location.href'), true);
+  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').value'), "");
+  assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="RSS / Atom"]\').options[0].disabled'), true);
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-item")'), "help");
   await view.evaluate(root + '.querySelector("slot").assignedElements()[0].click()');
   assert.equal(await view.evaluate('document.querySelector("[data-item=help]").textContent'), "OK");
@@ -102,7 +114,7 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')'), true);
-  await view.evaluate('document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector("button[data-move=\\\"-1\\\"]").click()');
+  await view.evaluate(`document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector('button[data-move="-1"]').click()`);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-items="copy theme language"\')'), true);
   await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled');
   await view.evaluate('document.querySelector("#open-preview").click()');

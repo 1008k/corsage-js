@@ -46,6 +46,13 @@
   web-corsage::part(close):hover {
     background: color-mix(in srgb, Canvas 90%, CanvasText);
   }
+  web-corsage::part(select) {
+    color: inherit;
+    background-color: var(--corsage-background, Canvas);
+    border: 1px solid var(--corsage-border-color, GrayText);
+    border-radius: var(--corsage-border-radius, .75rem);
+    padding: .5rem .75rem;
+  }
   web-corsage::part(theme-option) {
     background: transparent;
     color: inherit;
