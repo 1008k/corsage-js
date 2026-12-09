@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script src="./analytics.js" defer></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>CorsageJS demo</title>
@@ -9,8 +10,12 @@
   <link rel="alternate" hreflang="ja" href="./index.html">
   <link rel="me" href="https://github.com/1008k">
   <link rel="privacy-policy" href="./privacy.html">
+  <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
   <script src="../dist/corsage.js" defer data-theme="attribute:data-theme"></script>
+  <script src="./vendor/prism.js" data-manual defer></script>
+  <script src="./vendor/prism-json.min.js" defer></script>
+  <script src="./vendor/code-input.min.js" defer></script>
   <script src="./customizer.js" defer></script>
 </head>
 <body>
@@ -87,14 +92,16 @@
           </div>
           <p id="head-status" role="status" class="hint"></p>
         </details>
-        <details>
-          <summary>Styles (CSS variables)</summary>
-        <div class="panel-header">
-          <h3>CSS variables</h3>
-          <button id="reset-customizer" type="button">Reset</button>
-        </div>
-        <form id="customizer-fields"></form>
-
+        <details class="css-editor">
+          <summary>Styles (CSS)</summary>
+          <label class="field" for="preview-css">CSS applied to the preview</label>
+          <textarea id="preview-css" rows="12" spellcheck="false"></textarea>
+          <p class="hint">Uncomment and edit the variables you need. Use light-dark(), var() and Shadow Parts as needed. Invalid CSS and @import are ignored by the browser.</p>
+          <div class="panel-header">
+            <button id="apply-css" type="button">Apply to preview</button>
+            <button id="reset-customizer" type="button">Reset styles</button>
+          </div>
+          <p id="css-status" role="status" class="hint"></p>
         </details>
       </section>
     </div>

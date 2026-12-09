@@ -31,7 +31,7 @@ h2 { margin-top: 2rem; }
   padding: 1rem;
 }
 iframe { background: Canvas; }
-.metadata-editor textarea { font-size: .85rem; }
+.metadata-editor textarea, .css-editor textarea { font-size: .85rem; }
 iframe {
   display: block;
   width: 100%;
@@ -44,15 +44,12 @@ iframe {
 form { display: grid; gap: .85rem; margin: 1rem 0 1.5rem; }
 .field { display: grid; gap: .25rem; }
 .field label { font-weight: 600; }
-.field code, .hint { font-size: .85rem; }
-.value-row { display: flex; gap: .5rem; align-items: center; }
+.hint { font-size: .85rem; }
 input, button, textarea { font: inherit; box-sizing: border-box; }
 button { min-height: 44px; cursor: pointer; padding: .35rem .8rem; }
 input[type="text"], textarea { width: 100%; min-width: 0; padding: .5rem; }
-input[type="color"] { width: 44px; min-width: 44px; height: 44px; padding: .2rem; }
 textarea { margin-top: .5rem; font-family: monospace; resize: vertical; }
 .hint { margin: .5rem 0; }
-.error { font-size: .85rem; }
 @media (max-width: 48rem) {
   .customizer { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .preview-panel { top: 0; z-index: 1; padding: .5rem .75rem; }
@@ -76,3 +73,32 @@ summary { cursor: pointer; font-weight: 600; }
 [hidden] { display: none; }
 
 @media (max-height: 32rem) { .preview-panel { position: static; } }
+
+/* Temporary demo editors; remove with the vendor assets when the docs site replaces them. */
+code-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 18rem;
+  margin: .5rem 0 0;
+  border: 1px solid GrayText;
+  border-radius: .25rem;
+  background: Canvas;
+  color: CanvasText;
+  font: .85rem/1.5 monospace;
+  --padding: .5rem;
+  resize: vertical;
+}
+code-input textarea { width: auto; }
+code-input pre, code-input pre code { background: Canvas; color: CanvasText; }
+#preview-head:is(code-input) { height: 14rem; }
+#integration-code:is(code-input) { height: 7rem; }
+code-input .token.comment, code-input .token.prolog, code-input .token.doctype { color: light-dark(#59636e, #a1a9b3); }
+code-input .token.tag, code-input .token.selector, code-input .token.keyword { color: light-dark(#8250df, #d2a8ff); }
+code-input .token.attr-name, code-input .token.property { color: light-dark(#0550ae, #79c0ff); }
+code-input .token.attr-value, code-input .token.string { color: light-dark(#116329, #7ee787); }
+code-input .token.number, code-input .token.function, code-input .token.boolean { color: light-dark(#953800, #ffa657); }
+@media (max-width: 48rem) {
+  #integration-code:is(code-input) { height: 4rem; }
+  code-input textarea { max-height: none; }
+}
