@@ -6,44 +6,155 @@
 
 *Little utilities, naturally gathered.*
 
-**[ライブデモを試す](https://1008k.github.io/corsage-js/)** · [English demo](https://1008k.github.io/corsage-js/demo/en.html)
+**[ライブデモを試す](https://1008k.github.io/corsage-js/)** · [English demo](https://1008k.github.io/corsage-js/demo/en.html) · [AIエージェントで導入](#aiエージェントで導入)
 
 ブラウザ上で配置・表示項目・メタデータ・CSSを変更し、プレビューを確認しながら導入コードを生成できる。
 
-## 導入イメージ
+## 導入
 
 0.xは初期利用向けのバージョン。1.0まではAPIや外観が変更される可能性がある。
 
-配布資産一式を配置し、スクリプトを読み込むだけで、画面右下に三点リーダーのボタンが表示される。内部モジュールは必要時に自動取得する。
+HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。内部モジュールは必要時に読み込まれる。
 
 ```html
-<script src="/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.0/dist/corsage.js" defer></script>
 ```
 
-表示する機能を指定する場合（指定順はグループ内に適用）:
+0.1.0のタグ公開後に利用可能。以降の更新も[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
+
+[Changelog](CHANGELOG.md)
+
+## 対応機能と有効化
+
+既存のHTMLメタデータを利用するため、同じ情報をCorsageJS専用に再設定する必要はない。利用できない機能は表示されない。
+
+| 機能 | ID | 表示条件・設定 |
+| --- | --- | --- |
+| 共有 | `share` | Web Share APIで共有可能な環境 |
+| URLコピー | `copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
+| Googleのお気に入り | `google` | 公開ホスト名からリンクを生成 |
+| RSS / Atom | `rss` | `link[rel=alternate]` とフィードのMIME type |
+| SNSフォロー | `social` | twitter:site、article:publisher、rel=me、運営主体のJSON-LD sameAs |
+| 言語切替 | `language` | `link[rel=alternate][hreflang]` に他言語のURL |
+| 外観切替 | `theme` | 対応するサイトの切替方式を `data-theme` で明示 |
+| プライバシーポリシー | `privacy` | `rel=privacy-policy` |
+| 利用規約 | `terms` | `rel=terms-of-service` |
+
+### 共有・購読・言語・ポリシー
+
+次はheadに記述するメタデータの例。URLとタイトルは実際のページ・サイトに合わせる。すでに存在する場合は追加不要。
 
 ```html
-<script src="/corsage.js" defer data-items="share copy rss"></script>
+<title>Page title</title>
+<link rel="canonical" href="https://example.com/">
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS">
+<link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
+<link rel="alternate" hreflang="en" href="https://example.com/en/">
+<link rel="privacy-policy" href="/privacy/">
+<link rel="terms-of-service" href="/terms/">
 ```
 
-サイトがhtmlのdata-theme属性によるライト・ダーク切替と、属性なしでのOS設定への追従に対応している場合:
+言語切替にはHTMLの `lang` も正しく設定する。ポリシーリンクはbody内のa要素にも指定できる。共有は対応ブラウザの標準UIを使用し、コピーには手動操作の代替がある。Googleのお気に入りはGoogle側の対象サイトで利用できる機能であり、掲載可否は自動判定しない。
+
+### SNSフォロー
+
+headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得する。
+
+```html
+<meta name="twitter:site" content="@example">
+<meta property="article:publisher" content="https://www.facebook.com/example">
+<link rel="me" href="https://github.com/example">
+```
+
+JSON-LDを使用する場合の例:
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "url": "https://example.com/",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Example",
+    "sameAs": [
+      "https://www.instagram.com/example/",
+      "https://www.youtube.com/@example"
+    ]
+  }
+}
+</script>
+```
+
+body内の既存プロフィールリンクに `rel="me"` を追加する方法も利用できる。記事著者とサイト運営主体のプロフィールを混同しない。
+
+対応するプロフィールURLの例:
+
+| サービス | URL形式の例 |
+| --- | --- |
+| X | `https://x.com/example` |
+| Facebook | `https://www.facebook.com/example` |
+| Instagram | `https://www.instagram.com/example/` |
+| Pinterest | `https://www.pinterest.com/example/` |
+| YouTube | `https://www.youtube.com/@example` |
+| Threads | `https://www.threads.com/@example` |
+| Bluesky | `https://bsky.app/profile/example.com` |
+| LinkedIn | `https://www.linkedin.com/company/example/` |
+| GitHub | `https://github.com/example` |
+| TikTok | `https://www.tiktok.com/@example` |
+| LINE公式アカウント | `https://line.me/R/ti/p/@example` |
+
+Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンクとして表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
+
+### 外観切替
+
+サイト側のCSSが対応する切替方式を指定する。
 
 ```html
 <script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
 ```
 
-クラスやCSS color-schemeによる切替にも対応する。サイトの外観管理をCorsageJSに委ねる場合に指定する。
+| 値 | サイト側の前提 |
+| --- | --- |
+| `attribute:data-theme` | htmlの属性値light / darkで切り替え、属性なしでOS設定に追従 |
+| `class:dark` | htmlのdarkクラスの有無で切り替え |
+| `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
-サイトの既存ボタンで開く場合（標準ボタンは表示しない）:
+既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
+
+## 配置・表示項目の設定
+
+| 属性 | 指定先 | 用途 |
+| --- | --- | --- |
+| `data-position` | script | 固定位置。bottom-right（既定）、bottom-left、top-right、top-left |
+| `data-target` | script | 指定した要素の末尾に配置 |
+| `data-trigger` | script | 指定した既存要素を入口にする |
+| `data-items` | script / web-corsage | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
+| `data-theme` | script | サイト全体の外観切替方式 |
+| `data-item` | web-corsageの直接の子要素 | 独自項目の追加・標準項目の置き換え |
+
+表示項目と固定位置を指定する例:
+
+```html
+<script src="/corsage.js" defer data-items="share copy rss" data-position="bottom-left"></script>
+```
+
+ヘッダー末尾に配置する例:
+
+```html
+<script src="/corsage.js" defer data-target="#site-header"></script>
+```
+
+既存ボタンで開く例:
 
 ```html
 <button type="button" class="site-menu">サイトメニュー</button>
 <script src="/corsage.js" defer data-trigger=".site-menu"></script>
 ```
 
-任意のHTML・SVG要素を複数指定できる。クリックの既定動作は抑止する。入口の見た目やアクセシビリティはサイト側で管理するため、通常はbuttonを推奨する。読み込み中はaria-busy属性で状態を取得できる。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)はPagesの更新後に利用できる。
+既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
 
-ヘッダーやフッターなどに配置し、独自機能を追加する場合:
+明示配置と独自項目の例:
 
 ```html
 <script src="/corsage.js" defer></script>
@@ -54,17 +165,45 @@
 </web-corsage>
 ```
 
-独自ボタンの処理はサイト側で実装する。配置、表示順、検出対象などの詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
+明示配置は自動配置より優先する。独自ボタンの処理はサイト側で実装する。詳細な検出条件、優先順位、例外は[プロジェクト仕様](docs/project-spec.md)を参照。
 
-## CDN・自己ホスト
+## AIエージェントで導入
 
-[jsDelivr](https://www.jsdelivr.com/)から公開済みのバージョンを固定して読み込む。以下は0.1.0の導入コード（タグ公開後に利用可能）。
+既存サイトのコードを扱えるAIコーディングエージェントに、以下のプロンプトを渡して導入を依頼できる。手順と設定は対象サイトに合わせて判断させる。
 
-```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.0/dist/corsage.js" defer></script>
+```text
+Install CorsageJS on this website.
+
+Read the README and relevant documentation at
+https://github.com/1008k/corsage-js
+and check the latest published release:
+https://github.com/1008k/corsage-js/releases
+
+Follow this project's existing instructions and conventions.
+Inspect the shared layout, rendered HTML metadata, existing site controls,
+theme implementation, and security policy before editing.
+
+Use a version-pinned jsDelivr script, or self-host the complete distribution
+if required by the project. Add the script once using the existing layout
+or asset-loading mechanism. Do not install unrelated dependencies.
+
+Reuse existing canonical, RSS/Atom, hreflang, social profile and policy
+metadata. Add missing metadata only when the actual values are known and
+appropriate. Do not invent URLs, accounts or translations.
+
+Use the default menu unless the existing layout calls for another placement.
+Configure data-theme only when compatible with the site's actual theme
+implementation and state management. Do not replace existing controls or
+change unrelated site behavior without approval.
+
+Verify the generated HTML, menu opening and closing, detected items,
+responsive layout, theme behavior where configured, and loading of the
+version-matched modules. Run the project's relevant checks.
+
+Report changed files, the installed version, enabled features,
+test results, and any missing information or unresolved limitations.
+Do not deploy or publish without authorization.
 ```
-
-自己ホストする場合は[GitHub Releases](https://github.com/1008k/corsage-js/releases)からZIPを取得し、`dist/` の構成を維持して配置する。[Changelog](CHANGELOG.md)で変更内容を確認できる。
 
 ## 対応ブラウザ
 
