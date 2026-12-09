@@ -388,6 +388,8 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 [MIT License](LICENSE)。
 
+標準・ブランドアイコンのSVGは[Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）を使用する。著作権表示はLICENSEに含める。ブランド名・マークは各権利者に帰属し、プロフィールへのリンク先の識別に用いるもので、提携や推奨を示すものではない。
+
 ## 開発文書
 
 - [プロジェクト仕様](docs/project-spec.md)
@@ -396,5 +398,3 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 - [設計判断の履歴](docs/project-history.md)
 
 開発時の参照先は[policy-index.yaml](docs/policy-index.yaml)および[AGENTS.md](AGENTS.md)に従う。
-
-標準・ブランドアイコンのSVGは[Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）を使用する。著作権表示はLICENSEに含める。ブランド名・マークは各権利者に帰属し、プロフィールへのリンク先の識別に用いるもので、提携や推奨を示すものではない。

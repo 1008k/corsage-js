@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Use Tabler outline icons for standard utilities and supported social profiles.
+- Show one representative RSS/Atom feed in the follow icon row, preferring a feed matching the page language.
+- Close the menu by clicking the backdrop, without dismissing it when dragging from inside the dialog.
+- Add a short, customizable fade-in for the dialog and backdrop, respecting reduced-motion preferences.
+
 ## 0.1.0
 
 Initial public release for early adoption. The API and appearance may change before 1.0.
