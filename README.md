@@ -26,11 +26,11 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 ## 対応機能と有効化
 
-既存のHTMLメタデータを利用するため、同じ情報をCorsageJS専用に再設定する必要はない。利用できない機能は表示されない。
+既存のHTMLメタデータを利用するため、同じ情報をCorsageJS専用に再設定する必要はない。利用できない機能は表示されない。以下の例は必要なものだけを実際のサイトに合わせて追加する。すでに存在する場合は追加不要。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
 
 | 機能 | ID | 表示条件・設定 |
 | --- | --- | --- |
-| 共有 | `share` | Web Share APIで共有可能な環境 |
+| 共有 | `share` | Web Share APIでタイトルとcanonical URL（なければ現在のURL）を共有できる環境 |
 | URLコピー | `copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
 | Googleのお気に入り | `google` | 公開ホスト名からリンクを生成 |
 | RSS / Atom | `rss` | `link[rel=alternate]` とフィードのMIME type |
@@ -40,25 +40,37 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 | プライバシーポリシー | `privacy` | `link` / `a` の `rel="privacy-policy"` |
 | 利用規約 | `terms` | `link` / `a` の `rel="terms-of-service"` |
 
-### 共有・購読・言語・ポリシー
+### 共有・URLコピー
 
-次はheadに記述するメタデータの例。URLとタイトルは実際のページ・サイトに合わせる。すでに存在する場合は追加不要。
+共有とURLコピーは操作時にheadの最初の有効なcanonical URLを取得し、未設定・無効の場合は現在のHTTP(S)ページURLを使う。共有では `document.title` もWeb Share APIに渡す。
 
 ```html
 <title>Page title</title>
-<link rel="canonical" href="https://example.com/">
-<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS">
-<link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
-<link rel="alternate" hreflang="en" href="https://example.com/en/">
-<link rel="privacy-policy" href="/privacy/">
-<link rel="terms-of-service" href="/terms/">
+<link rel="canonical" href="https://example.com/article/">
 ```
 
-言語切替にはHTMLの `lang` も正しく設定する。ポリシーリンクはbody内の既存の `a` 要素にも指定できる。共有は対応ブラウザの標準UIを使用し、コピーには手動操作の代替がある。Googleのお気に入りはGoogle側の対象サイトで利用できる機能であり、掲載可否は自動判定しない。
+Web Share APIで共有できない環境では共有ボタンを表示しない。キャンセルはエラーにせず、共有に失敗した場合は通知する。URLコピーはClipboard APIでコピーし、非対応・失敗時は選択可能なURLを表示して手動コピーを案内する。
+
+### Googleのお気に入り
+
+現在のホスト名を使ってGoogleのお気に入り登録画面へのリンクを生成する。例えば `www.google.com/preferences/favorites?q=example.com` に遷移する。追加のメタデータは不要。
+
+localhost、IPアドレスなどのローカル向けホストでは表示しない。サイト内のページ単位ではなくホスト単位のリンクであり、Google側の掲載可否や登録状態は判定しない。
+
+### RSS / Atom
+
+headのalternateリンクからRSS・Atomフィードを検出する。
+
+```html
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS">
+<link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
+```
+
+有効なフィードが1件なら直接リンク、複数ならタイトル付きの選択欄を表示する。タイトルがなければフィード種別とURLを使う。同一URLは重複表示しない。フィードがなければ非表示とする。購読そのものはブラウザやフィードリーダーに委ねる。
 
 ### SNSフォロー
 
-headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得する。
+headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得し、サービス名付きのプロフィールリンクを表示する。SNSのSDKや共有用ボタンは使用しない。
 
 ```html
 <meta name="twitter:site" content="@example">
@@ -86,7 +98,7 @@ JSON-LDを使用する場合の例:
 </script>
 ```
 
-body内の既存プロフィールリンクに `rel="me"` を追加する方法も利用できる。記事著者とサイト運営主体のプロフィールを混同しない。
+body内の既存プロフィールリンクに `rel="me"` を追加する方法も利用できる。JSON-LDではWebSiteのpublisher、または現在のoriginのサイトルートを示すOrganization / PersonのsameAsを対象とし、運営主体を一意に特定できない場合は採用しない。記事著者のsameAsは対象外。
 
 対応するプロフィールURLの例:
 
@@ -106,9 +118,22 @@ body内の既存プロフィールリンクに `rel="me"` を追加する方法�
 
 Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンクとして表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
 
+検出順はtwitter:site、article:publisher、rel=me、sameAs。正規化した同一プロフィールは重複表示せず、異なるアカウントは保持する。有効な候補がなければ非表示とする。
+
+### 言語切替
+
+headのalternateリンクに指定された言語とURLを選択欄に表示し、選んだ言語のページに遷移する。
+
+```html
+<link rel="alternate" hreflang="ja" href="https://example.com/">
+<link rel="alternate" hreflang="en" href="https://example.com/en/">
+```
+
+現在の言語はhtmlの `lang` 属性から判定する。現在の言語のalternateがなければ、必要に応じて現在のページを補う。言語名は可能な限り各言語の自称名を使う。重複言語やx-defaultは除外し、他言語の候補がなければ非表示とする。翻訳や翻訳先のURL生成は行わない。
+
 ### 外観切替
 
-サイト側のCSSが対応する切替方式を指定する。
+サイト側のCSSが対応する切替方式を指定する。ライト・ダーク・自動（OS設定）の三択を表示し、サイトとダイアログの外観を切り替える。未設定・不正な設定の場合は標準の外観切替を表示しない。
 
 ```html
 <script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
@@ -120,7 +145,27 @@ Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロ�
 | `class:dark` | htmlのdarkクラスの有無で切り替え |
 | `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
+利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。外観連携自体を無効にするにはscriptの `data-theme` を取り除く（data-itemsで外観切替の行を非表示にするだけでは復元は無効にならない）。
+
 既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
+
+### プライバシーポリシー・利用規約
+
+headのlink要素またはbodyのa要素に指定されたrel属性から、各ポリシーページへのリンクを表示する。
+
+```html
+<link rel="privacy-policy" href="/privacy/">
+<link rel="terms-of-service" href="/terms/">
+```
+
+既存のフッターリンクを利用する場合:
+
+```html
+<a href="/privacy/" rel="privacy-policy">プライバシーポリシー</a>
+<a href="/terms/" rel="terms-of-service">利用規約</a>
+```
+
+headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当するリンクがなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
 ## 配置・表示項目の設定
 
