@@ -51,9 +51,9 @@ export function createDialog(host,options,theme,loadSocial) {
   const status=el("p");status.setAttribute("role","status");
   const notify=text=>{if(dialog.open&&dialog.isConnected)status.textContent=text;};
   const row=(name,id)=>{const n=el("div","item");n.className="item";const label=el("span",null,name);if(id)label.prepend(icon(id));n.append(label);return n;};
-  function link(name,url,id,part="action",visible=name) {
+  function link(name,url,id,part="action",visible=name,shape) {
     const a=el("a",part);a.href=url;a.setAttribute("aria-label",name);a.title=name;
-    if(id)a.append(icon(id));if(visible)a.append(el("span",part==="action"?"action-label":null,visible===true?name:visible));return a;
+    if(id)a.append(icon(id,shape));if(visible)a.append(el("span",part==="action"?"action-label":null,visible===true?name:visible));return a;
   }
   function button(name,id,fn) {
     const b=el("button","action");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(id),el("span","action-label",id==="copy"?t("コピー","Copy"):name));b.addEventListener("click",fn);return b;
@@ -116,7 +116,7 @@ export function createDialog(host,options,theme,loadSocial) {
         try {
           const module=await loadSocial();
           if(!dialog.isConnected||!dialog.open)return;
-          placeholder.replaceWith(...module.discoverSocial(document).map(s=>link(s.name,s.url,s.id,"action",true)));
+          placeholder.replaceWith(...module.discoverSocial(document).map(s=>link(s.name,s.url,s.id,"action",true,module.brandPath(s.id))));
         } catch {
           if(!dialog.isConnected||!dialog.open)return;
           placeholder.remove();notify(t("SNSを読み込めませんでした。","Social links could not load."));
