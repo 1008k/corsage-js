@@ -93,6 +93,7 @@ try {
     assert.equal(await view.evaluate(root + '.querySelector("[part~=information] a[aria-label=利用規約]")?.href.endsWith("#terms")'), true);
     assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=icon-github]") === null'), true);
     assert.equal(await view.evaluate(root + '.querySelector("[part~=follow] [part~=action-label]").textContent'), "GitHub");
+    assert.equal(await view.evaluate(root + '.querySelector("[part~=icon-github] path").getAttribute("d").startsWith("M9 19")'), true);
     assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=action-label]").textContent.length > 0'), true);
     await view.evaluate(root + '.querySelector("dialog").close()');
     await until('!' + root + '?.querySelector("dialog")');
