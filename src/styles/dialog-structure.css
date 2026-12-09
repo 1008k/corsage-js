@@ -133,11 +133,13 @@ dialog {
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &[open]::backdrop { animation: corsage-js-backdrop-in var(--corsage-animation-duration, 150ms) ease-out; }
+    &[open], &[open]::backdrop {
+      animation: corsage-js-fade-in var(--corsage-animation-duration, 150ms) ease-out;
+    }
     .deferred::before { animation: corsage-spin .8s linear infinite; }
   }
 }
-@keyframes corsage-js-backdrop-in {
+@keyframes corsage-js-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
