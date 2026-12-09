@@ -263,7 +263,7 @@ function parseMetadata(source) {
   const nodes = [];
   for (const node of template.content.childNodes) {
     if (node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())) continue;
-    if (!(node instanceof HTMLElement)) throw new Error("Unsupported metadata");
+    if (node.nodeType !== Node.ELEMENT_NODE || node.namespaceURI !== "http://www.w3.org/1999/xhtml") throw new Error("Unsupported metadata");
     const tag = node.localName;
     const allowed = {
       title: [],
@@ -295,6 +295,21 @@ function applyMetadata(doc) {
     return;
   }
   const nodes = parseMetadata(editedHead);
+  // Keep the sample preview's own alternate pointed at its other language.
+  // Other user-supplied hreflang entries remain unchanged.
+  for (const node of nodes) {
+    if (node.localName !== "link" || !node.relList.contains("alternate") || !node.hreflang) continue;
+    let href;
+    try { href = new URL(node.getAttribute("href"), doc.baseURI); } catch { continue; }
+    const current = new URL(doc.URL);
+    if (href.origin !== current.origin || href.pathname !== current.pathname) continue;
+    if (!["ja", "en"].includes(node.hreflang.toLowerCase())) continue;
+    const lang = doc.documentElement.lang === "en" ? "ja" : "en";
+    if (lang === "en") current.searchParams.set("lang", "en");
+    else current.searchParams.delete("lang");
+    node.hreflang = lang;
+    node.href = current.href;
+  }
   doc.head.querySelectorAll(metadataSelector).forEach(node => node.remove());
   doc.head.append(...nodes);
   headInput.value = readMetadata(doc);
@@ -311,11 +326,13 @@ function guardPreviewNavigation(doc) {
     if (!selected) return;
     const link = [...doc.head.querySelectorAll("link[hreflang]")].find(node => node.href === selected);
     const lang = link?.hreflang.toLowerCase();
-    if (lang === "ja" || lang === "en") {
+    const languageSelect = ["言語", "Language"].includes(select.getAttribute("aria-label"));
+    if (languageSelect && (lang === "ja" || lang === "en")) {
       event.stopImmediatePropagation();
       const url = new URL(doc.URL);
       if (lang === "en") url.searchParams.set("lang", "en");
       else url.searchParams.delete("lang");
+      startLoading();
       doc.defaultView.location.assign(url.href);
     } else if (select.getAttribute("aria-label") === "RSS / Atom" || select.getAttribute("aria-label") === "言語" || select.getAttribute("aria-label") === "Language") {
       event.stopImmediatePropagation();
@@ -324,7 +341,7 @@ function guardPreviewNavigation(doc) {
   }, true);
 }
 
-function resetMetadata() { {
+function resetMetadata() {
   editedHead = null;
   headStatus.textContent = "";
   const doc = getPreviewDocument();

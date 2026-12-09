@@ -112,6 +112,14 @@ try {
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
   await view.evaluate(`(() => {
+    const input = document.querySelector("#preview-head");
+    input.value = input.value.replace("CorsageJS preview", "Edited preview");
+    document.querySelector("#apply-head").click();
+  })()`);
+  await until('document.querySelector("#preview").contentDocument.title === "Edited preview"');
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("web-corsage")?.shadowRoot?.querySelector("dialog")?.open === true');
+  await view.evaluate(`(() => {
     const input = document.getElementById("--corsage-border-radius");
     input.value = "24px";
     input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -133,6 +141,7 @@ try {
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
   await until('document.querySelector("#preview").contentDocument?.documentElement.lang === "ja" && document.querySelector("#preview").contentDocument?.documentElement.style.getPropertyValue("--corsage-border-radius") === "24px"');
+  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.title'), "Edited preview");
   await view.navigate(new URL("/demo/en.html", server.url).href);
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.documentElement.lang'), "en");
