@@ -12,26 +12,24 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。入口はscriptタグ1つで導入でき、ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、外観連携は明示設定時に読み込む。ランタイム依存・外部SDK・本体のトラッキングはない。
+必要なものだけを、必要なときに。CMSやフレームワークに依存せず、scriptタグ1つで導入できる。ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、外観連携は明示設定時に読み込む。ランタイム依存・外部SDKはなく、配布資産の取得を除き、表示や検出のための外部通信・計測を行わない。
 
-| 配布ファイル（0.1.2） | gzip |
+| 配布ファイル（0.1.3） | gzip |
 | --- | ---: |
-| corsage.js（入口） | 3,126 B |
-| dialog.js | 6,269 B |
+| corsage.js（入口） | 3,083 B |
+| dialog.js | 6,217 B |
 | theme.js | 587 B |
 | social.js | 2,755 B |
-| 全ファイル合計 | 12,737 B |
+| 全ファイル合計 | 12,642 B |
 
-[0.1.2のCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48447774750)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
+[0.1.3向けのCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48450249209)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
 
 ## 導入
 
-0.xは初期利用向けのバージョン。1.0まではAPIや外観が変更される可能性がある。
-
-HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。内部モジュールは必要時に読み込まれる。
+HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.2/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.3/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -40,7 +38,7 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 ## 対応機能と有効化
 
-既存のHTMLメタデータを利用するため、同じ情報をCorsageJS専用に再設定する必要はない。利用できない機能は表示されない。以下の例は必要なものだけを実際のサイトに合わせて追加する。すでに存在する場合は追加不要。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
+既存のHTMLメタデータから利用可能な機能を表示する。以下の例はサイトに不足しているメタデータを補う際に利用する。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
 
 | 機能 | ID | 表示条件・設定 |
 | --- | --- | --- |
@@ -84,7 +82,7 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 
 ### SNSフォロー
 
-headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得し、サービス名付きのプロフィールリンクを表示する。SNSのSDKや共有用ボタンは使用しない。
+headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得し、サービス名付きのプロフィールリンクを表示する。
 
 ```html
 <meta name="twitter:site" content="@example">
@@ -290,10 +288,9 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
-
 ## 外観のカスタマイズ
 
-CSS変数とShadow Partsは、自動生成される `#corsage-js` に指定する。
+CSS変数とShadow Partsで、自動生成される `#corsage-js` の外観を調整できる。
 
 ```css
 #corsage-js {
@@ -363,25 +360,7 @@ Do not deploy or publish without authorization.
 
 ## 対応ブラウザ
 
-Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を初期版の設計目標とする。実機確認は公開前に行う。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
-
-## スタイルのカスタマイズ
-
-通常版はデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。
-
-```html
-<script src="/corsage.js" defer></script>
-<link rel="stylesheet" href="/custom.css">
-```
-
-初期リリースは通常版のみとし、デフォルトの使い勝手と外観を作り込む。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
-
-## 特徴
-
-- HTMLメタデータを二重管理せず、利用可能な機能を自動構成する。
-- CMSやフレームワークに依存しない。
-- 初期ロードを小さく保ち、補助機能を必要時に読み込む。
-- 自身の配布資産の取得を除き、表示や検出のための外部通信・計測を行わない。
+Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を設計上の最低対応バージョンとする（各最低バージョンでの動作は未検証）。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
 
 ## ローカル開発
 
@@ -400,17 +379,15 @@ bun run dev
 | `bun run check` | 単体テストとビルド |
 | `bun run test:browser` | Bun.WebViewによる主要導線の確認（Chrome系ブラウザが必要） |
 
-`bun lint` は使用中の安定版で利用可能と確認できた段階で導入する。`bun check` は型検査であり、現状のJavaScriptプロジェクトでは必須にしない。
-
 `http://127.0.0.1:4173/` でデモを確認する。配布する際は `dist/` 一式を同じディレクトリ構成で配置する。通常の開発ブランチでは生成物をGit管理しない。
 
 ## デモの公開
 
-GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。設定・初回デプロイ前はアクセスできない。
+GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。
 
-デモは動作確認用で、正式なCDN配布とは分ける。日本語・英語のデモは同じ導入カスタマイザーを使用する。プレビューのheadにある検出用メタデータ（title、meta、対応するlink、JSON-LD）を編集し、機能の自動検出を試せる。headエディターでは実行用スクリプト・スタイルを編集しない。スタイルは別のCSSエディターで編集できる。各CSS変数の役割と標準値をコメントで示し、必要な指定やShadow Partsを有効にするとプレビューと導入コードに反映する。明暗別の配色には `light-dark()` を利用できる。プレビューのSNSリンクは各サービスのサンプルであり、提携を示さない。コードエディターはデモ専用のcode-input.jsとPrismを利用し、ドキュメントサイトへの移行時に撤去できる。本体の配布には含めない。配信対象はデモHTML・CSS・JS・フィード、デモ用ライブラリ、ビルド済みJS、ライセンス。GitHub Pagesの有効化前に公開範囲を確認する。修正後は同じworkflowを再実行する。
+デモは動作確認用で、正式なCDN配布とは分ける。日本語・英語のデモは同じ導入カスタマイザーを使用する。プレビューのheadにある検出用メタデータ（title、meta、対応するlink、JSON-LD）を編集し、機能の自動検出を試せる。headエディターでは実行用スクリプト・スタイルを編集しない。スタイルは別のCSSエディターで編集できる。各CSS変数の役割と標準値をコメントで示し、必要な指定やShadow Partsを有効にするとプレビューと導入コードに反映する。明暗別の配色には `light-dark()` を利用できる。プレビューのSNSリンクは各サービスのサンプルであり、提携を示さない。コードエディターのcode-input.jsとPrismはデモ専用とする。配信対象はデモHTML・CSS・JS・フィード、デモ用ライブラリ、ビルド済みJS、ライセンス。
 
-公開デモの日英カスタマイザーではGitHub Pages共通のGoogleタグ（`GTM-5BNJZS95`）を読み込む。公開ホストのトップレベルページに限定し、ローカル開発・CI・プレビューiframe・最小構成と外部トリガーの動作例・本体配布資産は計測対象外とする。計測設定はGoogle側で管理する。
+アクセス計測にはGitHub Pages共通のGoogleタグ（`GTM-5BNJZS95`）を使用し、公開デモの日英カスタマイザーのトップレベルページに限定する。
 
 ## CI
 

@@ -4,17 +4,13 @@ import { httpUrl,links,canonical,googleUrl,compose,feedItem,languageItems } from
 import { icon } from "./icons.js";
 import { canShare, sharePage, copyPage } from "./actions.js";
 const structure = new CSSStyleSheet();
-structure.replaceSync(structureCSS);
-const defaults = new CSSStyleSheet();
-defaults.replaceSync(defaultsCSS);
-let installed=false;
+structure.replaceSync(structureCSS + "\n" + defaultsCSS);
 const el=(tag,part,text)=>{const n=document.createElement(tag);if(part)n.setAttribute("part",part);if(text)n.textContent=text;return n;};
 const deferred = new WeakMap();
 export function populateDeferred(dialog) { deferred.get(dialog)?.(); deferred.delete(dialog); }
 export function createDialog(host,options,theme,loadSocial) {
   const ja=/^ja(?:-|$)/i.test(document.documentElement.lang);
   const t=(a,b)=>ja?a:b;
-  if (!installed){document.adoptedStyleSheets=[...document.adoptedStyleSheets,defaults];installed=true;}
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure)) host.shadowRoot.adoptedStyleSheets=[...host.shadowRoot.adoptedStyleSheets,structure];
   const dialog=el("dialog","dialog");
   // Backdrop events target the dialog itself; its padding is not the backdrop.

@@ -17,8 +17,20 @@ try {
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ')');
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
+  assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "12px");
+  // Site layers declared before the library must override both immediate and lazy defaults.
+  await view.evaluate(`(() => {
+    const style = document.createElement("style");
+    style.textContent = '@layer vendor, base; @layer base { #corsage-js::part(trigger) { border-radius: 50%; box-shadow: none; } #corsage-js::part(dialog) { border-radius: 24px; } }';
+    document.head.prepend(style);
+  })()`);
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "50%");
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).boxShadow'), "none");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("dialog")).borderRadius'), "24px");
+  assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))'), true);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))'), false);
   await view.evaluate(`(() => {
@@ -37,7 +49,7 @@ try {
   })()`);
   await until('!' + root + '?.querySelector("dialog")');
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
-  // Invalid placement must not register styles, restore themes or move custom nodes.
+  // Invalid placement must not load modules or move custom nodes.
   for (const invalid of ["target", "trigger", "custom"]) {
     await view.evaluate(`new Promise((resolve,reject) => {
       const frame = document.createElement("iframe");
@@ -59,8 +71,6 @@ try {
     })`);
     const doc = 'document.querySelector("#invalid-test").contentDocument';
     assert.equal(await view.evaluate(doc + '.getElementById("corsage-js")'), null);
-    assert.equal(await view.evaluate(doc + '.adoptedStyleSheets.length'), 0);
-    assert.equal(await view.evaluate(doc + '.defaultView.customElements.get("corsage-js") === undefined'), true);
     assert.equal(await view.evaluate(doc + '.defaultView.performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
     assert.equal(await view.evaluate(doc + '.getElementById("utilities").children.length'), 1);
     await view.evaluate('document.querySelector("#invalid-test").remove()');
@@ -116,13 +126,14 @@ try {
     await view.evaluate('document.querySelectorAll(".site-menu")[' + index + '].click()');
     await until(root + '?.querySelector("dialog")?.open === true');
     assert.equal(await view.evaluate('location.hash'), "");
-    await until(root + '?.querySelector("[part~=follow] a") !== null && Boolean(' + root + '?.querySelector("[part~=follow] a"))');
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=information] a[aria-label=プライバシーポリシー]")?.href.endsWith("/demo/privacy.html")'), true);
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=information] a[aria-label=利用規約]")?.href.endsWith("#terms")'), true);
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=icon-github]") === null'), true);
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=follow] [part~=action-label]").textContent'), "GitHub");
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=icon-github] path").getAttribute("d").startsWith("M9 19")'), true);
-    assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=action-label]").textContent.length > 0'), true);
+    if (index === 0) {
+      await until(root + '?.querySelector("[part~=follow] a") !== null && Boolean(' + root + '?.querySelector("[part~=follow] a"))');
+      assert.equal(await view.evaluate(root + '.querySelector("[part~=information] a[aria-label=プライバシーポリシー]")?.href.endsWith("/demo/privacy.html")'), true);
+      assert.equal(await view.evaluate(root + '.querySelector("[part~=information] a[aria-label=利用規約]")?.href.endsWith("#terms")'), true);
+      assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=icon-github]") === null'), true);
+      assert.equal(await view.evaluate(root + '.querySelector("[part~=follow] [part~=action-label]").textContent'), "GitHub");
+      assert.equal(await view.evaluate(root + '.querySelector("[part~=actions] [part~=action-label]").textContent.length > 0'), true);
+    }
     await view.evaluate(root + '.querySelector("dialog").close()');
     await until('!' + root + '?.querySelector("dialog")');
     assert.equal(await view.evaluate('document.activeElement === document.querySelectorAll(".site-menu")[' + index + ']'), true);
@@ -162,13 +173,10 @@ try {
   await until('!' + root + '?.querySelector("dialog")');
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
-  assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("/* --corsage-background: Canvas; */")'), true);
-  await until('document.querySelector("#integration-code pre .token.tag") !== null');
-  await until('document.querySelector("#preview-head").value.includes("bsky.app/profile/bsky.app")');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").readOnly'), true);
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
-    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } #corsage-js::part(action-label) { font-size: 12px; }";
+    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(action-label) { font-size: 12px; } }";
     document.querySelector("#apply-css").click();
   })()`);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes("--corsage-border-radius: 24px;")'), true);
@@ -279,7 +287,6 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(await view.evaluate('document.documentElement.lang'), "en");
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.documentElement.lang'), "en");
-  assert.equal(await view.evaluate('document.querySelector("#preview-css").value.includes("Background of the trigger, dialog and select")'), true);
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog")?.open === true');

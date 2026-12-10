@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Fix customization of default menu styles from site cascade layers.
+- Reduce distribution size by keeping default styles inside the Shadow DOM.
+
 ## 0.1.2
 
 - Avoid loading theme modules, registering styles or moving custom items when placement settings are invalid.
