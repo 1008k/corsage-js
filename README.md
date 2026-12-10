@@ -367,7 +367,7 @@ Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safa
 
 ## スタイルのカスタマイズ
 
-通常版はデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。
+通常版はShadow DOM内にデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。サイト側のcascade layerの順序調整や `!important` は不要。
 
 ```html
 <script src="/corsage.js" defer></script>

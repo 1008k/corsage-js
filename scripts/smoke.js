@@ -17,8 +17,20 @@ try {
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ')');
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
+  assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "12px");
+  // Site layers declared before the library must override both immediate and lazy defaults.
+  await view.evaluate(`(() => {
+    const style = document.createElement("style");
+    style.textContent = '@layer vendor, base; @layer base { #corsage-js::part(trigger) { border-radius: 50%; box-shadow: none; } #corsage-js::part(dialog) { border-radius: 24px; } }';
+    document.head.prepend(style);
+  })()`);
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "50%");
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).boxShadow'), "none");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("dialog")).borderRadius'), "24px");
+  assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))'), true);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))'), false);
   await view.evaluate(`(() => {
