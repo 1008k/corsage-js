@@ -4,7 +4,7 @@
 
 ## 構成
 
-Vanilla JavaScriptのES moduleで開発する。開発環境もBunの標準機能を優先し、ビルド、開発サーバー、フォーマット、テストを追加パッケージなしで構成する。Bunで不足する具体的な要件が生じた場合に追加ツールを検討する。初期実装では通常版のみをビルドし、軽量なclassic scriptのcorsage.jsと必要時に動的importするES moduleを配布する。入口にはclassic scriptとES moduleの双方に対応する複雑な公開APIを設けない。Bunによるビルドではclassicの入口とES moduleの分割出力を適切に扱い、生成物で動的importが維持されることを確認する。Core版やCSS単体のビルド設定は配布が必要になった段階で追加する。ランタイム依存は設けない。
+Vanilla JavaScriptのES moduleで開発する。開発環境もBunの標準機能を優先し、ビルド、開発サーバー、フォーマット、テストを追加パッケージなしで構成する。Bunで不足する具体的な要件が生じた場合に追加ツールを検討する。初期実装では通常版のみをビルドし、軽量なclassic scriptのcorsage.jsと必要時に動的importするES moduleを配布する。入口にはclassic scriptとES moduleの双方に対応する複雑な公開APIを設けない。Bunによるビルドではclassicの入口とES moduleの分割出力を適切に扱い、生成物で動的importが維持されることを確認する。Core版や外部スキンの配布方法は必要になった段階で検討する。ランタイム依存は設けない。
 
 | 責務 | 内容 |
 | --- | --- |

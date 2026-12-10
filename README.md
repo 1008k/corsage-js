@@ -14,15 +14,15 @@
 
 必要なものだけを、必要なときに。入口はscriptタグ1つで導入でき、ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、外観連携は明示設定時に読み込む。ランタイム依存・外部SDK・本体のトラッキングはない。
 
-| 配布ファイル（0.1.2） | gzip |
+| 配布ファイル（0.1.3） | gzip |
 | --- | ---: |
-| corsage.js（入口） | 3,126 B |
-| dialog.js | 6,269 B |
+| corsage.js（入口） | 3,083 B |
+| dialog.js | 6,217 B |
 | theme.js | 587 B |
 | social.js | 2,755 B |
-| 全ファイル合計 | 12,737 B |
+| 全ファイル合計 | 12,642 B |
 
-[0.1.2のCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48447774750)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
+[0.1.3向けのCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48450249209)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
 
 ## 導入
 
@@ -31,7 +31,7 @@
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。内部モジュールは必要時に読み込まれる。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.2/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.3/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -293,7 +293,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 ## 外観のカスタマイズ
 
-CSS変数とShadow Partsは、自動生成される `#corsage-js` に指定する。
+CSS変数とShadow Partsは、自動生成される `#corsage-js` に指定する。0.1.3以降は既定スタイルをShadow DOM内部で適用するため、サイト側のcascade layerの順序調整や `!important` は不要。
 
 ```css
 #corsage-js {
@@ -364,17 +364,6 @@ Do not deploy or publish without authorization.
 ## 対応ブラウザ
 
 Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を初期版の設計目標とする。実機確認は公開前に行う。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
-
-## スタイルのカスタマイズ
-
-通常版はShadow DOM内にデフォルトスタイルを同梱する。CSS変数とShadow Parts（`::part()`）でサイト側から上書きできる。サイト側のcascade layerの順序調整や `!important` は不要。
-
-```html
-<script src="/corsage.js" defer></script>
-<link rel="stylesheet" href="/custom.css">
-```
-
-初期リリースは通常版のみとし、デフォルトの使い勝手と外観を作り込む。スタイルの公開インターフェースは[DESIGN.md](DESIGN.md)を参照。
 
 ## 特徴
 
