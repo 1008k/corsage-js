@@ -61,7 +61,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 デフォルトスタイルを備えた通常版を配布する。導入用の `corsage.js` と、それが参照するES moduleを同じリリースの配布資産として提供する。追加CSSなしで使いやすく、明暗・狭幅・異なるサイトデザインに対応する標準の外観を優先する。
 
-通常版のスタイルはShadow DOM内部で適用し、サイト運営者が通常のstylesheetからCSS変数とShadow Partsで上書きできる。公開するスタイルのインターフェースは[DESIGN.md](../DESIGN.md)を正本とする。構造CSSとデフォルトの装飾は責務を分離しておき、将来的なスキン配布を妨げない。
+通常版のスタイルはShadow DOM内部で適用し、サイト運営者が通常のstylesheetからCSS変数とShadow Partsで上書きできる。公開するスタイルのインターフェースは[DESIGN.md](../DESIGN.md)を正本とする。構造CSSとデフォルトの装飾は責務を分離する。
 
 ### 公開・配布方針
 
@@ -115,7 +115,7 @@ data-customは最初に一致する専用のhiddenコンテナを指定する。
 | copy | URLコピー | Clipboard API / 手動コピー | 共有 |
 | google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | フォロー |
 | rss | RSS / Atom | alternate + MIME type | フォロー |
-| social | フォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | SNSフォロー |
+| social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | フォロー |
 | language | 言語切替 | alternate + hreflang | 設定 |
 | theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定 |
 | privacy | プライバシーポリシー | rel=privacy-policy | サイト情報 |
@@ -207,7 +207,7 @@ data-itemsはtheme行の表示を制御する。明示されたページ全体�
 
 基準は[CSS Nestingの緩和構文](https://developer.chrome.com/blog/css-nesting-relaxed-syntax-update)と、[手動slot割り当て](https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/assign)、Constructable Stylesheets、ネイティブdialogなどの使用機能による。上記は設計目標であり、最低バージョンでの動作確認済みを意味しない。WebViewやその他のブラウザは個別保証しない。
 
-必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。現時点ではPolyfillや旧ブラウザ向け別ビルドを提供しない。Web標準の普及に合わせて独自実装を撤去し、最低対応環境の変更を明示する。具体的な需要がある場合に限り、本体とは独立したオプションの互換レイヤーを検討する。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
+必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。現時点ではPolyfillや旧ブラウザ向け別ビルドを提供しない。最低対応環境の変更は明示する。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
 
 ## 6. 受け入れ条件
 
@@ -224,12 +224,3 @@ data-itemsはtheme行の表示を制御する。明示されたページ全体�
 | 非侵襲性 | 既存のheadのメタデータを変えず、明示した外観切替以外のサイトスタイルを変更しない。独自要素のイベントと入力状態を維持する。ダイアログの表示・再表示では自身の配布資産の取得以外の外部通信が発生しない。 |
 
 静的HTMLのデモに、日本語・英語のメタデータがあるページ、メタデータが少ないページ、独自項目を追加したページを用意する。主要な構成・検出処理はテストで確認し、ブラウザ統合が必要な操作は実ブラウザで確認する。
-
-## 7. 今後の候補
-
-- デフォルトの装飾を含まないCore版（機能本体＋構造CSS）と外部スキンの配布。同じ機能・設定・DOM構造を維持し、Core版単体でも最低限の操作性を保つ。必要性が明確になった時点でビルドと検証を追加する。
-- アイコンの形状・セット単位の交換。具体的な交換方法は利用要件が生じた段階で検討する。
-- 公式・第三者スキンの収集とギャラリー。サイト運営者が明暗のプレビューから選び、導入コードを取得できるようにする。
-- 文字サイズ、動きの抑制、コントラストなどの標準閲覧設定。
-- PWAインストール、追加のSNSプロバイダー、WordPress向けの配布。
-- npm公開時のパッケージ名、商標、ロゴの確認。
