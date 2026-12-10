@@ -23,7 +23,7 @@ const rules = [
  ["threads","Threads",["threads.net","threads.com"],/^\/@[\w.]+\/?$/i],
  ["bluesky","Bluesky",["bsky.app"],/^\/profile\/[^/]+\/?$/i],
  ["linkedin","LinkedIn",["linkedin.com"],/^\/(?:in|company)\/[\w%-]+\/?$/i],
- ["github","GitHub",["github.com"],/^\/[\w-]+\/?$/i,/^(topics|explore|marketplace|search|settings|login|orgs|features|pulls|issues|notifications|sponsors|collections|trending|login|join)$/i],
+ ["github","GitHub",["github.com"],/^\/[\w-]+\/?$/i,/^(topics|explore|marketplace|search|settings|login|orgs|features|pulls|issues|notifications|sponsors|collections|trending|join)$/i],
  ["tiktok","TikTok",["tiktok.com"],/^\/@[\w.]+\/?$/i],
  ["line","LINE",["lin.ee"],/^\/[\w-]+\/?$/i],
  ["line","LINE",["line.me"],/^\/R\/ti\/p\/@[\w.-]+\/?$/i]

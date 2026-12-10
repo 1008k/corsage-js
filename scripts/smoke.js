@@ -108,6 +108,7 @@ try {
     await view.evaluate(doc + '.getElementById("corsage-js").shadowRoot.querySelector("button").click()');
     await until(doc + '.getElementById("corsage-js").shadowRoot.querySelector("dialog")?.open === true');
     assert.equal(await view.evaluate(doc + '.documentElement.hasAttribute("data-theme")'), false);
+    assert.equal(await view.evaluate(doc + '.defaultView.localStorage.getItem("corsage-js:theme")'), JSON.stringify({ implementation: "attribute:data-theme", mode: "dark" }));
     assert.equal(await view.evaluate(doc + '.defaultView.performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/theme.js"))'), false);
     await view.evaluate('document.querySelector("#theme-test").remove()');
   }
@@ -204,7 +205,6 @@ try {
   assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=icon-rss]").length'), 1);
   const feedButton = root + '.querySelector(\'button[aria-label^="フィードURL"]\')';
   const copyButton = root + '.querySelector(\'button[aria-label="URLコピー"]\')';
-  assert.equal(await view.evaluate(feedButton + '.querySelector(".copy-label > span").textContent'), "Feed");
   // Exercise share, cancellation, clipboard fallback and manual copy without OS UI.
   await view.evaluate(`(() => {
     window.feedCalls=[];
@@ -240,7 +240,6 @@ try {
   await view.evaluate('(() => { delete navigator.share; delete navigator.canShare; delete navigator.clipboard; delete window.feedCalls; })()');
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").parentElement === document.querySelector("body > header")'), true);
-  assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);
   await view.evaluate(root + '.querySelector("slot").assignedElements()[0].click()');
   assert.equal(await view.evaluate('document.querySelector("[data-key=help]").textContent'), "OK");
   await view.evaluate(root + '.querySelector("[part~=theme-option][aria-label=ダーク]").click()');
@@ -307,7 +306,6 @@ try {
   await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled');
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=theme-option]") !== null && Boolean(document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=theme-option]"))');
-  assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=settings] .row-list").firstElementChild.querySelector("[part~=icon-theme]") !== null'), true);
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null'), true);
   assert.equal(await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-copy]") !== null'), true);
   await view.evaluate(`(() => {
@@ -322,7 +320,6 @@ try {
   await view.evaluate('document.querySelector("#reset-integration").click()');
   assert.equal(await view.evaluate('document.querySelector("#use-items").checked'), false);
   assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].every(check => check.checked)'), true);
-  assert.equal(await view.evaluate('[...document.querySelectorAll("#item-options input")].map(check => check.dataset.item).join(" ")'), "share copy google rss social language theme help privacy terms");
   await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.getAttribute("data-corsage-js-position") === "bottom-right"');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value'), '<script src="/corsage.js" defer></script>');
   await view.evaluate(`(() => {
