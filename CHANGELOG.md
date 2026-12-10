@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
+- Use a Sun Moon icon for Auto appearance mode, independent of device type.
 - Disable standard appearance integration and preference restoration when the theme item is excluded or replaced. Saved preferences remain intact.
 - Deduplicate additional social profile aliases and resolve publisher nodes sharing a local identity.
 - Use the language's display name when supplementing the current language option.
