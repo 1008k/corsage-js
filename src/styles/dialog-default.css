@@ -7,15 +7,9 @@
   box-shadow: var(--corsage-shadow, 0 10px 40px #0003);
   padding: 1rem;
 }
-[part~="actions"],
-[part~="follow"],
-[part~="settings"],
-[part~="information"] {
-  margin-block: .5rem;
-}
 [part~="separated"] {
   border-top: 1px solid var(--corsage-border-color, GrayText);
-  padding-top: .5rem;
+  padding-block: .5rem;
 }
 [part~="action"],
 [part~="close"],

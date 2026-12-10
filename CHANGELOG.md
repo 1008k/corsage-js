@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Simplify dialog spacing and give short icon labels a consistent minimum action width.
+- Shorten the feed label to Feed and display Note and Zenn for their explicit profile links.
+
 ## 0.1.4
 
 - Remove the visible dialog title for a more compact utilities panel, retaining the accessible name and close button. The `header` Shadow Part is removed; the `close` Part remains available.

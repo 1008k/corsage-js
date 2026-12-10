@@ -12,7 +12,6 @@ dialog {
   > [part~="close"] {
     float: inline-end;
     min-width: 44px;
-    margin-inline-start: .5rem;
   }
 
   > [role="group"], > p {
@@ -81,6 +80,7 @@ dialog {
     }
 
     [part~="action"] {
+      min-width: max(44px, 4rem);
       flex-direction: column;
       text-align: center;
     }

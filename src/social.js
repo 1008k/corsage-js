@@ -36,7 +36,8 @@ export function classify(url, explicit=false) {
     return {id,name};
   }
   // An @handle path alone cannot identify a Mastodon server.
-  return explicit ? {id:"link",name:url.hostname} : null;
+  const host=url.hostname.replace(/^www\./,"");
+  return explicit ? {id:"link",name:host==="note.com"?"Note":host==="zenn.dev"?"Zenn":url.hostname} : null;
 }
 export function publisherProfiles(doc) {
   const nodes=[];

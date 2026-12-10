@@ -101,7 +101,7 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
       });
     },
     google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action","Google"):null;},
-    rss:()=>{const item=feedItem(document,alternates);return item?link(item.name,item.url,"rss","action","RSS / Atom"):null;},
+    rss:()=>{const item=feedItem(document,alternates);return item?link(item.name,item.url,"rss","action","Feed"):null;},
     social:()=>{
       if(!socialCandidate)return null;
       const placeholder=loading(t("SNS読み込み中…","Loading social links…"));
