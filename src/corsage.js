@@ -2,26 +2,45 @@ import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
 (() => {
   const script = document.currentScript;
-  if (!script?.src || !globalThis.customElements || customElements.get("corsage-js") || !globalThis.HTMLDialogElement?.prototype.showModal || !globalThis.HTMLSlotElement?.prototype.assign || !globalThis.CSSStyleSheet?.prototype.replaceSync || !("adoptedStyleSheets" in document) || !globalThis.CSS?.supports("selector(&)") || !CSS.supports("color", "color-mix(in srgb, black, white)")) return;
+  if (
+    !script?.src ||
+    !globalThis.customElements ||
+    customElements.get("corsage-js") ||
+    !globalThis.HTMLDialogElement?.prototype.showModal ||
+    !globalThis.HTMLSlotElement?.prototype.assign ||
+    !globalThis.CSSStyleSheet?.prototype.replaceSync ||
+    !("adoptedStyleSheets" in document) ||
+    !globalThis.CSS?.supports("selector(&)") ||
+    !CSS.supports("color", "color-mix(in srgb, black, white)")
+  )
+    return;
   const settings = { ...script.dataset };
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
-  const label = (jp, en) => ja() ? jp : en;
-  const menuLabel = () => label("便利機能","Utilities");
+  const label = (jp, en) => (ja() ? jp : en);
+  const menuLabel = () => label("便利機能", "Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {
       const promise = import(new URL(name + ".js", base).href);
       pending.set(name, promise);
-      promise.catch(() => { if (pending.get(name) === promise) pending.delete(name); });
+      promise.catch(() => {
+        if (pending.get(name) === promise) pending.delete(name);
+      });
     }
     return pending.get(name);
   }
   function bounded(promise) {
     let timer;
-    return Promise.race([promise, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error("Corsage load timeout")), 10000);
-    })]).finally(() => clearTimeout(timer));
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("Corsage load timeout")),
+          10000,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
   }
   let theme, sheet;
   class Corsage extends HTMLElement {
@@ -33,64 +52,88 @@ import defaultsCSS from "./styles/trigger-default.css";
     #previousBusy;
     constructor() {
       super();
-      const root = this.attachShadow({ mode: "open", slotAssignment: "manual" });
+      const root = this.attachShadow({
+        mode: "open",
+        slotAssignment: "manual",
+      });
       root.adoptedStyleSheets = [sheet];
       const button = document.createElement("button");
       button.type = "button";
-      button.setAttribute("part","trigger");
-      button.setAttribute("aria-haspopup","dialog");
-      button.setAttribute("aria-label",menuLabel());
-      const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
-      svg.setAttribute("viewBox","0 0 24 24");
-      svg.setAttribute("aria-hidden","true");
-      svg.setAttribute("part","icon icon-trigger");
-      for (const x of [5,12,19]) {
-        const dot = document.createElementNS(svg.namespaceURI,"circle");
-        dot.setAttribute("cx",x); dot.setAttribute("cy","12"); dot.setAttribute("r","1.8"); dot.setAttribute("fill","currentColor"); svg.append(dot);
+      button.setAttribute("part", "trigger");
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-label", menuLabel());
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("part", "icon icon-trigger");
+      for (const x of [5, 12, 19]) {
+        const dot = document.createElementNS(svg.namespaceURI, "circle");
+        dot.setAttribute("cx", x);
+        dot.setAttribute("cy", "12");
+        dot.setAttribute("r", "1.8");
+        dot.setAttribute("fill", "currentColor");
+        svg.append(dot);
       }
       button.append(svg);
       const status = document.createElement("span");
-      status.setAttribute("role","status");
-      status.setAttribute("data-trigger-status","");
-      status.setAttribute("part","trigger-status");
-      root.append(button,status);
-      button.addEventListener("click",() => this.#open(button));
-      button.addEventListener("keydown",event => this.#cancel(event,button));
+      status.setAttribute("role", "status");
+      status.setAttribute("data-trigger-status", "");
+      status.setAttribute("part", "trigger-status");
+      root.append(button, status);
+      button.addEventListener("click", () => this.#open(button));
+      button.addEventListener("keydown", (event) =>
+        this.#cancel(event, button),
+      );
     }
-    connectedCallback() { theme?.then(controller=>{if(this.isConnected)controller?.sync(this);}); }
+    connectedCallback() {
+      theme?.then((controller) => {
+        if (this.isConnected) controller?.sync(this);
+      });
+    }
     bindTriggers(buttons) {
       this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
-      this.setAttribute("data-corsage-js-external","");
+      this.setAttribute("data-corsage-js-external", "");
       this.#external = new AbortController();
-      const {signal} = this.#external;
+      const { signal } = this.#external;
       for (const button of buttons) {
-        button.setAttribute("aria-haspopup","dialog");
-        button.addEventListener("click",event => {
-          if (event.defaultPrevented) return;
-          event.preventDefault();
-          this.#open(button);
-        },{signal});
-        button.addEventListener("keydown",event => this.#cancel(event,button),{signal});
+        button.setAttribute("aria-haspopup", "dialog");
+        button.addEventListener(
+          "click",
+          (event) => {
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+            this.#open(button);
+          },
+          { signal },
+        );
+        button.addEventListener(
+          "keydown",
+          (event) => this.#cancel(event, button),
+          { signal },
+        );
       }
     }
     #setBusy(button) {
       this.#previousBusy = button.getAttribute("aria-busy");
-      button.setAttribute("aria-busy","true");
-      if (button === this.shadowRoot.querySelector('[part~="trigger"]')) button.part.add("trigger-busy");
+      button.setAttribute("aria-busy", "true");
+      if (button === this.shadowRoot.querySelector('[part~="trigger"]'))
+        button.part.add("trigger-busy");
     }
     #clearBusy() {
       const button = this.#origin;
       if (!button || !this.#busy) return;
       if (this.#previousBusy === null) button.removeAttribute("aria-busy");
-      else button.setAttribute("aria-busy",this.#previousBusy);
-      if (button === this.shadowRoot.querySelector('[part~="trigger"]')) button.part.remove("trigger-busy");
+      else button.setAttribute("aria-busy", this.#previousBusy);
+      if (button === this.shadowRoot.querySelector('[part~="trigger"]'))
+        button.part.remove("trigger-busy");
       this.#busy = false;
     }
-    #cancel(event,button) {
-      if (event.key !== "Escape" || !this.#busy || button !== this.#origin) return;
+    #cancel(event, button) {
+      if (event.key !== "Escape" || !this.#busy || button !== this.#origin)
+        return;
       this.#sequence++;
       this.#clearBusy();
-      this.shadowRoot.querySelector("[data-trigger-status]").textContent="";
+      this.shadowRoot.querySelector("[data-trigger-status]").textContent = "";
     }
     async #open(button) {
       const status = this.shadowRoot.querySelector("[data-trigger-status]");
@@ -100,36 +143,56 @@ import defaultsCSS from "./styles/trigger-default.css";
       this.#busy = true;
       this.#setBusy(button);
       status.classList.add("visually-hidden");
-      status.textContent = label("読み込み中…","Loading…");
+      status.textContent = label("読み込み中…", "Loading…");
       try {
         const module = await bounded(load("dialog"));
-        if (!this.isConnected || !button.isConnected || id !== this.#sequence) return;
-        const options = {items: settings.items};
-        const dialog = module.createDialog(this,options,theme,() => bounded(load("social")),label,menuLabel());
-        if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
+        if (!this.isConnected || !button.isConnected || id !== this.#sequence)
+          return;
+        const options = { items: settings.items };
+        const dialog = module.createDialog(
+          this,
+          options,
+          theme,
+          () => bounded(load("social")),
+          label,
+          menuLabel(),
+        );
+        if (!this.isConnected || id !== this.#sequence) {
+          dialog.remove();
+          return;
+        }
         if (this.#dialog?.open) this.#dialog.close();
         this.#dialog?.remove();
         this.#dialog = dialog;
         this.shadowRoot.append(dialog);
-        dialog.addEventListener("close",() => {
-          if (this.#dialog !== dialog) return;
-          dialog.remove(); this.#dialog = undefined;
-          if (this.isConnected && button.isConnected) button.focus?.();
-        },{ once:true });
+        dialog.addEventListener(
+          "close",
+          () => {
+            if (this.#dialog !== dialog) return;
+            dialog.remove();
+            this.#dialog = undefined;
+            if (this.isConnected && button.isConnected) button.focus?.();
+          },
+          { once: true },
+        );
         dialog.showModal();
         module.populateDeferred(dialog);
         status.textContent = "";
       } catch {
         if (id === this.#sequence) {
           if (this.#dialog?.open) this.#dialog.close();
-          this.#dialog?.remove(); this.#dialog = undefined;
+          this.#dialog?.remove();
+          this.#dialog = undefined;
           status.classList.remove("visually-hidden");
-          status.textContent = label("読み込めませんでした。再試行してください。","Could not load. Try again or reload.");
+          status.textContent = label(
+            "読み込めませんでした。再試行してください。",
+            "Could not load. Try again or reload.",
+          );
         }
       } finally {
         if (id === this.#sequence) {
           this.#clearBusy();
-          if (!button.isConnected) status.textContent="";
+          if (!button.isConnected) status.textContent = "";
         }
       }
     }
@@ -137,51 +200,105 @@ import defaultsCSS from "./styles/trigger-default.css";
       this.#sequence++;
       this.#clearBusy();
       this.#external?.abort();
-      this.shadowRoot.querySelector("[data-trigger-status]").textContent="";
+      this.shadowRoot.querySelector("[data-trigger-status]").textContent = "";
       if (this.#dialog?.open) this.#dialog.close();
       this.#dialog?.remove();
-      this.#dialog=undefined;
+      this.#dialog = undefined;
     }
   }
   function place() {
     if (customElements.get("corsage-js")) return;
-    if (document.getElementById("corsage-js")) { console.warn("CorsageJS: ID corsage-js is already in use"); return; }
+    if (document.getElementById("corsage-js")) {
+      console.warn("CorsageJS: ID corsage-js is already in use");
+      return;
+    }
     let target = document.body;
     let buttons, position, customNodes;
     if (settings.trigger !== undefined) {
-      try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLElement || node instanceof SVGElement); } catch {}
-      if (!buttons?.length) { console.warn("CorsageJS: invalid data-trigger"); return; }
+      try {
+        buttons = [...document.querySelectorAll(settings.trigger)].filter(
+          (node) => node instanceof HTMLElement || node instanceof SVGElement,
+        );
+      } catch {}
+      if (!buttons?.length) {
+        console.warn("CorsageJS: invalid data-trigger");
+        return;
+      }
     } else if (settings.target !== undefined) {
-      try { target = document.querySelector(settings.target); } catch { target = null; }
-      if (!(target instanceof HTMLElement) || document.head.contains(target) || target === document.documentElement) { console.warn("CorsageJS: invalid data-target"); return; }
+      try {
+        target = document.querySelector(settings.target);
+      } catch {
+        target = null;
+      }
+      if (
+        !(target instanceof HTMLElement) ||
+        document.head.contains(target) ||
+        target === document.documentElement
+      ) {
+        console.warn("CorsageJS: invalid data-target");
+        return;
+      }
     } else {
-      position = ["bottom-right","bottom-left","top-right","top-left"].includes(settings.position) ? settings.position : "bottom-right";
+      position = [
+        "bottom-right",
+        "bottom-left",
+        "top-right",
+        "top-left",
+      ].includes(settings.position)
+        ? settings.position
+        : "bottom-right";
     }
     if (settings.custom !== undefined) {
       let source;
-      try { source = document.querySelector(settings.custom); } catch {}
-      if (source?.contains(target) || buttons?.some(button => source?.contains(button))) {
-        console.warn("CorsageJS: data-custom conflicts with placement"); return;
+      try {
+        source = document.querySelector(settings.custom);
+      } catch {}
+      if (
+        source?.contains(target) ||
+        buttons?.some((button) => source?.contains(button))
+      ) {
+        console.warn("CorsageJS: data-custom conflicts with placement");
+        return;
       }
       if (!(source instanceof HTMLElement) || !source.hidden) {
-        console.warn("CorsageJS: invalid data-custom (use a separate hidden container)");
+        console.warn(
+          "CorsageJS: invalid data-custom (use a separate hidden container)",
+        );
       } else {
-        customNodes = [...source.children].filter(node => node instanceof HTMLElement && !["script","style","template","link"].includes(node.localName));
+        customNodes = [...source.children].filter(
+          (node) =>
+            node instanceof HTMLElement &&
+            !["script", "style", "template", "link"].includes(node.localName),
+        );
       }
     }
-    const themeSelected = (settings.items === undefined || settings.items.trim().split(/\s+/).includes("theme")) &&
-      !customNodes?.some(node => node.getAttribute("data-key")?.trim() === "theme");
-    const themeValid = themeSelected && /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(settings.theme || "");
-    theme = themeValid ? bounded(load("theme")).then(m => m.createTheme(settings.theme)).catch(() => null) : null;
+    const themeSelected =
+      (settings.items === undefined ||
+        settings.items.trim().split(/\s+/).includes("theme")) &&
+      !customNodes?.some(
+        (node) => node.getAttribute("data-key")?.trim() === "theme",
+      );
+    const themeValid =
+      themeSelected &&
+      /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
+        settings.theme || "",
+      );
+    theme = themeValid
+      ? bounded(load("theme"))
+          .then((m) => m.createTheme(settings.theme))
+          .catch(() => null)
+      : null;
     sheet = new CSSStyleSheet();
     sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
-    customElements.define("corsage-js",Corsage);
+    customElements.define("corsage-js", Corsage);
     const element = document.createElement("corsage-js");
     element.id = "corsage-js";
-    if (position) element.setAttribute("data-corsage-js-position",position);
+    if (position) element.setAttribute("data-corsage-js-position", position);
     if (customNodes) element.append(...customNodes);
     if (buttons) element.bindTriggers(buttons);
     target.append(element);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",place,{once:true}); else place();
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", place, { once: true });
+  else place();
 })();

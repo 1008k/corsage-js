@@ -1,7 +1,12 @@
 // Measure the published demo only, not local development or embedded previews.
-if (location.origin === "https://1008k.github.io" && window.self === window.top) {
+if (
+  location.origin === "https://1008k.github.io" &&
+  window.self === window.top
+) {
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function gtag() { window.dataLayer.push(arguments); };
+  window.gtag = function gtag() {
+    window.dataLayer.push(arguments);
+  };
   window.gtag("js", new Date());
   const script = document.createElement("script");
   script.async = true;

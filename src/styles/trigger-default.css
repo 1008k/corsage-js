@@ -2,7 +2,7 @@
   background: var(--corsage-background, Canvas);
   color: var(--corsage-color, CanvasText);
   border: 1px solid var(--corsage-border-color, GrayText);
-  border-radius: var(--corsage-border-radius, .75rem);
+  border-radius: var(--corsage-border-radius, 0.75rem);
   box-shadow: var(--corsage-shadow, 0 2px 10px #0002);
 }
 [part~="trigger"]:hover {
@@ -11,16 +11,18 @@
 [part~="trigger-status"] {
   background: var(--corsage-background, Canvas);
   color: var(--corsage-color, CanvasText);
-  font-size: .8rem;
+  font-size: 0.8rem;
 }
 [part~="trigger-busy"] {
-  opacity: .65;
+  opacity: 0.65;
 }
 @media (prefers-reduced-motion: no-preference) {
   [part~="trigger-busy"] {
-    animation: corsage-js-wait .8s ease-in-out infinite alternate;
+    animation: corsage-js-wait 0.8s ease-in-out infinite alternate;
   }
   @keyframes corsage-js-wait {
-    to { opacity: .3; }
+    to {
+      opacity: 0.3;
+    }
   }
 }
