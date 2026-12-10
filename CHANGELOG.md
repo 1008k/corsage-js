@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Align the trigger vertically in inline layouts to avoid extra baseline spacing.
 - Simplify dialog spacing and give short icon labels a consistent minimum action width.
 - Share the representative feed URL from the Feed button, with clipboard and manual-copy fallbacks.
 
