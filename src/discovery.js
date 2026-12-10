@@ -51,6 +51,10 @@ export function feedItem(doc, alternates) {
   }
   return first;
 }
+function languageName(code) {
+  try { return new Intl.DisplayNames([code], { type: "language" }).of(code) || code; }
+  catch { return code; }
+}
 export function languageItems(doc, alternates){
     const result=new Map();
     for(const n of alternates){
@@ -58,11 +62,10 @@ export function languageItems(doc, alternates){
       const code=languageCode(n.hreflang);
       const url=httpUrl(n.getAttribute("href"),doc.baseURI);
       if(!code||code.toLowerCase()==="x-default"||!url||result.has(code))continue;
-      let name=code;try{name=new Intl.DisplayNames([code],{type:"language"}).of(code)||code;}catch{}
-      result.set(code,{url:url.href,name});
+      result.set(code,{url:url.href,name:languageName(code)});
     }
     const current=languageCode(doc.documentElement.lang);
     if(![...result.keys()].some(code=>code!==current))return [];
-    if(current&&!result.has(current)){const url=httpUrl(doc.URL,doc.baseURI);if(url)result.set(current,{url:url.href,name:current});}
+    if(current&&!result.has(current)){const url=httpUrl(doc.URL,doc.baseURI);if(url)result.set(current,{url:url.href,name:languageName(current)});}
     return [...result].map(([code,value])=>({...value,current:code===current}));
   }

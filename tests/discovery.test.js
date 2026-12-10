@@ -1,6 +1,6 @@
 import {test,expect} from "bun:test";
 import {httpUrl,googleUrl,compose,feedItem,languageItems} from "../src/discovery.js";
-import {classify} from "../src/social.js";
+import {classify, discoverSocial, publisherProfiles} from "../src/social.js";
 test("URL safety",()=>{expect(httpUrl("javascript:alert(1)","https://example.com")).toBeNull();expect(httpUrl("https://a:b@example.com")).toBeNull();expect(httpUrl("/feed","https://example.com").href).toBe("https://example.com/feed");});
 test("Google local host exclusion",()=>{expect(googleUrl("localhost")).toBeNull();expect(googleUrl("127.0.0.1")).toBeNull();expect(googleUrl("example.com")).toContain("q=example.com");});
 test("composition respects explicit selection, order and replacement",()=>{const node={getAttribute:key=>key==="data-key"?"copy":null};expect(compose({items:"copy copy unknown share"},[node])).toEqual([{id:"copy",node,group:"actions"},{id:"share",node:undefined,group:"actions"}]);expect(compose({items:""},[node])).toEqual([]);expect(compose({},[node]).map(e=>e.id)).toEqual(["share","copy","google","rss","social","language","theme","privacy","terms"]);});
@@ -32,4 +32,26 @@ test("representative feed prefers the page language, then document order",()=>{
   expect(feedItem(doc,[bad,item("/en","en","text/html")])).toBeNull();
   expect(languageItems(doc,[en,ja])).toEqual([]);
   expect(languageItems(doc,[en,item("/en","en","text/html")]).map(x=>x.url)).toEqual(["https://example.com/en","https://example.com/"]);
+});
+
+test("SNS aliases deduplicate and reserved routes are excluded", () => {
+  const urls = ["https://threads.net/@Example", "https://www.threads.com/@example", "https://facebook.com/Example", "https://www.facebook.com/example", "https://github.com/pulls", "https://facebook.com/profile.php/?id=12", "https://facebook.com/profile.php?id=34"];
+  const doc = { URL: "https://example.com/", baseURI: "https://example.com/", head: { querySelectorAll: () => [] }, querySelectorAll: () => urls.map(url => ({ getAttribute: () => url })) };
+  expect(discoverSocial(doc).map(item => item.url)).toEqual([urls[0], urls[2], urls[5], urls[6]]);
+});
+test("publisher nodes sharing a local id represent one identity", () => {
+  const nodes = [
+    { "@type": "WebSite", publisher: { "@id": "#org" } },
+    { "@type": "Organization", "@id": "#org", sameAs: ["https://github.com/example"] },
+    { "@type": "Organization", "@id": "#org", sameAs: ["https://x.com/example"] }
+  ];
+  const doc = { URL: "https://example.com/", baseURI: "https://example.com/", head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] } };
+  expect(publisherProfiles(doc)).toEqual(["https://github.com/example", "https://x.com/example"]);
+  nodes.push({ "@type": "WebSite", publisher: { "@type": "Person", sameAs: ["https://github.com/other"] } });
+  expect(publisherProfiles(doc)).toEqual([]);
+});
+test("supplemented current language uses its own display name", () => {
+  const doc = { URL: "https://example.com/", baseURI: "https://example.com/", documentElement: { lang: "ja" } };
+  const alternate = { type: "text/html", hreflang: "en", getAttribute: () => "/en/" };
+  expect(languageItems(doc, [alternate]).find(item => item.current).name).toBe("日本語");
 });

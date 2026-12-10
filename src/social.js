@@ -23,7 +23,7 @@ const rules = [
  ["threads","Threads",["threads.net","threads.com"],/^\/@[\w.]+\/?$/i],
  ["bluesky","Bluesky",["bsky.app"],/^\/profile\/[^/]+\/?$/i],
  ["linkedin","LinkedIn",["linkedin.com"],/^\/(?:in|company)\/[\w%-]+\/?$/i],
- ["github","GitHub",["github.com"],/^\/[\w-]+\/?$/i,/^(topics|explore|marketplace|search|settings|login|orgs|features)$/i],
+ ["github","GitHub",["github.com"],/^\/[\w-]+\/?$/i,/^(topics|explore|marketplace|search|settings|login|orgs|features|pulls|issues|notifications|sponsors|collections|trending|login|join)$/i],
  ["tiktok","TikTok",["tiktok.com"],/^\/@[\w.]+\/?$/i],
  ["line","LINE",["lin.ee"],/^\/[\w-]+\/?$/i],
  ["line","LINE",["line.me"],/^\/R\/ti\/p\/@[\w.-]+\/?$/i]
@@ -32,7 +32,7 @@ export function classify(url, explicit=false) {
   for (const [id,name,hosts,path,excluded] of rules) {
     if (!hosts.some(host=>url.hostname===host || url.hostname==="www."+host || (id==="linkedin" && /^[a-z]{2}\.linkedin\.com$/.test(url.hostname)))) continue;
     if (!path.test(url.pathname) || excluded?.test(url.pathname.split("/")[1])) return null;
-    if (id==="facebook" && url.pathname==="/profile.php" && !/^\d+$/.test(url.searchParams.get("id")||"")) return null;
+    if (id==="facebook" && /^\/profile\.php\/?$/i.test(url.pathname) && !/^\d+$/.test(url.searchParams.get("id")||"")) return null;
     return {id,name};
   }
   // An @handle path alone cannot identify a Mastodon server.
@@ -69,9 +69,15 @@ export function publisherProfiles(doc) {
     const url=httpUrl(n.url,doc.baseURI);
     if (url?.origin===pageOrigin && url.pathname==="/") publishers.add(n);
   }
-  if (publishers.size!==1) return [];
-  const [publisher]=publishers;
-  return [publisher.sameAs].flat().filter(v=>typeof v==="string");
+  const identities = new Map();
+  for (const publisher of publishers) {
+    const id = identity(publisher["@id"]);
+    const key = id && new URL(id).origin === pageOrigin ? id : publisher;
+    const profiles = identities.get(key) || [];
+    profiles.push(...[publisher.sameAs].flat().filter(v => typeof v === "string"));
+    identities.set(key, profiles);
+  }
+  return identities.size === 1 ? [...identities.values()][0] : [];
 }
 export function discoverSocial(doc) {
   const result=[],seen=new Set();
@@ -81,7 +87,12 @@ export function discoverSocial(doc) {
     const service=classify(url,explicit);
     if (!service || (expected&&service.id!==expected)) return;
     const path=url.pathname.replace(/\/$/,"");
-    const key=service.id+":"+ (service.id==="x" ? path.toLowerCase() : service.id==="link" ? url.href : url.hostname.replace(/^www\./,"")+path)+(url.pathname==="/profile.php"?url.searchParams.get("id"):"");
+    const host = url.hostname.replace(/^www\./, "");
+    const key = service.id + ":" + (
+      service.id === "x" || service.id === "threads" ? path.toLowerCase() :
+      service.id === "facebook" ? path.toLowerCase() + (/^\/profile\.php$/i.test(path) ? ":" + url.searchParams.get("id") : "") :
+      service.id === "link" ? url.href : host + path
+    );
     if (seen.has(key)) return;
     seen.add(key); result.push({...service,url:url.href});
   }

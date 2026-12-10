@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Disable standard appearance integration and preference restoration when the theme item is excluded or replaced. Saved preferences remain intact.
+- Deduplicate additional social profile aliases and resolve publisher nodes sharing a local identity.
+- Use the language's display name when supplementing the current language option.
+
 ## 0.1.5
 
 - Show copy confirmation directly on the action button without shifting the dialog.

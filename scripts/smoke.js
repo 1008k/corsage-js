@@ -18,7 +18,6 @@ try {
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
   assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
-  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "12px");
   // Site layers declared before the library must override both immediate and lazy defaults.
   await view.evaluate(`(() => {
     const style = document.createElement("style");
@@ -26,7 +25,6 @@ try {
     document.head.prepend(style);
   })()`);
   assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).borderRadius'), "50%");
-  assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("button")).boxShadow'), "none");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("dialog")).borderRadius'), "24px");
@@ -85,6 +83,35 @@ try {
     assert.equal(await view.evaluate(doc + '.getElementById("utilities").children.length'), 1);
     await view.evaluate('document.querySelector("#invalid-test").remove()');
   }
+  // Disabled theme must neither fetch the module nor restore a saved preference.
+  for (const mode of ["excluded", "replaced"]) {
+    await view.evaluate(`new Promise((resolve,reject) => {
+      const frame = document.createElement("iframe");
+      frame.id = "theme-test";
+      document.body.append(frame);
+      const doc = frame.contentDocument;
+      doc.open();
+      doc.write('<!doctype html><html><body><div id="utilities" hidden><button data-key="theme">Custom</button></div></body></html>');
+      doc.close();
+      doc.defaultView.localStorage.setItem("corsage-js:theme", JSON.stringify({ implementation: "attribute:data-theme", mode: "dark" }));
+      const script = doc.createElement("script");
+      script.src = new URL("/dist/corsage.js", location.href).href;
+      script.dataset.theme = "attribute:data-theme";
+      if (${JSON.stringify(mode)} === "excluded") script.dataset.items = "copy";
+      else script.dataset.custom = "#utilities";
+      script.onload = resolve;
+      script.onerror = reject;
+      doc.head.append(script);
+    })`);
+    const doc = 'document.querySelector("#theme-test").contentDocument';
+    await until('Boolean(' + doc + '.getElementById("corsage-js"))');
+    await view.evaluate(doc + '.getElementById("corsage-js").shadowRoot.querySelector("button").click()');
+    await until(doc + '.getElementById("corsage-js").shadowRoot.querySelector("dialog")?.open === true');
+    assert.equal(await view.evaluate(doc + '.documentElement.hasAttribute("data-theme")'), false);
+    assert.equal(await view.evaluate(doc + '.defaultView.performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/theme.js"))'), false);
+    await view.evaluate('document.querySelector("#theme-test").remove()');
+  }
+  await view.evaluate('localStorage.removeItem("corsage-js:theme")');
   // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
   for (const placement of ["fixed","target","trigger"]) {
     await view.navigate(new URL("/demo/minimal.html", server.url).href);

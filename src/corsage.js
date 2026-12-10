@@ -169,7 +169,9 @@ import defaultsCSS from "./styles/trigger-default.css";
         customNodes = [...source.children].filter(node => node instanceof HTMLElement && !["script","style","template","link"].includes(node.localName));
       }
     }
-    const themeValid = /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(settings.theme || "");
+    const themeSelected = (settings.items === undefined || settings.items.trim().split(/\s+/).includes("theme")) &&
+      !customNodes?.some(node => node.getAttribute("data-key")?.trim() === "theme");
+    const themeValid = themeSelected && /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(settings.theme || "");
     theme = themeValid ? bounded(load("theme")).then(m => m.createTheme(settings.theme)).catch(() => null) : null;
     sheet = new CSSStyleSheet();
     sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
