@@ -1,8 +1,8 @@
 # CorsageJS
 
-サイトに、ひと束の便利機能を。
+サイトに、ひと束の便利を。
 
-既存のWebサイトのメタデータとブラウザ標準機能を活用し、共有・購読・フォロー・言語切替などの便利機能を、設定なしでコンパクトなダイアログにまとめる軽量JavaScriptライブラリ。
+既存のメタデータとブラウザ標準機能から、共有・購読・フォロー・言語切替などを自動構成する軽量JavaScriptライブラリ。
 
 *Little utilities, naturally gathered.*
 
@@ -12,24 +12,24 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。CMSやフレームワークに依存せず、scriptタグ1つで導入できる。ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、外観連携は明示設定時に読み込む。ランタイム依存・外部SDKはなく、配布資産の取得を除き、表示や検出のための外部通信・計測を行わない。
+必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
 
-| 配布ファイル（0.1.4） | gzip |
+| 配布ファイル（0.1.5） | gzip |
 | --- | ---: |
-| corsage.js（入口） | 3,089 B |
-| dialog.js | 6,199 B |
+| corsage.js（入口） | 3,084 B |
+| dialog.js | 6,574 B |
 | theme.js | 587 B |
 | social.js | 2,755 B |
-| 全ファイル合計 | 12,630 B |
+| 全ファイル合計 | 13,000 B |
 
-[0.1.4向けのCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48480121970)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
+[0.1.5のリリースビルド実測](https://github.com/1008k/corsage-js/actions/runs/48528176171)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
 
 ## 導入
 
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.5/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.2.0/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -78,7 +78,7 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
 ```
 
-有効なフィードから代表1件を選び、フォローのアイコン列にFeedボタンを表示する。フィードURLを共有メニューへ渡し、非対応・失敗時はURLをコピーする。共有をキャンセルした場合はコピーしない。コピーできない場合は手動コピー用のURLを表示する。フィードの `hreflang` がページのhtml langと一致するものを優先し、一致するものがなければ記述順で最初の有効なフィードを採用する。RSSとAtomは同等に扱う。フィードがなければ非表示とする。複数のフィードを案内したい場合は `data-custom` と `data-key="rss"` で独自項目に置き換えられる。共有先に対応するフィードリーダーがあれば購読に利用できる。
+ページの言語に合うフィードを優先し、代表1件のURLを共有・コピーできるFeedボタンを表示する。共有先に対応するフィードリーダーがあれば購読に利用できる。複数のフィードを案内する場合は `data-key="rss"` で独自項目に置き換えられる。[検出・操作の詳細](docs/project-spec.md#フィードと言語)。
 
 ### SNSフォロー
 
@@ -157,7 +157,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 | `class:dark` | htmlのdarkクラスの有無で切り替え |
 | `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
-利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。外観連携自体を無効にするにはscriptの `data-theme` を取り除く（data-itemsで外観切替の行を非表示にするだけでは復元は無効にならない）。
+利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。`data-theme` の未指定・不正値、`data-items` によるthemeの除外、独自theme項目による置換では、標準の外観連携と保存値の復元を無効にする。保存値は削除しない。
 
 既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
 
@@ -185,7 +185,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 </script>
 ```
 
-CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
+CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（themeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
 
 ### プライバシーポリシー・利用規約
 
@@ -385,7 +385,7 @@ bun run dev
 
 GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「Deploy demo to GitHub Pages」をmainから手動実行する。公開先は `https://1008k.github.io/corsage-js/`。
 
-デモは動作確認用で、正式なCDN配布とは分ける。日本語・英語のデモは同じ導入カスタマイザーを使用する。プレビューのheadにある検出用メタデータ（title、meta、対応するlink、JSON-LD）を編集し、機能の自動検出を試せる。headエディターでは実行用スクリプト・スタイルを編集しない。スタイルは別のCSSエディターで編集できる。各CSS変数の役割と標準値をコメントで示し、必要な指定やShadow Partsを有効にするとプレビューと導入コードに反映する。明暗別の配色には `light-dark()` を利用できる。プレビューのSNSリンクは各サービスのサンプルであり、提携を示さない。コードエディターのcode-input.jsとPrismはデモ専用とする。配信対象はデモHTML・CSS・JS・フィード、デモ用ライブラリ、ビルド済みJS、ライセンス。
+デモは正式なCDN配布とは別に、日本語・英語共通のカスタマイザーを提供する。メタデータ・CSS・配置・表示項目の編集と導入コード生成を試せる。デモ用のエディターは本体の配布資産に含めない。
 
 アクセス計測にはGitHub Pages共通のGoogleタグ（`GTM-5BNJZS95`）を使用し、公開デモの日英カスタマイザーのトップレベルページに限定する。
 
@@ -395,17 +395,23 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 ランナーはリポジトリ変数 `CI_RUNNER` で変更でき、未設定時は `ubuntu-latest` を使う。CIの成果物は検証用であり、正式リリース・デプロイは行わない。
 
+同一リポジトリ内のmain向けPRに `maintenance:format` ラベルを付けると、Format PRが `bun run format` を実行し、差分があればPRブランチへコミットする。再実行はラベルを外して付け直す。外部forkは対象外。デモのvendor資産は整形しない。GITHUB_TOKENによるpushでは通常のPR CIが自動起動しないため、整形後のheadに対してCheckを手動実行する。
+
 ## リリース
 
 `package.json` のversionと `CHANGELOG.md` の対応する見出し（`## 0.1.0` 形式）をmainに反映し、Actionsの「Release」をmainから手動実行する。テスト・ビルド・ブラウザスモーク成功後、生成物を含む配布用コミットにバージョンタグを付け、GitHub ReleasesにZIPと変更内容を公開する。mainには生成物を追加しない。公開済みタグは上書きしない。
 
-タグ作成前に失敗した場合は原因を修正して再実行する。タグ作成後にRelease登録だけ失敗した場合は、既存タグの `dist/` と `LICENSE` からZIPを作り、対応するChangelogを添えて同じタグのReleaseを手動作成する。タグを移動しない。公開後はCDNの入口と各モジュールが取得できること、CORS・MIME type、実サイトでの初回操作を確認する。
+タグ作成前に失敗した場合は原因を修正して再実行する。タグ作成後にRelease登録だけ失敗した場合は、既存タグの `dist/` と `LICENSE` からZIPを作り、対応するChangelogを添えて同じタグのReleaseを手動作成する。タグを移動しない。すでにReleaseが存在する場合は登録状態と添付ZIPを確認し、不足している資産だけを追加する。異なる内容のタグ・資産を上書きしない。公開後はCDNの入口と各モジュールが取得できること、CORS・MIME type、実サイトでの初回操作を確認する。
 
 ## ライセンス
 
 [MIT License](LICENSE)。
 
 標準・ブランドアイコンのSVGは[Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）を使用する。著作権表示はLICENSEに含める。ブランド名・マークは各権利者に帰属し、プロフィールへのリンク先の識別に用いるもので、提携や推奨を示すものではない。
+
+## 貢献・セキュリティ
+
+不具合報告・機能提案・Pull Requestを歓迎する。参加方法は[CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の非公開報告は[SECURITY.md](SECURITY.md)を参照。
 
 ## 開発文書
 

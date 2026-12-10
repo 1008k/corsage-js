@@ -11,7 +11,7 @@ for await (const path of cssFiles.scan(".")) {
     minify: true,
     write: false,
   });
-  const css = result.outputs.filter(file => file.path.endsWith(".css"));
+  const css = result.outputs.filter((file) => file.path.endsWith(".css"));
   if (!result.success || css.length !== 1 || result.outputs.length !== 1) {
     throw new Error("Expected one CSS output: " + path);
   }
@@ -19,8 +19,11 @@ for await (const path of cssFiles.scan(".")) {
   styles.set(resolve(path), text);
   const original = new Uint8Array(await source.arrayBuffer());
   const optimized = new TextEncoder().encode(text);
-  console.log(path, `${original.length} → ${optimized.length} B`,
-    `(gzip ${Bun.gzipSync(original).byteLength} → ${Bun.gzipSync(optimized).byteLength} B)`);
+  console.log(
+    path,
+    `${original.length} → ${optimized.length} B`,
+    `(gzip ${Bun.gzipSync(original).byteLength} → ${Bun.gzipSync(optimized).byteLength} B)`,
+  );
 }
 const inlineCSS = {
   name: "inline-optimized-css",
@@ -41,11 +44,20 @@ for (const [entry, outdir, format] of [
   ["src/social.js", "dist/modules", "esm"],
 ]) {
   const result = await Bun.build({
-    entrypoints: [entry], outdir, format, target: "browser", plugins: [inlineCSS], minify: true,
+    entrypoints: [entry],
+    outdir,
+    format,
+    target: "browser",
+    plugins: [inlineCSS],
+    minify: true,
   });
   if (!result.success) throw new Error(result.logs.map(String).join("\n"));
   for (const file of result.outputs) {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    console.log(file.path, `${file.size} B`, `(gzip ${Bun.gzipSync(bytes).byteLength} B)`);
+    console.log(
+      file.path,
+      `${file.size} B`,
+      `(gzip ${Bun.gzipSync(bytes).byteLength} B)`,
+    );
   }
 }

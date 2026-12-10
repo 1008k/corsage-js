@@ -4,9 +4,12 @@ if (en) {
   document.documentElement.lang = "en";
   const alternate = document.querySelector('link[hreflang="en"]');
   alternate.hreflang = "ja";
-  document.querySelector("#preview-instruction").textContent = "Open using the menu button.";
-  document.querySelector("#sample-social").textContent = "Social links are examples for testing, not endorsements or affiliations.";
-  document.querySelector("#help").textContent = "Example custom item destination.";
+  document.querySelector("#preview-instruction").textContent =
+    "Open using the menu button.";
+  document.querySelector("#sample-social").textContent =
+    "Social links are examples for testing, not endorsements or affiliations.";
+  document.querySelector("#help").textContent =
+    "Example custom item destination.";
   document.querySelector("#terms").textContent = "Example terms of service.";
 }
 const alternateURL = new URL(location.href);
@@ -19,7 +22,8 @@ const script = document.createElement("script");
 script.src = "../dist/corsage.js";
 if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
   script.dataset.theme = theme;
-  if (theme === "class:dark") document.documentElement.classList.add("preview-class");
+  if (theme === "class:dark")
+    document.documentElement.classList.add("preview-class");
 }
 if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   script.dataset.position = placement;
@@ -47,8 +51,14 @@ if (params.has("custom")) {
 }
 if (params.has("items")) script.dataset.items = params.get("items");
 // Keep the preview on its sample page rather than navigating away from the editor.
-document.addEventListener("click", (event) => {
-  const link = event.composedPath().find(node => node instanceof HTMLAnchorElement);
-  if (link) event.preventDefault();
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = event
+      .composedPath()
+      .find((node) => node instanceof HTMLAnchorElement);
+    if (link) event.preventDefault();
+  },
+  true,
+);
 document.head.append(script);

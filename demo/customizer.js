@@ -1,40 +1,79 @@
 const ja = document.documentElement.lang === "ja";
 const english = {
-  "独自項目": "Custom item",
+  独自項目: "Custom item",
   "メタデータを反映しました。": "Metadata applied.",
-  "対応するメタデータ要素・属性だけを指定してください。": "Use only supported metadata elements and attributes.",
-  "導入コード": "Integration code",
+  "対応するメタデータ要素・属性だけを指定してください。":
+    "Use only supported metadata elements and attributes.",
+  導入コード: "Integration code",
   "CSSを反映しました。": "CSS applied.",
-  "style終了タグを含むCSSは使用できません。": "CSS must not contain a closing style tag.",
-  "フォロー": "Follow",
-  "設定": "Settings",
-  "サイト情報": "Site information",
-  "共有": "Share",
-  "URLコピー": "Copy URL",
-  "Googleのお気に入り": "Google Favorites",
-  "SNSフォロー": "Social links",
-  "言語切替": "Language",
-  "外観切替": "Appearance",
-  "プライバシー": "Privacy",
-  "利用規約": "Terms of service",
+  "style終了タグを含むCSSは使用できません。":
+    "CSS must not contain a closing style tag.",
+  フォロー: "Follow",
+  設定: "Settings",
+  サイト情報: "Site information",
+  共有: "Share",
+  URLコピー: "Copy URL",
+  Googleのお気に入り: "Google Favorites",
+  SNSフォロー: "Social links",
+  言語切替: "Language",
+  外観切替: "Appearance",
+  プライバシー: "Privacy",
+  利用規約: "Terms of service",
   "プレビューを読み込み中…": "Loading preview…",
-  "プレビューを読み込めませんでした。再読み込みしてください。": "Could not load preview. Reload the page.",
-  "プレビューを利用できません。対応ブラウザで再読み込みしてください。": "Preview unavailable. Reload in a supported browser."
+  "プレビューを読み込めませんでした。再読み込みしてください。":
+    "Could not load preview. Reload the page.",
+  "プレビューを利用できません。対応ブラウザで再読み込みしてください。":
+    "Preview unavailable. Reload in a supported browser.",
 };
-const t = text => ja ? text : english[text] ?? text;
+const t = (text) => (ja ? text : (english[text] ?? text));
 
 const styleExamples = [
-  ["background", "Canvas", "入口・ダイアログ・選択欄の背景色", "Background of the trigger, dialog and select"],
+  [
+    "background",
+    "Canvas",
+    "入口・ダイアログ・選択欄の背景色",
+    "Background of the trigger, dialog and select",
+  ],
   ["color", "CanvasText", "文字・アイコンの基本色", "Base text and icon color"],
-  ["accent", "currentColor", "選択中の外観の強調色", "Accent color for selected appearance"],
-  ["border-color", "GrayText", "枠線・区切り線の色", "Border and separator color"],
-  ["border-radius", ".75rem", "入口・ダイアログ・選択欄の角丸", "Corner radius of the trigger, dialog and select"],
-  ["shadow", "0 10px 40px #0003", "影（ダイアログの標準値。入口は 0 2px 10px #0002）", "Shadow (dialog default; trigger uses 0 2px 10px #0002)"],
+  [
+    "accent",
+    "currentColor",
+    "選択中の外観の強調色",
+    "Accent color for selected appearance",
+  ],
+  [
+    "border-color",
+    "GrayText",
+    "枠線・区切り線の色",
+    "Border and separator color",
+  ],
+  [
+    "border-radius",
+    ".75rem",
+    "入口・ダイアログ・選択欄の角丸",
+    "Corner radius of the trigger, dialog and select",
+  ],
+  [
+    "shadow",
+    "0 10px 40px #0003",
+    "影（ダイアログの標準値。入口は 0 2px 10px #0002）",
+    "Shadow (dialog default; trigger uses 0 2px 10px #0002)",
+  ],
   ["icon-size", "1.25rem", "標準アイコンのサイズ", "Standard icon size"],
   ["gap", ".5rem", "グループ内の項目間隔", "Spacing within groups"],
-  ["offset", "1rem", "画面端から固定配置の入口までの余白", "Offset of fixed trigger from viewport edges"],
+  [
+    "offset",
+    "1rem",
+    "画面端から固定配置の入口までの余白",
+    "Offset of fixed trigger from viewport edges",
+  ],
   ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
-  ["animation-duration", "150ms", "表示時のフェードイン時間（0sで無効）", "Fade-in duration (0s disables it)"],
+  [
+    "animation-duration",
+    "150ms",
+    "表示時のフェードイン時間（0sで無効）",
+    "Fade-in duration (0s disables it)",
+  ],
 ];
 const defaultCSS = [
   "#corsage-js {",
@@ -44,8 +83,14 @@ const defaultCSS = [
   ]),
   "}",
   "",
-  "/* " + (ja ? "Shadow Partsで個別要素を調整する例" : "Customize individual elements with Shadow Parts") + " */",
-  "/* " + (ja ? "円形の入口ボタン（影なし）" : "Circular trigger without shadow") + " */",
+  "/* " +
+    (ja
+      ? "Shadow Partsで個別要素を調整する例"
+      : "Customize individual elements with Shadow Parts") +
+    " */",
+  "/* " +
+    (ja ? "円形の入口ボタン（影なし）" : "Circular trigger without shadow") +
+    " */",
   "/*",
   "#corsage-js::part(trigger) {",
   "  border-radius: 50%;",
@@ -56,7 +101,9 @@ const defaultCSS = [
   "}",
   "*/",
   "",
-  "/* " + (ja ? "入口の枠線と影をなくす" : "Remove the trigger border and shadow") + " */",
+  "/* " +
+    (ja ? "入口の枠線と影をなくす" : "Remove the trigger border and shadow") +
+    " */",
   "/*",
   "#corsage-js::part(trigger) {",
   "  border: 0;",
@@ -87,14 +134,23 @@ const defaultCSS = [
 ].join("\n");
 
 // Optional demo-only enhancement. Keep native controls when the libraries fail to load.
-if (globalThis.Prism && globalThis.codeInput && customElements.get("code-input")) {
+if (
+  globalThis.Prism &&
+  globalThis.codeInput &&
+  customElements.get("code-input")
+) {
   codeInput.registerTemplate("demo", new codeInput.templates.Prism(Prism));
-  for (const [id, language] of [["preview-head", "html"], ["preview-css", "css"], ["integration-code", "html"]]) {
+  for (const [id, language] of [
+    ["preview-head", "html"],
+    ["preview-css", "css"],
+    ["integration-code", "html"],
+  ]) {
     const textarea = document.getElementById(id);
     const editor = document.createElement("code-input");
     editor.setAttribute("template", "demo");
     editor.setAttribute("language", language);
-    for (const attribute of textarea.attributes) editor.setAttribute(attribute.name, attribute.value);
+    for (const attribute of textarea.attributes)
+      editor.setAttribute(attribute.name, attribute.value);
     textarea.removeAttribute("id");
     textarea.setAttribute("data-code-input-fallback", "");
     const parent = textarea.parentNode;
@@ -151,8 +207,10 @@ function settings() {
   const params = new URLSearchParams();
   if (placement.value !== "bottom-right") {
     params.set("placement", placement.value);
-    if (placement.value === "target") attributes["data-target"] = "#site-header";
-    else if (placement.value === "trigger") attributes["data-trigger"] = ".site-menu";
+    if (placement.value === "target")
+      attributes["data-target"] = "#site-header";
+    else if (placement.value === "trigger")
+      attributes["data-trigger"] = ".site-menu";
     else attributes["data-position"] = placement.value;
   }
   if (themeMode.value) {
@@ -160,21 +218,36 @@ function settings() {
     params.set("theme", themeMode.value);
   }
   if (useItems.checked) {
-    attributes["data-items"] = [...itemOptions.querySelectorAll("input:checked")].map(check => check.dataset.item).filter(id => id !== "help" || hasCustomItem()).join(" ");
+    attributes["data-items"] = [
+      ...itemOptions.querySelectorAll("input:checked"),
+    ]
+      .map((check) => check.dataset.item)
+      .filter((id) => id !== "help" || hasCustomItem())
+      .join(" ");
     params.set("items", attributes["data-items"]);
   }
-  if (hasCustomItem()) { attributes["data-custom"] = "#site-utilities"; params.set("custom", "1"); }
+  if (hasCustomItem()) {
+    attributes["data-custom"] = "#site-utilities";
+    params.set("custom", "1");
+  }
   return { attributes, params };
 }
 
 function renderIntegration() {
   const { attributes } = settings();
-  const attrs = Object.entries(attributes).map(([name, value]) => ' ' + name + '="' + value + '"').join("");
-  const script = '<script src="/corsage.js" defer' + attrs + '></script>';
+  const attrs = Object.entries(attributes)
+    .map(([name, value]) => " " + name + '="' + value + '"')
+    .join("");
+  const script = '<script src="/corsage.js" defer' + attrs + "></script>";
   const element = hasCustomItem()
-    ? '\n<div id="site-utilities" hidden>\n  <a data-key="help" href="#help">' + t("独自項目") + '</a>\n</div>'
+    ? '\n<div id="site-utilities" hidden>\n  <a data-key="help" href="#help">' +
+      t("独自項目") +
+      "</a>\n</div>"
     : "";
-  integrationCode.value = script + element + (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
+  integrationCode.value =
+    script +
+    element +
+    (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
   integrationStatus.textContent = "";
 }
 
@@ -186,7 +259,8 @@ function syncItemControls() {
   itemOptions.hidden = !useItems.checked;
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
-  document.querySelector("#trigger-hint").hidden = placement.value !== "trigger";
+  document.querySelector("#trigger-hint").hidden =
+    placement.value !== "trigger";
 }
 
 function changeSettings() {
@@ -206,9 +280,20 @@ function changeSettings() {
   }, 150);
 }
 
-const labels = {share:t("共有"),copy:t("URLコピー"),google:t("Googleのお気に入り"),rss:"RSS / Atom",social:t("SNSフォロー"),language:t("言語切替"),theme:t("外観切替"),privacy:t("プライバシー"),terms:t("利用規約"),help:t("独自項目")};
+const labels = {
+  share: t("共有"),
+  copy: t("URLコピー"),
+  google: t("Googleのお気に入り"),
+  rss: "RSS / Atom",
+  social: t("SNSフォロー"),
+  language: t("言語切替"),
+  theme: t("外観切替"),
+  privacy: t("プライバシー"),
+  terms: t("利用規約"),
+  help: t("独自項目"),
+};
 function visibleRows(list) {
-  return [...list.children].filter(row => !row.hidden);
+  return [...list.children].filter((row) => !row.hidden);
 }
 
 function syncOrderButtons() {
@@ -217,7 +302,10 @@ function syncOrderButtons() {
     for (const [index, row] of rows.entries()) {
       for (const button of row.querySelectorAll("button[data-move]")) {
         const next = index + Number(button.dataset.move);
-        button.setAttribute("aria-disabled", String(next < 0 || next >= rows.length));
+        button.setAttribute(
+          "aria-disabled",
+          String(next < 0 || next >= rows.length),
+        );
       }
     }
   }
@@ -245,12 +333,17 @@ for (const [name, groupIds] of groups) {
     label.append(check, name);
     row.append(label);
     if (groupIds.length > 1) {
-      for (const [direction, symbol] of [[-1, "↑"], [1, "↓"]]) {
+      for (const [direction, symbol] of [
+        [-1, "↑"],
+        [1, "↓"],
+      ]) {
         const button = document.createElement("button");
         button.type = "button";
         button.dataset.move = String(direction);
         button.textContent = symbol;
-        const action = ja ? name + (direction < 0 ? "を上へ" : "を下へ") : "Move " + name + (direction < 0 ? " up" : " down");
+        const action = ja
+          ? name + (direction < 0 ? "を上へ" : "を下へ")
+          : "Move " + name + (direction < 0 ? " up" : " down");
         button.setAttribute("aria-label", action);
         button.title = action;
         button.addEventListener("click", () => {
@@ -275,7 +368,7 @@ function resetOrder() {
     row.parentElement.append(row);
   }
 }
-integration.addEventListener("submit", event => event.preventDefault());
+integration.addEventListener("submit", (event) => event.preventDefault());
 integration.addEventListener("change", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
@@ -305,8 +398,14 @@ function compileCSS(source) {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(source);
   return [...sheet.cssRules]
-    .filter(rule => !(rule instanceof CSSStyleRule) || rule.style.length || rule.cssRules?.length)
-    .map(rule => rule.cssText).join("\n");
+    .filter(
+      (rule) =>
+        !(rule instanceof CSSStyleRule) ||
+        rule.style.length ||
+        rule.cssRules?.length,
+    )
+    .map((rule) => rule.cssText)
+    .join("\n");
 }
 
 document.querySelector("#apply-css").addEventListener("click", () => {
@@ -327,15 +426,19 @@ function resetStyles() {
   cssStatus.textContent = "";
   applyStyles();
 }
-document.querySelector("#reset-customizer").addEventListener("click", resetStyles);
+document
+  .querySelector("#reset-customizer")
+  .addEventListener("click", resetStyles);
 
 const metadataSelector = "[data-preview-metadata]";
 function readMetadata(doc) {
-  return [...doc.head.querySelectorAll(metadataSelector)].map(node => {
-    const copy = node.cloneNode(true);
-    copy.removeAttribute("data-preview-metadata");
-    return copy.outerHTML;
-  }).join("\n");
+  return [...doc.head.querySelectorAll(metadataSelector)]
+    .map((node) => {
+      const copy = node.cloneNode(true);
+      copy.removeAttribute("data-preview-metadata");
+      return copy.outerHTML;
+    })
+    .join("\n");
 }
 
 function parseMetadata(source) {
@@ -343,8 +446,16 @@ function parseMetadata(source) {
   template.innerHTML = source;
   const nodes = [];
   for (const node of template.content.childNodes) {
-    if (node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())) continue;
-    if (node.nodeType !== Node.ELEMENT_NODE || node.namespaceURI !== "http://www.w3.org/1999/xhtml") throw new Error("Unsupported metadata");
+    if (
+      node.nodeType === Node.COMMENT_NODE ||
+      (node.nodeType === Node.TEXT_NODE && !node.textContent.trim())
+    )
+      continue;
+    if (
+      node.nodeType !== Node.ELEMENT_NODE ||
+      node.namespaceURI !== "http://www.w3.org/1999/xhtml"
+    )
+      throw new Error("Unsupported metadata");
     const tag = node.localName;
     const allowed = {
       title: [],
@@ -352,18 +463,37 @@ function parseMetadata(source) {
       link: ["rel", "href", "type", "hreflang", "title"],
       script: ["type"],
     }[tag];
-    if (!Array.isArray(allowed) || [...node.attributes].some(attr => !allowed.includes(attr.name))) throw new Error("Unsupported metadata");
+    if (
+      !Array.isArray(allowed) ||
+      [...node.attributes].some((attr) => !allowed.includes(attr.name))
+    )
+      throw new Error("Unsupported metadata");
     if (tag === "link") {
       const rels = node.rel.toLowerCase().trim().split(/\s+/);
-      if (rels.some(rel => !["alternate", "canonical", "me", "privacy-policy", "terms-of-service"].includes(rel))) throw new Error("Unsupported rel");
+      if (
+        rels.some(
+          (rel) =>
+            ![
+              "alternate",
+              "canonical",
+              "me",
+              "privacy-policy",
+              "terms-of-service",
+            ].includes(rel),
+        )
+      )
+        throw new Error("Unsupported rel");
     }
     if (tag === "script") {
-      if (node.getAttribute("type") !== "application/ld+json") throw new Error("Unsupported script");
+      if (node.getAttribute("type") !== "application/ld+json")
+        throw new Error("Unsupported script");
       JSON.parse(node.textContent);
     }
     const clean = document.createElement(tag);
-    for (const attr of node.attributes) clean.setAttribute(attr.name, attr.value);
-    if (tag === "title" || tag === "script") clean.textContent = node.textContent;
+    for (const attr of node.attributes)
+      clean.setAttribute(attr.name, attr.value);
+    if (tag === "title" || tag === "script")
+      clean.textContent = node.textContent;
     clean.setAttribute("data-preview-metadata", "");
     nodes.push(clean);
   }
@@ -379,11 +509,21 @@ function applyMetadata(doc) {
   // Keep the sample preview's own alternate pointed at its other language.
   // Other user-supplied hreflang entries remain unchanged.
   for (const node of nodes) {
-    if (node.localName !== "link" || !node.relList.contains("alternate") || !node.hreflang) continue;
+    if (
+      node.localName !== "link" ||
+      !node.relList.contains("alternate") ||
+      !node.hreflang
+    )
+      continue;
     let href;
-    try { href = new URL(node.getAttribute("href"), doc.baseURI); } catch { continue; }
+    try {
+      href = new URL(node.getAttribute("href"), doc.baseURI);
+    } catch {
+      continue;
+    }
     const current = new URL(doc.URL);
-    if (href.origin !== current.origin || href.pathname !== current.pathname) continue;
+    if (href.origin !== current.origin || href.pathname !== current.pathname)
+      continue;
     if (!["ja", "en"].includes(node.hreflang.toLowerCase())) continue;
     const lang = doc.documentElement.lang === "en" ? "ja" : "en";
     if (lang === "en") current.searchParams.set("lang", "en");
@@ -391,35 +531,45 @@ function applyMetadata(doc) {
     node.hreflang = lang;
     node.href = current.href;
   }
-  doc.head.querySelectorAll(metadataSelector).forEach(node => node.remove());
+  doc.head.querySelectorAll(metadataSelector).forEach((node) => node.remove());
   doc.head.append(...nodes);
   headInput.value = readMetadata(doc);
 }
 
 function guardPreviewNavigation(doc) {
   const root = doc.querySelector("#corsage-js")?.shadowRoot;
-  root?.addEventListener("change", event => {
-    const select = event.target;
-    if (select.localName !== "select") return;
-    // Only language selectors navigate. Keep normal ja/en preview switching;
-    // suppress other destinations and reset the selection.
-    const selected = select.value;
-    if (!selected) return;
-    const link = [...doc.head.querySelectorAll("link[hreflang]")].find(node => node.href === selected);
-    const lang = link?.hreflang.toLowerCase();
-    const languageSelect = ["言語", "Language"].includes(select.getAttribute("aria-label"));
-    if (languageSelect && (lang === "ja" || lang === "en")) {
-      event.stopImmediatePropagation();
-      const url = new URL(doc.URL);
-      if (lang === "en") url.searchParams.set("lang", "en");
-      else url.searchParams.delete("lang");
-      startLoading();
-      doc.defaultView.location.assign(url.href);
-    } else if (languageSelect) {
-      event.stopImmediatePropagation();
-      select.value = [...select.options].find(option => option.defaultSelected)?.value ?? "";
-    }
-  }, true);
+  root?.addEventListener(
+    "change",
+    (event) => {
+      const select = event.target;
+      if (select.localName !== "select") return;
+      // Only language selectors navigate. Keep normal ja/en preview switching;
+      // suppress other destinations and reset the selection.
+      const selected = select.value;
+      if (!selected) return;
+      const link = [...doc.head.querySelectorAll("link[hreflang]")].find(
+        (node) => node.href === selected,
+      );
+      const lang = link?.hreflang.toLowerCase();
+      const languageSelect = ["言語", "Language"].includes(
+        select.getAttribute("aria-label"),
+      );
+      if (languageSelect && (lang === "ja" || lang === "en")) {
+        event.stopImmediatePropagation();
+        const url = new URL(doc.URL);
+        if (lang === "en") url.searchParams.set("lang", "en");
+        else url.searchParams.delete("lang");
+        startLoading();
+        doc.defaultView.location.assign(url.href);
+      } else if (languageSelect) {
+        event.stopImmediatePropagation();
+        select.value =
+          [...select.options].find((option) => option.defaultSelected)?.value ??
+          "";
+      }
+    },
+    true,
+  );
 }
 
 function resetMetadata() {
@@ -438,12 +588,16 @@ headApply.addEventListener("click", () => {
   try {
     parseMetadata(headInput.value);
     editedHead = headInput.value;
-    const dialog = doc.querySelector("#corsage-js")?.shadowRoot?.querySelector("dialog");
+    const dialog = doc
+      .querySelector("#corsage-js")
+      ?.shadowRoot?.querySelector("dialog");
     if (dialog?.open) dialog.close();
     applyMetadata(doc);
     headStatus.textContent = t("メタデータを反映しました。");
   } catch {
-    headStatus.textContent = t("対応するメタデータ要素・属性だけを指定してください。");
+    headStatus.textContent = t(
+      "対応するメタデータ要素・属性だけを指定してください。",
+    );
   }
 });
 headReset.addEventListener("click", resetMetadata);
@@ -452,7 +606,9 @@ function openPreview() {
   const doc = getPreviewDocument();
   const root = doc?.querySelector("#corsage-js")?.shadowRoot;
   if (!root || root.querySelector("dialog")?.open) return;
-  (doc.querySelector(".site-menu") ?? root.querySelector('[part~="trigger"]'))?.click();
+  (
+    doc.querySelector(".site-menu") ?? root.querySelector('[part~="trigger"]')
+  )?.click();
 }
 
 function startLoading() {
@@ -462,7 +618,9 @@ function startLoading() {
   headReset.disabled = true;
   previewStatus.textContent = t("プレビューを読み込み中…");
   loadTimer = setTimeout(() => {
-    previewStatus.textContent = t("プレビューを読み込めませんでした。再読み込みしてください。");
+    previewStatus.textContent = t(
+      "プレビューを読み込めませんでした。再読み込みしてください。",
+    );
   }, 10000);
 }
 
@@ -485,7 +643,9 @@ function previewReady() {
   }
   clearTimeout(loadTimer);
   if (!doc.querySelector("#corsage-js")?.shadowRoot) {
-    previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
+    previewStatus.textContent = t(
+      "プレビューを利用できません。対応ブラウザで再読み込みしてください。",
+    );
     return;
   }
   applyMetadata(doc);
@@ -505,12 +665,20 @@ openButton.addEventListener("click", openPreview);
 async function copyCode(source, message, label) {
   try {
     await navigator.clipboard.writeText(source.value);
-    message.textContent = ja ? label + "をコピーしました。" : label + " copied.";
+    message.textContent = ja
+      ? label + "をコピーしました。"
+      : label + " copied.";
   } catch {
     source.focus();
     source.select();
-    message.textContent = ja ? label + "を選択しました。手動でコピーしてください。" : label + " selected. Copy manually.";
+    message.textContent = ja
+      ? label + "を選択しました。手動でコピーしてください。"
+      : label + " selected. Copy manually.";
   }
 }
-document.querySelector("#copy-integration").addEventListener("click", () => copyCode(integrationCode, integrationStatus, t("導入コード")));
+document
+  .querySelector("#copy-integration")
+  .addEventListener("click", () =>
+    copyCode(integrationCode, integrationStatus, t("導入コード")),
+  );
 applyStyles();
