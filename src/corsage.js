@@ -22,13 +22,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       timer = setTimeout(() => reject(new Error("Corsage load timeout")), 10000);
     })]).finally(() => clearTimeout(timer));
   }
-  const themeValid = /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(settings.theme || "");
-  const theme = themeValid ? bounded(load("theme")).then(m => m.createTheme(settings.theme)).catch(() => null) : null;
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(sheetCSS);
-  const defaults = new CSSStyleSheet();
-  defaults.replaceSync(defaultsCSS);
-  document.adoptedStyleSheets = [...document.adoptedStyleSheets, defaults];
+  let theme, sheet;
   class Corsage extends HTMLElement {
     #sequence = 0;
     #busy = false;
@@ -148,22 +142,19 @@ import defaultsCSS from "./styles/trigger-default.css";
       this.#dialog=undefined;
     }
   }
-  customElements.define("corsage-js",Corsage);
   function place() {
+    if (customElements.get("corsage-js")) return;
     if (document.getElementById("corsage-js")) { console.warn("CorsageJS: ID corsage-js is already in use"); return; }
-    const element = document.createElement("corsage-js");
-    element.id = "corsage-js";
     let target = document.body;
-    let buttons;
+    let buttons, position, customNodes;
     if (settings.trigger !== undefined) {
       try { buttons = [...document.querySelectorAll(settings.trigger)].filter(node => node instanceof HTMLElement || node instanceof SVGElement); } catch {}
       if (!buttons?.length) { console.warn("CorsageJS: invalid data-trigger"); return; }
     } else if (settings.target !== undefined) {
       try { target = document.querySelector(settings.target); } catch { target = null; }
-      if (!target) { console.warn("CorsageJS: invalid data-target"); return; }
+      if (!(target instanceof HTMLElement) || document.head.contains(target) || target === document.documentElement) { console.warn("CorsageJS: invalid data-target"); return; }
     } else {
-      const position = ["bottom-right","bottom-left","top-right","top-left"].includes(settings.position) ? settings.position : "bottom-right";
-      element.setAttribute("data-corsage-js-position",position);
+      position = ["bottom-right","bottom-left","top-right","top-left"].includes(settings.position) ? settings.position : "bottom-right";
     }
     if (settings.custom !== undefined) {
       let source;
@@ -174,9 +165,21 @@ import defaultsCSS from "./styles/trigger-default.css";
       if (!(source instanceof HTMLElement) || !source.hidden) {
         console.warn("CorsageJS: invalid data-custom (use a separate hidden container)");
       } else {
-        element.append(...[...source.children].filter(node => node instanceof HTMLElement && !["script","style","template","link"].includes(node.localName)));
+        customNodes = [...source.children].filter(node => node instanceof HTMLElement && !["script","style","template","link"].includes(node.localName));
       }
     }
+    const themeValid = /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(settings.theme || "");
+    theme = themeValid ? bounded(load("theme")).then(m => m.createTheme(settings.theme)).catch(() => null) : null;
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(sheetCSS);
+    const defaults = new CSSStyleSheet();
+    defaults.replaceSync(defaultsCSS);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, defaults];
+    customElements.define("corsage-js",Corsage);
+    const element = document.createElement("corsage-js");
+    element.id = "corsage-js";
+    if (position) element.setAttribute("data-corsage-js-position",position);
+    if (customNodes) element.append(...customNodes);
     if (buttons) element.bindTriggers(buttons);
     target.append(element);
   }

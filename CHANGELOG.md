@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Avoid loading theme modules, registering styles or moving custom items when placement settings are invalid.
+- Add practical CSS customization examples to the Japanese and English playground, including circular triggers, border and shadow removal, dialog width and individual icon colors.
+- Simplify metadata discovery using standard rel-token selectors.
+- Document measured download sizes and on-demand module loading in the README.
+
 ## 0.1.1
 
 - Use Tabler outline icons for standard utilities and supported social profiles.

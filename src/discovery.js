@@ -6,7 +6,7 @@ export function httpUrl(value, base) {
   } catch { return null; }
 }
 export function links(doc, rel) {
-  return [...doc.head.querySelectorAll("link[rel]")].filter(node => node.rel.toLowerCase().split(/\s+/).includes(rel));
+  return [...doc.head.querySelectorAll(`link[rel~="${rel}" i]`)];
 }
 export function canonical(doc) {
   return links(doc,"canonical").map(n => httpUrl(n.getAttribute("href"),doc.baseURI)).find(Boolean) || httpUrl(doc.URL,doc.baseURI);
