@@ -9,11 +9,17 @@ dialog {
     background: var(--corsage-backdrop, #0005);
   }
 
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+  > [part~="close"] {
+    float: inline-end;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    margin-inline-start: .5rem;
+  }
+
+  > [role="group"], > p {
+    display: flow-root;
+    overflow-wrap: anywhere;
   }
 
   button, a {

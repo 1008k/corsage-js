@@ -38,7 +38,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       button.type = "button";
       button.setAttribute("part","trigger");
       button.setAttribute("aria-haspopup","dialog");
-      button.setAttribute("aria-label",label("サイトメニュー","Site menu"));
+      button.setAttribute("aria-label",label("サイトの便利機能","Site utilities"));
       const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("viewBox","0 0 24 24");
       svg.setAttribute("aria-hidden","true");

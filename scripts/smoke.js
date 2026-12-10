@@ -30,6 +30,16 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('getComputedStyle(' + root + '.querySelector("dialog")).borderRadius'), "24px");
+  // The title-free panel must keep its accessible name and avoid overlapping the first group.
+  assert.equal(await view.evaluate(`(() => {
+    const dialog = ${root}.querySelector("dialog");
+    const close = dialog.querySelector('[part~="close"]');
+    const group = dialog.querySelector('[role="group"]:not([hidden])');
+    const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
+    return dialog.getAttribute("aria-label") === "Site utilities" &&
+      !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
+      (b.right <= a.left || b.top >= a.bottom);
+  })()`), true);
   assert.equal(await view.evaluate('document.adoptedStyleSheets.length'), 0);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))'), true);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))'), false);
@@ -115,7 +125,7 @@ try {
       await view.evaluate(doc + '.getElementById("plain").click()');
       assert.equal(await view.evaluate(doc + '.getElementById("plain").textContent'), "Clicked");
     }
-    await view.evaluate(shadow + '.querySelector("dialog").close()');
+    await view.evaluate(shadow + '.querySelector("[part~=close]").click()');
     await view.evaluate('document.querySelector("#custom-test").remove()');
   }
   await view.navigate(new URL("/demo/trigger.html", server.url).href);
