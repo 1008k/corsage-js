@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Hide optional features that fail to load or resolve, logging diagnostics to the developer console instead of displaying an error in the dialog.
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.
 - Give custom items their own group between settings and site information.
 

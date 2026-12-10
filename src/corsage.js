@@ -286,7 +286,10 @@ import defaultsCSS from "./styles/trigger-default.css";
     theme = themeValid
       ? bounded(load("theme"))
           .then((m) => m.createTheme(settings.theme))
-          .catch(() => null)
+          .catch((error) => {
+            console.warn("CorsageJS: appearance could not load", error);
+            return null;
+          })
       : null;
     sheet = new CSSStyleSheet();
     sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);

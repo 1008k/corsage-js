@@ -314,12 +314,10 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
                 ),
               ),
           );
-        } catch {
+        } catch (error) {
+          console.warn("CorsageJS: social links could not load", error);
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.remove();
-          notify(
-            t("SNSを読み込めませんでした。", "Social links could not load."),
-          );
         }
         refreshGroups();
       });
@@ -393,10 +391,10 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           const url = module.discoverContact(document, publishers);
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
-        } catch {
+        } catch (error) {
+          console.warn("CorsageJS: contact link could not load", error);
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.remove();
-          notify(t("お問い合わせを読み込めませんでした。", "Contact link could not load."));
         }
         refreshGroups();
       });
