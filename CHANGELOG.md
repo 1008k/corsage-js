@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.5
 
 - Align the trigger vertically in inline layouts to avoid extra baseline spacing.
 - Simplify dialog spacing and give short icon labels a consistent minimum action width.

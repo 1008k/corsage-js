@@ -201,7 +201,7 @@ try {
   await view.evaluate('Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined})');
   await view.evaluate(feedButton + '.click()');
   await until(root + '?.querySelector("[role=status] input")?.value.endsWith("/feed.xml?format=atom") === true');
-  await view.evaluate('delete navigator.share; delete navigator.canShare; delete navigator.clipboard; delete window.feedCalls;');
+  await view.evaluate('(() => { delete navigator.share; delete navigator.canShare; delete navigator.clipboard; delete window.feedCalls; })()');
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").parentElement === document.querySelector("body > header")'), true);
   assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);
