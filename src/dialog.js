@@ -2,7 +2,7 @@ import structureCSS from "./styles/dialog-structure.css";
 import defaultsCSS from "./styles/dialog-default.css";
 import { httpUrl,links,canonical,googleUrl,compose,feedItem,languageItems } from "./discovery.js";
 import { icon } from "./icons.js";
-import { canShare, sharePage, copyPage } from "./actions.js";
+import { canShare, sharePage, copyPage, canShareData, shareData, copyUrl } from "./actions.js";
 const structure = new CSSStyleSheet();
 structure.replaceSync(structureCSS + "\n" + defaultsCSS);
 const el=(tag,part,text)=>{const n=document.createElement(tag);if(part)n.setAttribute("part",part);if(text)n.textContent=text;return n;};
@@ -48,8 +48,8 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     const a=el("a",part);a.href=url;a.setAttribute("aria-label",name);a.title=name;
     if(id)a.append(icon(id,shape));if(visible)a.append(el("span",part==="action"?"action-label":null,visible===true?name:visible));return a;
   }
-  function button(name,id,fn) {
-    const b=el("button","action");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(id),el("span","action-label",id==="copy"?t("コピー","Copy"):name));b.addEventListener("click",fn);return b;
+  function button(name,id,fn,visible=name) {
+    const b=el("button","action");b.type="button";b.title=name;b.setAttribute("aria-label",name);b.append(icon(id),el("span","action-label",visible));b.addEventListener("click",fn);return b;
   }
   const entries=compose(options,host.children);
   const enabled=id=>entries.some(e=>e.id===id&&!e.node);
@@ -71,6 +71,22 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     const text=el("span",null,name);text.className="visually-hidden";
     placeholder.append(text);return placeholder;
   }
+  function showCopyResult(result) {
+    if (!dialog.open || !dialog.isConnected) return;
+    if (result.status === "copied") {
+      notify(t("コピーしました", "Copied"));
+    } else if (result.status === "manual") {
+      const input = el("input");
+      input.readOnly = true;
+      input.value = result.url;
+      input.setAttribute("aria-label", t("コピーするURL", "URL to copy"));
+      status.replaceChildren(document.createTextNode(t("手動でコピーしてください。", "Copy manually.")), input);
+      input.focus();
+      input.select();
+    } else {
+      notify(t("URLを取得できませんでした。", "URL unavailable."));
+    }
+  }
   const builders={
     share: () => {
       if (!canShare(document, navigator)) return null;
@@ -83,25 +99,20 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     copy: () => {
       if (!canonical(document)) return null;
       return button(t("URLコピー", "Copy URL"), "copy", async () => {
-        const result = await copyPage(document, navigator);
-        if (!dialog.open || !dialog.isConnected) return;
-        if (result.status === "copied") {
-          notify(t("コピーしました", "Copied"));
-        } else if (result.status === "manual") {
-          const input = el("input");
-          input.readOnly = true;
-          input.value = result.url;
-          input.setAttribute("aria-label", t("コピーするURL", "URL to copy"));
-          status.replaceChildren(document.createTextNode(t("手動でコピーしてください。", "Copy manually.")), input);
-          input.focus();
-          input.select();
-        } else {
-          notify(t("URLを取得できませんでした。", "URL unavailable."));
-        }
-      });
+        showCopyResult(await copyPage(document, navigator));
+      },t("コピー","Copy"));
     },
     google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action","Google"):null;},
-    rss:()=>{const item=feedItem(document,alternates);return item?link(item.name,item.url,"rss","action","Feed"):null;},
+    rss:()=>{
+      const item=feedItem(document,alternates);
+      if(!item)return null;
+      const data={url:item.url};
+      const name=canShareData(data,navigator)?t("フィードURLを共有","Share feed URL"):t("フィードURLをコピー","Copy feed URL");
+      return button(name,"rss",async()=>{
+        if(canShareData(data,navigator)&&await shareData(data,navigator)!=="failed")return;
+        if(dialog.open&&dialog.isConnected)showCopyResult(await copyUrl(item.url,navigator));
+      },"Feed");
+    },
     social:()=>{
       if(!socialCandidate)return null;
       const placeholder=loading(t("SNS読み込み中…","Loading social links…"));

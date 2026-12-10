@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Simplify dialog spacing and give short icon labels a consistent minimum action width.
-- Shorten the feed label to Feed.
+- Share the representative feed URL from the Feed button, with clipboard and manual-copy fallbacks.
 
 ## 0.1.4
 

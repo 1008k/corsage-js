@@ -137,7 +137,7 @@ Googleの[公式パブリッシャー向けガイド](https://developers.google.
 
 ### フィードと言語
 
-head内のlink要素のrelはトークンとして判定する。RSS・Atomはそれぞれapplication/rss+xml、application/atom+xmlのalternateを対象にする。相対URLはdocument.baseURIで解決する。有効なフィードのうち、hreflangがhtml langと一致する最初のものを優先し、一致がなければ記述順で最初の有効なものを採用する。言語タグは正規化して比較する。RSSとAtomは同等に扱い、代表1件を直接リンクとして表示する。複数のフィードを案内する場合は独自項目で置き換えられる。フィード用alternateは言語切替の候補から除く。
+head内のlink要素のrelはトークンとして判定する。RSS・Atomはそれぞれapplication/rss+xml、application/atom+xmlのalternateを対象にする。相対URLはdocument.baseURIで解決する。有効なフィードのうち、hreflangがhtml langと一致する最初のものを優先し、一致がなければ記述順で最初の有効なものを採用する。言語タグは正規化して比較する。RSSとAtomは同等に扱い、代表1件をFeedボタンとして表示する。操作時にフィードURLをWeb Share APIへ渡し、非対応・失敗時はコピーする。共有の取消時は何もしない。コピーも失敗した場合は手動コピー用のURLを提示する。複数のフィードを案内する場合は独自項目で置き換えられる。フィード用alternateは言語切替の候補から除く。
 
 言語は有効なhreflangとHTTP(S) URLを持つalternateから取得する。x-defaultは除外し、同一言語コードは最初の有効な候補を採用する。現在言語はhtml langで判定し、必要なら現在のページも選択肢に補う。表示する他言語がなければ非表示。言語名はIntl.DisplayNamesで可能なら各言語の自称名を生成し、未対応・無効コードでは言語コードを利用する。リンクの存在はネットワークで検証しない。
 

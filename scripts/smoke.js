@@ -175,7 +175,33 @@ try {
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').querySelector(\'option[value=""]\') === null'), true);
   assert.equal(await view.evaluate(root + '.querySelector(\'select[aria-label="言語"]\').value === location.href'), true);
   assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=icon-rss]").length'), 1);
-  assert.equal(await view.evaluate(root + '.querySelector("[part~=icon-rss]").closest("a").href.endsWith("/feed.xml?format=atom")'), true);
+  const feedButton = root + '.querySelector("[part~=icon-rss]").closest("button")';
+  assert.equal(await view.evaluate(feedButton + '.textContent'), "Feed");
+  // Exercise share, cancellation, clipboard fallback and manual copy without OS UI.
+  await view.evaluate(`(() => {
+    window.feedCalls=[];
+    Object.defineProperty(navigator,"canShare",{configurable:true,value:()=>true});
+    Object.defineProperty(navigator,"share",{configurable:true,value:async data=>{window.feedCalls.push(data.url);}});
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async url=>{window.feedCalls.push(url);}}});
+  })()`);
+  await view.evaluate(feedButton + '.click()');
+  await until('window.feedCalls.length === 1');
+  assert.equal(await view.evaluate('window.feedCalls[0].endsWith("/feed.xml?format=atom")'), true);
+  await view.evaluate('Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{throw new DOMException("Cancelled","AbortError");}})');
+  await view.evaluate(feedButton + '.click()');
+  await view.evaluate('Promise.resolve()');
+  assert.equal(await view.evaluate('window.feedCalls.length'), 1);
+  await view.evaluate('Object.defineProperty(navigator,"share",{configurable:true,value:async()=>{throw new Error("Share failed");}})');
+  await view.evaluate(feedButton + '.click()');
+  await until('window.feedCalls.length === 2');
+  assert.equal(await view.evaluate('window.feedCalls[1] === window.feedCalls[0]'), true);
+  await view.evaluate('Object.defineProperty(navigator,"share",{configurable:true,value:undefined})');
+  await view.evaluate(feedButton + '.click()');
+  await until('window.feedCalls.length === 3');
+  await view.evaluate('Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined})');
+  await view.evaluate(feedButton + '.click()');
+  await until(root + '?.querySelector("[role=status] input")?.value.endsWith("/feed.xml?format=atom") === true');
+  await view.evaluate('delete navigator.share; delete navigator.canShare; delete navigator.clipboard; delete window.feedCalls;');
   assert.equal(await view.evaluate(root + '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")'), "help");
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").parentElement === document.querySelector("body > header")'), true);
   assert.equal(await view.evaluate('document.querySelector("#site-utilities").children.length'), 0);
