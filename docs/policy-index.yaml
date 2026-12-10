@@ -3,6 +3,8 @@ version: 4
 documents:
   project_spec: docs/project-spec.md
   readme: README.md
+  contributing: CONTRIBUTING.md
+  security: SECURITY.md
   writing_rules: docs/rules-writing.md
   design: DESIGN.md
   architecture: ARCHITECTURE.md
@@ -22,6 +24,10 @@ read_path:
   default:
     - README.md
   situational:
+    contribution_or_review:
+      - CONTRIBUTING.md
+    vulnerability_reporting:
+      - SECURITY.md
     implementation_structure:
       - ARCHITECTURE.md
     design_direction:

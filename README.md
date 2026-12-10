@@ -409,6 +409,10 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 標準・ブランドアイコンのSVGは[Tabler Icons](https://github.com/tabler/tabler-icons)（MIT）を使用する。著作権表示はLICENSEに含める。ブランド名・マークは各権利者に帰属し、プロフィールへのリンク先の識別に用いるもので、提携や推奨を示すものではない。
 
+## 貢献・セキュリティ
+
+不具合報告・機能提案・Pull Requestを歓迎する。参加方法は[CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の非公開報告は[SECURITY.md](SECURITY.md)を参照。
+
 ## 開発文書
 
 - [プロジェクト仕様](docs/project-spec.md)
