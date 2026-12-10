@@ -29,7 +29,7 @@
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.4/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.5/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -61,7 +61,7 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 <link rel="canonical" href="https://example.com/article/">
 ```
 
-Web Share APIで共有できない環境では共有ボタンを表示しない。キャンセルはエラーにせず、共有に失敗した場合は通知する。URLコピーはClipboard APIでコピーし、非対応・失敗時は選択可能なURLを表示して手動コピーを案内する。
+Web Share APIで共有できない環境では共有ボタンを表示しない。キャンセルはエラーにせず、共有に失敗した場合は通知する。URLコピーはClipboard APIでコピーし、成功時は操作したボタンに一時的に結果を表示する。非対応・失敗時は選択可能なURLを表示して手動コピーを案内する。
 
 ### Googleのお気に入り
 
@@ -78,7 +78,7 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
 ```
 
-有効なフィードから代表1件を選び、フォローのアイコン列に直接リンクを表示する。フィードの `hreflang` がページのhtml langと一致するものを優先し、一致するものがなければ記述順で最初の有効なフィードを採用する。RSSとAtomは同等に扱う。フィードがなければ非表示とする。複数のフィードを案内したい場合は `data-custom` と `data-key="rss"` で独自項目に置き換えられる。購読そのものはブラウザやフィードリーダーに委ねる。
+有効なフィードから代表1件を選び、フォローのアイコン列にFeedボタンを表示する。フィードURLを共有メニューへ渡し、非対応・失敗時はURLをコピーする。共有をキャンセルした場合はコピーしない。コピーできない場合は手動コピー用のURLを表示する。フィードの `hreflang` がページのhtml langと一致するものを優先し、一致するものがなければ記述順で最初の有効なフィードを採用する。RSSとAtomは同等に扱う。フィードがなければ非表示とする。複数のフィードを案内したい場合は `data-custom` と `data-key="rss"` で独自項目に置き換えられる。共有先に対応するフィードリーダーがあれば購読に利用できる。
 
 ### SNSフォロー
 

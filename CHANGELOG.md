@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- Show copy confirmation directly on the action button without shifting the dialog.
+- Align the trigger vertically in inline layouts to avoid extra baseline spacing.
+- Simplify dialog spacing and give short icon labels a consistent minimum action width.
+- Share the representative feed URL from the Feed button, with clipboard and manual-copy fallbacks.
+
 ## 0.1.4
 
 - Remove the visible dialog title for a more compact utilities panel, retaining the accessible name and close button. The `header` Shadow Part is removed; the `close` Part remains available.
