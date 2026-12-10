@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Simplify dialog spacing and give short icon labels a consistent minimum action width.
-- Shorten the feed label to Feed and display Note and Zenn for their explicit profile links.
+- Shorten the feed label to Feed.
 
 ## 0.1.4
 
