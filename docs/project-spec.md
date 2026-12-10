@@ -152,7 +152,7 @@ head内のlink要素のrelはトークンとして判定する。RSS・Atomは�
 - headのlink要素とbodyのa要素に明示されたrel=meをプロフィールの候補とする。通常の外部リンクは収集しない。
 - JSON-LDはJSONとして解析し、配列・@graphを含むノードから、WebSiteのpublisher（埋め込みまたはローカル@id参照）で特定できる運営主体、またはurlが現在のサイトのoriginと一致するサイトルートを示すOrganization / PersonのsameAsを対象とする。複数の主体を区別できない場合は推測せず、記事著者・記事そのもののsameAsは対象外とする。リモートcontextは取得しない。
 
-X、Facebook、Instagram、Pinterest、YouTube、Threads、Bluesky、LinkedIn、GitHub、TikTok、LINE公式アカウントの明確なプロフィールURLを初期対応とする。Mastodonは明示的なrel=meとプロフィール形式から判定できる場合に専用アイコンを使用し、任意ホストの曖昧な候補は汎用リンクとして扱う。sameAsからは認識できるプロフィールのみを採用し、記事URLや共有用URLは対象外。ホスト名は完全一致または正当なサブドメインの境界で判定する。twitter:site、article:publisher、rel=me、sameAsの順に候補を集め、正規化した同一プロフィールを重複表示しない。異なるアカウントは保持する。
+X、Facebook、Instagram、Pinterest、YouTube、Threads、Bluesky、LinkedIn、GitHub、TikTok、LINE公式アカウントの明確なプロフィールURLを初期対応とする。Mastodonなどの未対応サービスは明示的なrel=meのHTTP(S)リンクを汎用リンクとして扱い、任意ホストのプロフィール形式だけからサービスを推測しない。sameAsからは認識できるプロフィールのみを採用し、記事URLや共有用URLは対象外。ホスト名は完全一致または正当なサブドメインの境界で判定する。twitter:site、article:publisher、rel=me、sameAsの順に候補を集め、正規化した同一プロフィールを重複表示しない。異なるアカウントは保持する。
 
 ### ポリシーリンク
 
@@ -209,7 +209,7 @@ data-itemsはtheme行の表示を制御する。明示されたページ全体�
 
 基準は[CSS Nestingの緩和構文](https://developer.chrome.com/blog/css-nesting-relaxed-syntax-update)と、[手動slot割り当て](https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/assign)、Constructable Stylesheets、ネイティブdialogなどの使用機能による。上記は設計目標であり、最低バージョンでの動作確認済みを意味しない。WebViewやその他のブラウザは個別保証しない。
 
-必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。Polyfillや旧ブラウザ向け別ビルドは提供しない。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
+必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。現時点ではPolyfillや旧ブラウザ向け別ビルドを提供しない。Web標準の普及に合わせて独自実装を撤去し、最低対応環境の変更を明示する。具体的な需要がある場合に限り、本体とは独立したオプションの互換レイヤーを検討する。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
 
 ## 6. 受け入れ条件
 

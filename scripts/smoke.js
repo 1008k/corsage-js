@@ -37,6 +37,34 @@ try {
   })()`);
   await until('!' + root + '?.querySelector("dialog")');
   assert.equal(await view.evaluate(root + '.activeElement?.getAttribute("part")'), "trigger");
+  // Invalid placement must not register styles, restore themes or move custom nodes.
+  for (const invalid of ["target", "trigger", "custom"]) {
+    await view.evaluate(`new Promise((resolve,reject) => {
+      const frame = document.createElement("iframe");
+      frame.id = "invalid-test";
+      document.body.append(frame);
+      const doc = frame.contentDocument;
+      doc.open();
+      doc.write('<!doctype html><html><body><div id="utilities" hidden><button>Custom</button></div></body></html>');
+      doc.close();
+      const script = doc.createElement("script");
+      script.src = new URL("/dist/corsage.js", location.href).href;
+      script.dataset.theme = "attribute:data-theme";
+      script.dataset.custom = "#utilities";
+      if (${JSON.stringify(invalid)} === "custom") script.dataset.target = "#utilities";
+      else script.dataset[${JSON.stringify(invalid)}] = "#missing";
+      script.onload = resolve;
+      script.onerror = reject;
+      doc.head.append(script);
+    })`);
+    const doc = 'document.querySelector("#invalid-test").contentDocument';
+    assert.equal(await view.evaluate(doc + '.getElementById("corsage-js")'), null);
+    assert.equal(await view.evaluate(doc + '.adoptedStyleSheets.length'), 0);
+    assert.equal(await view.evaluate(doc + '.defaultView.customElements.get("corsage-js") === undefined'), true);
+    assert.equal(await view.evaluate(doc + '.defaultView.performance.getEntriesByType("resource").some(e => e.name.includes("/modules/"))'), false);
+    assert.equal(await view.evaluate(doc + '.getElementById("utilities").children.length'), 1);
+    await view.evaluate('document.querySelector("#invalid-test").remove()');
+  }
   // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
   for (const placement of ["fixed","target","trigger"]) {
     await view.navigate(new URL("/demo/minimal.html", server.url).href);
