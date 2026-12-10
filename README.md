@@ -14,15 +14,15 @@
 
 必要なものだけを、必要なときに。入口はscriptタグ1つで導入でき、ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、外観連携は明示設定時に読み込む。ランタイム依存・外部SDK・本体のトラッキングはない。
 
-| 配布ファイル（0.1.1） | gzip |
+| 配布ファイル（0.1.2） | gzip |
 | --- | ---: |
-| corsage.js（入口） | 3,074 B |
-| dialog.js | 6,284 B |
+| corsage.js（入口） | 3,126 B |
+| dialog.js | 6,269 B |
 | theme.js | 587 B |
 | social.js | 2,755 B |
-| 全ファイル合計 | 12,700 B |
+| 全ファイル合計 | 12,737 B |
 
-[0.1.1のCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48332910414)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
+[0.1.2のCIビルド実測](https://github.com/1008k/corsage-js/actions/runs/48447774750)による個別gzip圧縮サイズの合計。実際の転送量は利用機能、配信時の圧縮方式、キャッシュなどで変わる。
 
 ## 導入
 
@@ -31,7 +31,7 @@
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。内部モジュールは必要時に読み込まれる。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.1/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.1.2/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
