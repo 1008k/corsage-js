@@ -42,6 +42,7 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     section.append(content);groups.set(id,{section,content});
   }
   const status=el("p");status.setAttribute("role","status");
+  const announcement=el("span");announcement.className="visually-hidden";announcement.setAttribute("role","status");
   const notify=text=>{if(dialog.open&&dialog.isConnected)status.textContent=text;};
   const row=(name,id)=>{const n=el("div","item");n.className="item";const label=el("span",null,name);if(id)label.prepend(icon(id));n.append(label);return n;};
   function link(name,url,id,part="action",visible=name,shape) {
@@ -73,9 +74,7 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
   }
   function showCopyResult(result) {
     if (!dialog.open || !dialog.isConnected) return;
-    if (result.status === "copied") {
-      notify(t("コピーしました", "Copied"));
-    } else if (result.status === "manual") {
+    if (result.status === "manual") {
       const input = el("input");
       input.readOnly = true;
       input.value = result.url;
@@ -86,6 +85,32 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     } else {
       notify(t("URLを取得できませんでした。", "URL unavailable."));
     }
+  }
+  function copyAction(name,id,action,visible) {
+    let timer, request=0;
+    const b=button(name,id,async()=>{
+      const current=++request;
+      const result=await action();
+      if(!result||current!==request||!dialog.open||!dialog.isConnected)return;
+      clearTimeout(timer);
+      reset();
+      if(result.status!=="copied"){showCopyResult(result);return;}
+      status.textContent="";
+      announcement.textContent=t("コピーしました","Copied");
+      original.replaceWith(check);
+      label.classList.add("copied");
+      timer=setTimeout(reset,2000);
+    },visible);
+    const original=b.querySelector("svg"),check=icon("check");
+    const label=b.querySelector('[part~="action-label"]');
+    label.className="copy-label";
+    label.replaceChildren(el("span",null,visible),el("span",null,t("コピー済","Copied")));
+    function reset(){
+      if(check.parentNode===b)check.replaceWith(original);
+      label.classList.remove("copied");
+    }
+    dialog.addEventListener("close",()=>clearTimeout(timer),{once:true});
+    return b;
   }
   const builders={
     share: () => {
@@ -98,9 +123,7 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     },
     copy: () => {
       if (!canonical(document)) return null;
-      return button(t("URLコピー", "Copy URL"), "copy", async () => {
-        showCopyResult(await copyPage(document, navigator));
-      },t("コピー","Copy"));
+      return copyAction(t("URLコピー", "Copy URL"), "copy", () => copyPage(document,navigator),t("コピー","Copy"));
     },
     google:()=>{const url=googleUrl(location.hostname);return url?link(t("Googleのお気に入り","Google Favorites"),url,"google","action","Google"):null;},
     rss:()=>{
@@ -108,9 +131,9 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
       if(!item)return null;
       const data={url:item.url};
       const name=canShareData(data,navigator)?t("フィードURLを共有","Share feed URL"):t("フィードURLをコピー","Copy feed URL");
-      return button(name,"rss",async()=>{
+      return copyAction(name,"rss",async()=>{
         if(canShareData(data,navigator)&&await shareData(data,navigator)!=="failed")return;
-        if(dialog.open&&dialog.isConnected)showCopyResult(await copyUrl(item.url,navigator));
+        if(dialog.open&&dialog.isConnected)return copyUrl(item.url,navigator);
       },"Feed");
     },
     social:()=>{
@@ -167,7 +190,7 @@ export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
     }
     empty.hidden=previous;
   }
-  dialog.append(...[...groups.values()].map(g=>g.section),empty,status);refreshGroups();
+  dialog.append(...[...groups.values()].map(g=>g.section),empty,status,announcement);refreshGroups();
   deferred.set(dialog,()=>{for(const job of jobs)void job();});
   for (const [slot,node] of assignments) slot.assign(node);
   return dialog;
