@@ -1,6 +1,6 @@
 dialog {
   box-sizing: border-box;
-  width: min(26rem, calc(100% - 2rem));
+  width: 26rem;
   max-width: calc(100% - 2rem);
   max-height: calc(100% - 2rem);
   overflow: auto;
@@ -11,8 +11,6 @@ dialog {
 
   > [part~="close"] {
     float: inline-end;
-    display: grid;
-    place-items: center;
     min-width: 44px;
     margin-inline-start: .5rem;
   }
@@ -45,6 +43,11 @@ dialog {
     flex: none;
   }
 
+  [part~="close"] > svg, [part~="theme-option"] > svg {
+    display: block;
+    margin-inline: auto;
+  }
+
   input {
     width: 100%;
     box-sizing: border-box;
@@ -69,7 +72,7 @@ dialog {
     gap: var(--corsage-gap, .5rem);
 
     button, a {
-      display: inline-flex;
+      display: flex;
       align-items: center;
       justify-content: center;
       min-width: 44px;
@@ -80,9 +83,7 @@ dialog {
     [part~="action"] {
       flex-direction: column;
       text-align: center;
-      overflow-wrap: anywhere;
     }
-
   }
 
   .row-list {
@@ -115,8 +116,6 @@ dialog {
     gap: .25rem;
 
     button {
-      display: grid;
-      place-items: center;
       min-width: 44px;
     }
   }
