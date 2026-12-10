@@ -10,6 +10,7 @@ if (en) {
     "Social links are examples for testing, not endorsements or affiliations.";
   document.querySelector("#help").textContent =
     "Example custom item destination.";
+  document.querySelector("#contact").textContent = "Example contact page.";
   document.querySelector("#terms").textContent = "Example terms of service.";
 }
 const alternateURL = new URL(location.href);

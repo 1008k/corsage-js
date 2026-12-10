@@ -10,6 +10,7 @@ const english = {
     "CSS must not contain a closing style tag.",
   フォロー: "Follow",
   設定: "Settings",
+  お問い合わせ: "Contact",
   サイト情報: "Site information",
   共有: "Share",
   URLコピー: "Copy URL",
@@ -183,8 +184,9 @@ const integrationStatus = document.querySelector("#integration-status");
 const groups = [
   [t("共有"), ["share", "copy"]],
   [t("フォロー"), ["google", "rss", "social"]],
-  [t("設定"), ["language", "theme", "help"]],
-  [t("サイト情報"), ["privacy", "terms"]],
+  [t("設定"), ["language", "theme"]],
+  [t("独自項目"), ["help"]],
+  [t("サイト情報"), ["contact", "privacy", "terms"]],
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();
@@ -288,6 +290,7 @@ const labels = {
   social: t("SNSフォロー"),
   language: t("言語切替"),
   theme: t("外観切替"),
+  contact: t("お問い合わせ"),
   privacy: t("プライバシー"),
   terms: t("利用規約"),
   help: t("独自項目"),

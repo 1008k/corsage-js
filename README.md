@@ -12,7 +12,7 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
+必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNS・お問い合わせは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
 
 | 配布ファイル（0.1.5） | gzip |
 | --- | ---: |
@@ -49,6 +49,7 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 | SNSフォロー | `social` | `meta` の `twitter:site` / `article:publisher`、`link` / `a` の `rel="me"`、運営主体のJSON-LD `sameAs` |
 | 言語切替 | `language` | `link[rel=alternate][hreflang]` に他言語のURL |
 | 外観切替 | `theme` | 対応するサイトの切替方式を `data-theme` で明示 |
+| お問い合わせ | `contact` | 運営主体のJSON-LD `contactPoint.url` |
 | プライバシーポリシー | `privacy` | `link` / `a` の `rel="privacy-policy"` |
 | 利用規約 | `terms` | `link` / `a` の `rel="terms-of-service"` |
 
@@ -187,6 +188,24 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（themeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
 
+### お問い合わせ
+
+SNSと同じ運営主体のJSON-LDにContactPointを指定する。
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "url": "https://example.com/",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "url": "https://example.com/contact/"
+  }
+}
+```
+
+有効なURLが一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-key="contact"` で置き換えられる。
+
 ### プライバシーポリシー・利用規約
 
 headのlink要素またはbodyのa要素に指定されたrel属性から、各ポリシーページへのリンクを表示する。
@@ -284,7 +303,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 </div>
 ```
 
-この例ではURLコピーと2つの独自項目を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。
+この例ではURLコピー、Cookie設定（独自項目）、お問い合わせ（サイト情報の置換）を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は共有、フォロー、設定、独自項目、サイト情報。標準IDの置換は元のグループを継承する。
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 

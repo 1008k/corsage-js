@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Detect a contact page from the site publisher's JSON-LD ContactPoint URL.
+- Give custom items their own group between settings and site information.
+
 ## 0.2.0
 
 - Use a Sun Moon icon for Auto appearance mode, independent of device type.

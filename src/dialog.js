@@ -71,6 +71,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     ["actions", t("共有", "Share"), true],
     ["follow", t("フォロー", "Follow"), true],
     ["settings", t("設定", "Settings"), false],
+    ["custom", t("独自項目", "Custom items"), false],
     ["information", t("サイト情報", "Site information"), false],
   ]) {
     const section = el("div", id);
@@ -132,6 +133,9 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     document.querySelector(
       'head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]',
     );
+  const contactCandidate = enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
+  let metadata;
+  const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
     enabled("rss") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
@@ -294,11 +298,11 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       const placeholder = loading(t("SNS読み込み中…", "Loading social links…"));
       jobs.push(async () => {
         try {
-          const module = await loadSocial();
+          const { module, publishers } = await loadMetadata();
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
             ...module
-              .discoverSocial(document)
+              .discoverSocial(document, publishers)
               .map((s) =>
                 link(
                   s.name,
@@ -375,6 +379,25 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         update();
         n.append(choices);
         placeholder.replaceWith(n);
+        refreshGroups();
+      });
+      return placeholder;
+    },
+    contact: () => {
+      if (!contactCandidate) return null;
+      const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"));
+      jobs.push(async () => {
+        try {
+          const { module, publishers } = await loadMetadata();
+          if (!dialog.isConnected || !dialog.open) return;
+          const url = module.discoverContact(document, publishers);
+          if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
+          else placeholder.remove();
+        } catch {
+          if (!dialog.isConnected || !dialog.open) return;
+          placeholder.remove();
+          notify(t("お問い合わせを読み込めませんでした。", "Contact link could not load."));
+        }
         refreshGroups();
       });
       return placeholder;
