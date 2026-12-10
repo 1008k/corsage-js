@@ -395,6 +395,8 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 ランナーはリポジトリ変数 `CI_RUNNER` で変更でき、未設定時は `ubuntu-latest` を使う。CIの成果物は検証用であり、正式リリース・デプロイは行わない。
 
+同一リポジトリ内のmain向けPRに `maintenance:format` ラベルを付けると、Format PRが `bun run format` を実行し、差分があればPRブランチへコミットする。再実行はラベルを外して付け直す。外部forkは対象外。デモのvendor資産は整形しない。GITHUB_TOKENによるpushでは通常のPR CIが自動起動しないため、整形後のheadに対してCheckを手動実行する。
+
 ## リリース
 
 `package.json` のversionと `CHANGELOG.md` の対応する見出し（`## 0.1.0` 形式）をmainに反映し、Actionsの「Release」をmainから手動実行する。テスト・ビルド・ブラウザスモーク成功後、生成物を含む配布用コミットにバージョンタグを付け、GitHub ReleasesにZIPと変更内容を公開する。mainには生成物を追加しない。公開済みタグは上書きしない。

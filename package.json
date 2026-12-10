@@ -7,7 +7,7 @@
   "scripts": {
     "build": "bun scripts/build.js",
     "dev": "bun run build && bun scripts/serve.js",
-    "format": "bun fmt src scripts tests demo package.json",
+    "format": "bun fmt src scripts tests demo/*.js demo/*.css package.json",
     "test": "bun test",
     "check": "bun test && bun run build",
     "test:browser": "bun run build && bun scripts/smoke.js"
