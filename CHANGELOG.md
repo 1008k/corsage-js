@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- Remove the visible dialog title for a more compact utilities panel, retaining the accessible name and close button. The `header` Shadow Part is removed; the `close` Part remains available.
+
 ## 0.1.3
 
 - Fix customization of default menu styles from site cascade layers.

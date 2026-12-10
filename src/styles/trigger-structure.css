@@ -30,8 +30,6 @@
   }
 }
 button[part~="trigger"]:not([hidden]) {
-  display: inline-grid;
-  place-items: center;
   min-width: 44px;
   min-height: 44px;
   cursor: pointer;
@@ -43,6 +41,8 @@ button[part~="trigger"]:not([hidden]) {
   }
 }
 svg[part~="icon-trigger"] {
+  display: block;
+  margin-inline: auto;
   width: var(--corsage-icon-size, 1.25rem);
   height: var(--corsage-icon-size, 1.25rem);
 }
@@ -76,7 +76,4 @@ svg[part~="icon-trigger"] {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-[data-trigger-status].visually-hidden {
-  width: 1px;
 }

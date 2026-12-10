@@ -7,6 +7,7 @@ import defaultsCSS from "./styles/trigger-default.css";
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => ja() ? jp : en;
+  const menuLabel = () => label("便利機能","Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {
@@ -38,7 +39,7 @@ import defaultsCSS from "./styles/trigger-default.css";
       button.type = "button";
       button.setAttribute("part","trigger");
       button.setAttribute("aria-haspopup","dialog");
-      button.setAttribute("aria-label",label("サイトメニュー","Site menu"));
+      button.setAttribute("aria-label",menuLabel());
       const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
       svg.setAttribute("viewBox","0 0 24 24");
       svg.setAttribute("aria-hidden","true");
@@ -104,7 +105,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         const module = await bounded(load("dialog"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence) return;
         const options = {items: settings.items};
-        const dialog = module.createDialog(this,options,theme,() => bounded(load("social")));
+        const dialog = module.createDialog(this,options,theme,() => bounded(load("social")),label,menuLabel());
         if (!this.isConnected || id !== this.#sequence) { dialog.remove(); return; }
         if (this.#dialog?.open) this.#dialog.close();
         this.#dialog?.remove();

@@ -8,9 +8,7 @@ structure.replaceSync(structureCSS + "\n" + defaultsCSS);
 const el=(tag,part,text)=>{const n=document.createElement(tag);if(part)n.setAttribute("part",part);if(text)n.textContent=text;return n;};
 const deferred = new WeakMap();
 export function populateDeferred(dialog) { deferred.get(dialog)?.(); deferred.delete(dialog); }
-export function createDialog(host,options,theme,loadSocial) {
-  const ja=/^ja(?:-|$)/i.test(document.documentElement.lang);
-  const t=(a,b)=>ja?a:b;
+export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure)) host.shadowRoot.adoptedStyleSheets=[...host.shadowRoot.adoptedStyleSheets,structure];
   const dialog=el("dialog","dialog");
   // Backdrop events target the dialog itself; its padding is not the backdrop.
@@ -28,9 +26,8 @@ export function createDialog(host,options,theme,loadSocial) {
     if (backdropPress && outside(event)) dialog.close();
     backdropPress = false;
   });
-  const title=el("strong",null,t("サイトメニュー","Site menu"));
-  title.id="corsage-title";dialog.setAttribute("aria-labelledby",title.id);
-  const header=el("header","header");const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());header.append(title,close);
+  dialog.setAttribute("aria-label",menuLabel);
+  const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());
   const groups=new Map();
   for(const [id,name,heading] of [
     ["actions",t("共有","Share"),true],
@@ -148,7 +145,7 @@ export function createDialog(host,options,theme,loadSocial) {
     if(entry.node){const slot=el("slot");group.append(slot);assignments.push([slot,entry.node]);continue;}
     const nodes=builders[entry.id]?.();if(nodes)group.append(...[nodes].flat());
   }
-  dialog.append(header);
+  dialog.append(close);
   const empty=el("p",null,t("利用できる機能はありません。","No utilities available."));
   function refreshGroups(){
     let previous=false;

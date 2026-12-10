@@ -7,9 +7,6 @@
   box-shadow: var(--corsage-shadow, 0 10px 40px #0003);
   padding: 1rem;
 }
-[part~="header"] {
-  margin-bottom: .75rem;
-}
 [part~="actions"],
 [part~="follow"],
 [part~="settings"],
