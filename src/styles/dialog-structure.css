@@ -41,10 +41,10 @@ dialog {
     width: var(--corsage-icon-size, 1.25rem);
     height: var(--corsage-icon-size, 1.25rem);
     flex: none;
+    display: block;
   }
 
-  [part~="close"] > svg, [part~="theme-option"] > svg {
-    display: block;
+  button > svg:only-child {
     margin-inline: auto;
   }
 
