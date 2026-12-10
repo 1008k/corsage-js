@@ -8,9 +8,7 @@ structure.replaceSync(structureCSS + "\n" + defaultsCSS);
 const el=(tag,part,text)=>{const n=document.createElement(tag);if(part)n.setAttribute("part",part);if(text)n.textContent=text;return n;};
 const deferred = new WeakMap();
 export function populateDeferred(dialog) { deferred.get(dialog)?.(); deferred.delete(dialog); }
-export function createDialog(host,options,theme,loadSocial) {
-  const ja=/^ja(?:-|$)/i.test(document.documentElement.lang);
-  const t=(a,b)=>ja?a:b;
+export function createDialog(host,options,theme,loadSocial,t,menuLabel) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure)) host.shadowRoot.adoptedStyleSheets=[...host.shadowRoot.adoptedStyleSheets,structure];
   const dialog=el("dialog","dialog");
   // Backdrop events target the dialog itself; its padding is not the backdrop.
@@ -28,7 +26,7 @@ export function createDialog(host,options,theme,loadSocial) {
     if (backdropPress && outside(event)) dialog.close();
     backdropPress = false;
   });
-  dialog.setAttribute("aria-label",t("サイトの便利機能","Site utilities"));
+  dialog.setAttribute("aria-label",menuLabel);
   const close=el("button","close");close.type="button";close.setAttribute("aria-label",t("閉じる","Close"));close.append(icon("close"));close.addEventListener("click",()=>dialog.close());
   const groups=new Map();
   for(const [id,name,heading] of [
