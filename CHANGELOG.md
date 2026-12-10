@@ -2,9 +2,8 @@
 
 ## 0.1.3
 
-- Allow site CSS, including cascade layers, to override default menu styles without adjusting layer order or using `!important`.
-- Keep default styles inside the Shadow DOM, reducing distribution size and avoiding document-level stylesheet registration.
-- Clarify CSS customization in the Japanese and English playground and documentation.
+- Fix customization of default menu styles from site cascade layers.
+- Reduce distribution size by keeping default styles inside the Shadow DOM.
 
 ## 0.1.2
 
