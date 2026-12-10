@@ -7,7 +7,7 @@ import defaultsCSS from "./styles/trigger-default.css";
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => ja() ? jp : en;
-  const menuLabel = () => label("サイトの便利機能","Site utilities");
+  const menuLabel = () => label("便利機能","Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {

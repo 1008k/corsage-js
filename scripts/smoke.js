@@ -36,7 +36,7 @@ try {
     const close = dialog.querySelector('[part~="close"]');
     const group = dialog.querySelector('[role="group"]:not([hidden])');
     const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
-    return dialog.getAttribute("aria-label") === "サイトの便利機能" &&
+    return dialog.getAttribute("aria-label") === "便利機能" &&
       !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
       (b.right <= a.left || b.top >= a.bottom);
   })()`), true);
@@ -130,7 +130,7 @@ try {
         const dialog = ${shadow}.querySelector("dialog");
         const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
         const b = dialog.querySelector('[part~="information"]').getBoundingClientRect();
-        return dialog.getAttribute("aria-label") === "Site utilities" &&
+        return dialog.getAttribute("aria-label") === "Utilities" &&
           (b.right <= a.left || b.top >= a.bottom);
       })()`), true);
     }
