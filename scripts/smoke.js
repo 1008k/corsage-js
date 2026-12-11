@@ -599,6 +599,12 @@ try {
     ),
     true,
   );
+  assert.equal(
+    await view.evaluate(
+      'document.querySelector("#item-options button[data-move=\"1\"]") === null',
+    ),
+    true,
+  );
   await view.evaluate(
     `document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
   );

@@ -311,13 +311,9 @@ function syncOrderButtons() {
   for (const list of itemOptions.querySelectorAll(".item-group")) {
     const rows = visibleRows(list);
     for (const [index, row] of rows.entries()) {
-      for (const button of row.querySelectorAll("button[data-move]")) {
-        const next = index + Number(button.dataset.move);
-        button.setAttribute(
-          "aria-disabled",
-          String(next < 0 || next >= rows.length),
-        );
-      }
+      row
+        .querySelector("button[data-move]")
+        ?.setAttribute("aria-disabled", String(index === 0));
     }
   }
 }
@@ -344,30 +340,22 @@ for (const [name, groupIds] of groups) {
     label.append(check, name);
     row.append(label);
     if (groupIds.length > 1) {
-      for (const [direction, symbol] of [
-        [-1, "↑"],
-        [1, "↓"],
-      ]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.move = String(direction);
-        button.textContent = symbol;
-        const action = ja
-          ? name + (direction < 0 ? "を上へ" : "を下へ")
-          : "Move " + name + (direction < 0 ? " up" : " down");
-        button.setAttribute("aria-label", action);
-        button.title = action;
-        button.addEventListener("click", () => {
-          const rows = visibleRows(list);
-          const other = rows[rows.indexOf(row) + direction];
-          if (!other) return;
-          if (direction < 0) list.insertBefore(row, other);
-          else list.insertBefore(other, row);
-          button.focus();
-          changeSettings();
-        });
-        row.append(button);
-      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.move = "-1";
+      button.textContent = "↑";
+      const action = ja ? name + "を上へ" : "Move " + name + " up";
+      button.setAttribute("aria-label", action);
+      button.title = action;
+      button.addEventListener("click", () => {
+        const rows = visibleRows(list);
+        const other = rows[rows.indexOf(row) - 1];
+        if (!other) return;
+        list.insertBefore(row, other);
+        button.focus();
+        changeSettings();
+      });
+      row.append(button);
     }
     list.append(row);
     itemRows.set(id, row);
