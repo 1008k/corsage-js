@@ -1,5 +1,7 @@
 # Contributing to CorsageJS
 
+Follow the [common contribution guidelines](https://github.com/1008k/.github/blob/main/CONTRIBUTING.md). Project-specific instructions take precedence.
+
 Bug reports, ideas, documentation improvements, and pull requests are welcome. Japanese and English are both welcome.
 
 ## Design principles
