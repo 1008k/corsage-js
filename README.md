@@ -89,15 +89,19 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 
 headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得し、サービス名付きのプロフィールリンクを表示する。
 
+対応サービスをまとめたhead内のメタデータ例。実際に運営しているアカウントの情報だけを残し、既存のメタデータやJSON-LDがある場合はそちらを利用・更新する。
+
 ```html
+<!-- X / Facebookの専用meta -->
 <meta name="twitter:site" content="@example">
 <meta property="article:publisher" content="https://www.facebook.com/example">
+
+<!-- 明示的なプロフィールリンク -->
 <link rel="me" href="https://github.com/example">
-```
+<link rel="me" href="https://line.me/R/ti/p/@example">
+<link rel="me" href="https://mastodon.social/@example">
 
-JSON-LDを使用する場合の例:
-
-```html
+<!-- 運営主体の構造化データ -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -108,12 +112,19 @@ JSON-LDを使用する場合の例:
     "name": "Example",
     "sameAs": [
       "https://www.instagram.com/example/",
-      "https://www.youtube.com/@example"
+      "https://www.pinterest.com/example/",
+      "https://www.youtube.com/@example",
+      "https://www.threads.com/@example",
+      "https://bsky.app/profile/example.com",
+      "https://www.linkedin.com/company/example/",
+      "https://www.tiktok.com/@example"
     ]
   }
 }
 </script>
 ```
+
+上の例では検出方式を使い分けているが、対応する11サービスはすべて `rel="me"` または運営主体のJSON-LD `sameAs` でも指定できる。XとFacebookには専用metaによる検出もある。未対応サービスを汎用リンクとして表示する場合は `rel="me"` を使用する。
 
 body内の既存プロフィールリンクに `rel="me"` を追加する方法も利用できる。JSON-LDではWebSiteのpublisher、または現在のoriginのサイトルートを示すOrganization / PersonのsameAsを対象とし、運営主体を一意に特定できない場合は採用しない。記事著者のsameAsは対象外。
 
