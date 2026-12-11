@@ -1,13 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
-- Rename the CSS custom property `--corsage-gap` to `--corsage-spacing` to reflect its use for both row spacing and group padding. Update existing custom CSS to use the new name.
-- Simplify the dialog layout with tighter icon spacing, no visible group headings, and adjustable section padding. The `group-label` Shadow Part is removed; accessible group names remain.
-- Customize or hide individual standard items and social services through new Shadow Parts.
-- Hide optional features that fail to load or resolve, logging diagnostics to the developer console instead of displaying an error in the dialog.
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.
+- Customize or hide individual standard items and social services through new Shadow Parts.
 - Give custom items their own group between settings and site information.
+- Simplify the dialog layout with tighter icon spacing, no visible group headings, and adjustable section padding.
+- Hide optional features that fail to load or resolve, logging diagnostics to the developer console instead of displaying an error in the dialog.
+- Simplify item reordering in the demo customizer and expand metadata examples and customization references.
+
+**Custom CSS migration:** Rename `--corsage-gap` to `--corsage-spacing` (default: 0.75rem), now used for both row spacing and group padding. The `group-label` Shadow Part is removed; accessible group names remain.
 
 ## 0.2.0
 
