@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rename the CSS custom property `--corsage-gap` to `--corsage-spacing` to reflect its use for both row spacing and group padding. Update existing custom CSS to use the new name.
 - Simplify the dialog layout with tighter icon spacing, no visible group headings, and adjustable section padding. The `group-label` Shadow Part is removed; accessible group names remain.
 - Customize or hide individual standard items and social services through new Shadow Parts.
 - Hide optional features that fail to load or resolve, logging diagnostics to the developer console instead of displaying an error in the dialog.
