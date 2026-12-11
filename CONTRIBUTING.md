@@ -12,7 +12,7 @@ Improvements to accessibility, compatibility, metadata detection, performance, a
 
 Search [existing issues](https://github.com/1008k/corsage-js/issues) before opening a new one. Include the CorsageJS version, browser and OS, relevant HTML or configuration, steps to reproduce, and expected and actual behavior. A minimal example is helpful. Remove credentials and personal information.
 
-Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Report security vulnerabilities privately as described in [the shared security policy](https://github.com/1008k/.github/blob/main/SECURITY.md).
 
 ## Development
 
