@@ -601,7 +601,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#item-options button[data-move=\"1\"]") === null',
+      `document.querySelector('#item-options button[data-move="1"]') === null`,
     ),
     true,
   );
