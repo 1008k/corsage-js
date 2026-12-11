@@ -203,11 +203,13 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（themeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
 
-### お問い合わせ
+### サイト情報（Information）
 
-SNSと同じ運営主体のJSON-LDにContactPointを指定する。
+お問い合わせ、プライバシーポリシー、利用規約をまとめたhead内のメタデータ例。実在するページの情報だけを指定し、既存のJSON-LDがあれば運営主体にContactPointを追加する。
 
-```json
+```html
+<!-- お問い合わせ -->
+<script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -217,27 +219,29 @@ SNSと同じ運営主体のJSON-LDにContactPointを指定する。
     "url": "https://example.com/contact/"
   }
 }
-```
+</script>
 
-有効なURLが一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-key="contact"` で置き換えられる。
-
-### プライバシーポリシー・利用規約
-
-headのlink要素またはbodyのa要素に指定されたrel属性から、各ポリシーページへのリンクを表示する。
-
-```html
+<!-- プライバシーポリシー・利用規約 -->
 <link rel="privacy-policy" href="/privacy/">
 <link rel="terms-of-service" href="/terms/">
 ```
 
-既存のフッターリンクを利用する場合:
+| 機能 | JSON-LD | headのlink / bodyのa |
+| --- | --- | --- |
+| お問い合わせ | 運営主体の `contactPoint.url` | — |
+| プライバシーポリシー | — | `rel="privacy-policy"` |
+| 利用規約 | — | `rel="terms-of-service"` |
+
+お問い合わせはSNSと同じ運営主体のJSON-LDから有効なURLを一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-key="contact"` で置き換えられる。
+
+プライバシーポリシー・利用規約は既存のフッターリンクからも検出できる。
 
 ```html
 <a href="/privacy/" rel="privacy-policy">プライバシーポリシー</a>
 <a href="/terms/" rel="terms-of-service">利用規約</a>
 ```
 
-headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当するリンクがなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
+headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
 ## 配置・表示項目の設定
 
