@@ -411,7 +411,9 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 ## 貢献・セキュリティ
 
-不具合報告・機能提案・Pull Requestを歓迎する。参加方法は[CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の非公開報告は[SECURITY.md](SECURITY.md)を参照。
+セキュリティ修正は現行の開発版に適用し、新しいリリースで配布する。旧リリースは個別に保守しない。
+
+不具合報告・機能提案・Pull Requestを歓迎する。参加方法は[CONTRIBUTING.md](CONTRIBUTING.md)、脆弱性の非公開報告は[共通セキュリティポリシー](https://github.com/1008k/.github/blob/main/SECURITY.md)を参照。
 
 ## 開発文書
 
