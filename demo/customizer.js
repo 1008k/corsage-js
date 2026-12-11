@@ -10,6 +10,7 @@ const english = {
     "CSS must not contain a closing style tag.",
   フォロー: "Follow",
   設定: "Settings",
+  お問い合わせ: "Contact",
   サイト情報: "Site information",
   共有: "Share",
   URLコピー: "Copy URL",
@@ -60,7 +61,7 @@ const styleExamples = [
     "Shadow (dialog default; trigger uses 0 2px 10px #0002)",
   ],
   ["icon-size", "1.25rem", "標準アイコンのサイズ", "Standard icon size"],
-  ["gap", ".5rem", "グループ内の項目間隔", "Spacing within groups"],
+  ["spacing", ".75rem", "行間隔・グループの余白", "Row spacing and group padding"],
   [
     "offset",
     "1rem",
@@ -125,6 +126,14 @@ const defaultCSS = [
   "}",
   "*/",
   "",
+  "/* " + (ja ? "個別項目の非表示" : "Hide individual items") + " */",
+  "/*",
+  "#corsage-js::part(item-google),",
+  "#corsage-js::part(item-github) {",
+  "  display: none;",
+  "}",
+  "*/",
+  "",
   "/* " + (ja ? "アイコンラベルの文字サイズ" : "Icon label font size") + " */",
   "/*",
   "#corsage-js::part(action-label) {",
@@ -183,8 +192,9 @@ const integrationStatus = document.querySelector("#integration-status");
 const groups = [
   [t("共有"), ["share", "copy"]],
   [t("フォロー"), ["google", "rss", "social"]],
-  [t("設定"), ["language", "theme", "help"]],
-  [t("サイト情報"), ["privacy", "terms"]],
+  [t("設定"), ["language", "theme"]],
+  [t("独自項目"), ["help"]],
+  [t("サイト情報"), ["contact", "privacy", "terms"]],
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();
@@ -288,6 +298,7 @@ const labels = {
   social: t("SNSフォロー"),
   language: t("言語切替"),
   theme: t("外観切替"),
+  contact: t("お問い合わせ"),
   privacy: t("プライバシー"),
   terms: t("利用規約"),
   help: t("独自項目"),
@@ -300,13 +311,9 @@ function syncOrderButtons() {
   for (const list of itemOptions.querySelectorAll(".item-group")) {
     const rows = visibleRows(list);
     for (const [index, row] of rows.entries()) {
-      for (const button of row.querySelectorAll("button[data-move]")) {
-        const next = index + Number(button.dataset.move);
-        button.setAttribute(
-          "aria-disabled",
-          String(next < 0 || next >= rows.length),
-        );
-      }
+      row
+        .querySelector("button[data-move]")
+        ?.setAttribute("aria-disabled", String(index === 0));
     }
   }
 }
@@ -333,30 +340,22 @@ for (const [name, groupIds] of groups) {
     label.append(check, name);
     row.append(label);
     if (groupIds.length > 1) {
-      for (const [direction, symbol] of [
-        [-1, "↑"],
-        [1, "↓"],
-      ]) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.dataset.move = String(direction);
-        button.textContent = symbol;
-        const action = ja
-          ? name + (direction < 0 ? "を上へ" : "を下へ")
-          : "Move " + name + (direction < 0 ? " up" : " down");
-        button.setAttribute("aria-label", action);
-        button.title = action;
-        button.addEventListener("click", () => {
-          const rows = visibleRows(list);
-          const other = rows[rows.indexOf(row) + direction];
-          if (!other) return;
-          if (direction < 0) list.insertBefore(row, other);
-          else list.insertBefore(other, row);
-          button.focus();
-          changeSettings();
-        });
-        row.append(button);
-      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.move = "-1";
+      button.textContent = "↑";
+      const action = ja ? name + "を上へ" : "Move " + name + " up";
+      button.setAttribute("aria-label", action);
+      button.title = action;
+      button.addEventListener("click", () => {
+        const rows = visibleRows(list);
+        const other = rows[rows.indexOf(row) - 1];
+        if (!other) return;
+        list.insertBefore(row, other);
+        button.focus();
+        changeSettings();
+      });
+      row.append(button);
     }
     list.append(row);
     itemRows.set(id, row);

@@ -12,7 +12,7 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNSは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
+必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNS・お問い合わせは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
 
 | 配布ファイル（0.1.5） | gzip |
 | --- | ---: |
@@ -29,7 +29,7 @@
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.2.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.3.0/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -40,17 +40,22 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 既存のHTMLメタデータから利用可能な機能を表示する。以下の例はサイトに不足しているメタデータを補う際に利用する。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
 
-| 機能 | ID | 表示条件・設定 |
-| --- | --- | --- |
-| 共有 | `share` | Web Share APIでタイトルとcanonical URL（なければ現在のURL）を共有できる環境 |
-| URLコピー | `copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
-| Googleのお気に入り | `google` | 公開ホスト名からリンクを生成 |
-| RSS / Atom | `rss` | `link[rel=alternate]` とフィードのMIME type |
-| SNSフォロー | `social` | `meta` の `twitter:site` / `article:publisher`、`link` / `a` の `rel="me"`、運営主体のJSON-LD `sameAs` |
-| 言語切替 | `language` | `link[rel=alternate][hreflang]` に他言語のURL |
-| 外観切替 | `theme` | 対応するサイトの切替方式を `data-theme` で明示 |
-| プライバシーポリシー | `privacy` | `link` / `a` の `rel="privacy-policy"` |
-| 利用規約 | `terms` | `link` / `a` の `rel="terms-of-service"` |
+| グループ | 機能 | `data-items` ID | Shadow Part | 検出元・有効条件 |
+| --- | --- | --- | --- | --- |
+| Share | 共有 | `share` | `item-share` | Web Share API、canonical URL（なければ現在のURL）、ページタイトル |
+| Share | URLコピー | `copy` | `item-copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
+| Follow | Googleのお気に入り | `google` | `item-google` | 公開ホスト名 |
+| Follow | RSS / Atom | `rss` | `item-rss` | `link[rel=alternate]` とフィードのMIME type |
+| Follow | SNSフォロー | `social` | `item-social` | `twitter:site`、`article:publisher`、`rel="me"`、運営主体のJSON-LD `sameAs` |
+| Settings | 言語切替 | `language` | `item-language` | `link[rel=alternate][hreflang]` に他言語のURL |
+| Settings | 外観切替 | `theme` | `item-theme` | 対応するサイトの切替方式を `data-theme` で明示 |
+| Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
+| Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
+| Information | 利用規約 | `terms` | `item-terms` | `link` / `a` の `rel="terms-of-service"` |
+
+グループ順はShare → Follow → Settings → Custom → Information。Customは `data-custom` で追加した独自HTMLの領域で、標準IDを置き換える項目は元のグループを継承する（`slot="actions"` の指定を優先）。独自HTML自体は通常のCSSで調整できる。
+
+Shadow Partは `#corsage-js::part(item-google)` のように指定する。グループ全体のPartは順に `actions`、`follow`、`settings`、`custom`、`information`。共通のPartとCSS変数は[デザイン仕様](DESIGN.md)を参照。
 
 ### 共有・URLコピー
 
@@ -84,15 +89,19 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 
 headのメタデータ、サイト運営者のプロフィールリンク、運営主体の構造化データから取得し、サービス名付きのプロフィールリンクを表示する。
 
+対応サービスをまとめたhead内のメタデータ例。実際に運営しているアカウントの情報だけを残し、既存のメタデータやJSON-LDがある場合はそちらを利用・更新する。
+
 ```html
+<!-- X / Facebookの専用meta -->
 <meta name="twitter:site" content="@example">
 <meta property="article:publisher" content="https://www.facebook.com/example">
+
+<!-- 明示的なプロフィールリンク -->
 <link rel="me" href="https://github.com/example">
-```
+<link rel="me" href="https://line.me/R/ti/p/@example">
+<link rel="me" href="https://mastodon.social/@example">
 
-JSON-LDを使用する場合の例:
-
-```html
+<!-- 運営主体の構造化データ -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -103,32 +112,39 @@ JSON-LDを使用する場合の例:
     "name": "Example",
     "sameAs": [
       "https://www.instagram.com/example/",
-      "https://www.youtube.com/@example"
+      "https://www.pinterest.com/example/",
+      "https://www.youtube.com/@example",
+      "https://www.threads.com/@example",
+      "https://bsky.app/profile/example.com",
+      "https://www.linkedin.com/company/example/",
+      "https://www.tiktok.com/@example"
     ]
   }
 }
 </script>
 ```
 
+上の例では検出方式を使い分けているが、対応する11サービスはすべて `rel="me"` または運営主体のJSON-LD `sameAs` でも指定できる。XとFacebookには専用metaによる検出もある。未対応サービスを汎用リンクとして表示する場合は `rel="me"` を使用する。
+
 body内の既存プロフィールリンクに `rel="me"` を追加する方法も利用できる。JSON-LDではWebSiteのpublisher、または現在のoriginのサイトルートを示すOrganization / PersonのsameAsを対象とし、運営主体を一意に特定できない場合は採用しない。記事著者のsameAsは対象外。
 
 対応するプロフィールURLの例:
 
-| サービス | URL形式の例 |
-| --- | --- |
-| X | `https://x.com/example` |
-| Facebook | `https://www.facebook.com/example` |
-| Instagram | `https://www.instagram.com/example/` |
-| Pinterest | `https://www.pinterest.com/example/` |
-| YouTube | `https://www.youtube.com/@example` |
-| Threads | `https://www.threads.com/@example` |
-| Bluesky | `https://bsky.app/profile/example.com` |
-| LinkedIn | `https://www.linkedin.com/company/example/` |
-| GitHub | `https://github.com/example` |
-| TikTok | `https://www.tiktok.com/@example` |
-| LINE公式アカウント | `https://line.me/R/ti/p/@example` |
+| サービス | Shadow Part | URL形式の例 |
+| --- | --- | --- |
+| X | `item-x` | `https://x.com/example` |
+| Facebook | `item-facebook` | `https://www.facebook.com/example` |
+| Instagram | `item-instagram` | `https://www.instagram.com/example/` |
+| Pinterest | `item-pinterest` | `https://www.pinterest.com/example/` |
+| YouTube | `item-youtube` | `https://www.youtube.com/@example` |
+| Threads | `item-threads` | `https://www.threads.com/@example` |
+| Bluesky | `item-bluesky` | `https://bsky.app/profile/example.com` |
+| LinkedIn | `item-linkedin` | `https://www.linkedin.com/company/example/` |
+| GitHub | `item-github` | `https://github.com/example` |
+| TikTok | `item-tiktok` | `https://www.tiktok.com/@example` |
+| LINE公式アカウント | `item-line` | `https://line.me/R/ti/p/@example` |
 
-Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンクとして表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
+各サービスは `data-items="social"` に含まれる。サービス別のShadow Partに加え、全SNS共通の `item-social` を持つ。Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンク（`item-link`）として表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
 
 検出順はtwitter:site、article:publisher、rel=me、sameAs。正規化した同一プロフィールは重複表示せず、異なるアカウントは保持する。有効な候補がなければ非表示とする。
 
@@ -187,23 +203,45 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（themeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
 
-### プライバシーポリシー・利用規約
+### サイト情報（Information）
 
-headのlink要素またはbodyのa要素に指定されたrel属性から、各ポリシーページへのリンクを表示する。
+お問い合わせ、プライバシーポリシー、利用規約をまとめたhead内のメタデータ例。実在するページの情報だけを指定し、既存のJSON-LDがあれば運営主体にContactPointを追加する。
 
 ```html
+<!-- お問い合わせ -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "url": "https://example.com/",
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "url": "https://example.com/contact/"
+  }
+}
+</script>
+
+<!-- プライバシーポリシー・利用規約 -->
 <link rel="privacy-policy" href="/privacy/">
 <link rel="terms-of-service" href="/terms/">
 ```
 
-既存のフッターリンクを利用する場合:
+| 機能 | JSON-LD | headのlink / bodyのa |
+| --- | --- | --- |
+| お問い合わせ | 運営主体の `contactPoint.url` | — |
+| プライバシーポリシー | — | `rel="privacy-policy"` |
+| 利用規約 | — | `rel="terms-of-service"` |
+
+お問い合わせはSNSと同じ運営主体のJSON-LDから有効なURLを一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-key="contact"` で置き換えられる。
+
+プライバシーポリシー・利用規約は既存のフッターリンクからも検出できる。
 
 ```html
 <a href="/privacy/" rel="privacy-policy">プライバシーポリシー</a>
 <a href="/terms/" rel="terms-of-service">利用規約</a>
 ```
 
-headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当するリンクがなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
+headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
 ## 配置・表示項目の設定
 
@@ -284,7 +322,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 </div>
 ```
 
-この例ではURLコピーと2つの独自項目を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。
+この例ではURLコピー、Cookie設定（独自項目）、お問い合わせ（サイト情報の置換）を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は共有、フォロー、設定、独自項目、サイト情報。標準IDの置換は元のグループを継承する。
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
@@ -301,6 +339,17 @@ CSS変数とShadow Partsで、自動生成される `#corsage-js` の外観を�
   color: navy;
 }
 ```
+
+個別の標準項目を非表示にするには、項目全体のShadow Partを指定する。例えばGoogleのお気に入りとGitHubを表示しない場合:
+
+```css
+#corsage-js::part(item-google),
+#corsage-js::part(item-github) {
+  display: none;
+}
+```
+
+SNS全体は `item-social`、グループ全体は `follow` などで指定できる。CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。グループ内の全項目を隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。処理自体を除外する場合は `data-items` を使う。
 
 利用できるCSS変数・パーツは[デザイン仕様](DESIGN.md)を参照。
 
@@ -361,6 +410,21 @@ Do not deploy or publish without authorization.
 ## 対応ブラウザ
 
 Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を設計上の最低対応バージョンとする（各最低バージョンでの動作は未検証）。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](docs/project-spec.md#対応ブラウザ)を参照。
+
+### 動作環境の注意点
+
+新しいWeb標準を活用する軽量ライブラリのため、ブラウザの機能やサイトの配信設定によって利用できる項目が異なる。HTTPSでの利用を推奨する（localhostなどは安全なコンテキストとして扱われる場合がある）。
+
+| 症状 | 確認すること |
+| --- | --- |
+| 入口が表示されない | JavaScriptの有効化、必須ブラウザ機能、配置設定、CSPのscript-src |
+| ダイアログやSNS・お問い合わせが読み込めない | 開発者ツールのNetwork・ConsoleでモジュールのURL、HTTPステータス、CORS、JavaScriptのMIME type、CSP、混在コンテンツ、通信ブロックを確認 |
+| 共有・コピーが利用できない | 安全なコンテキスト、ブラウザのAPI対応、利用者の操作・フォーカス、権限、Permissions-Policy、iframeの制限。コピーできない場合は手動コピーを利用できる |
+| 外観設定が保存されない | localStorageの利用制限、プライベートブラウジング、iframeのsandboxなど。保存できなくてもページ内の切替は利用できる場合がある |
+
+CDN・自己ホストともに、入口のscript URLを基準に内部モジュールを取得する。同じバージョンの配布資産一式を配置し、クロスオリジンのモジュール取得を許可する。WordPressなどのJavaScript結合・遅延実行・URL書き換え・キャッシュ最適化で問題が起きる場合は、CorsageJSの配布資産を対象から除外して切り分ける。ブラウザ拡張やWebView固有の制限も確認する。
+
+必須機能がない場合は入口を生成せず、任意機能の読み込みに失敗した場合は対象項目を非表示にする。旧ブラウザ向けのPolyfillや互換ビルドは現時点で提供していない。
 
 ## ローカル開発
 

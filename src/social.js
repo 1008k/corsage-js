@@ -97,7 +97,7 @@ export function classify(url, explicit = false) {
   // An @handle path alone cannot identify a Mastodon server.
   return explicit ? { id: "link", name: url.hostname } : null;
 }
-export function publisherProfiles(doc) {
+function publisherNodes(doc) {
   const nodes = [];
   function visit(value) {
     if (Array.isArray(value)) {
@@ -147,15 +147,29 @@ export function publisherProfiles(doc) {
   for (const publisher of publishers) {
     const id = identity(publisher["@id"]);
     const key = id && new URL(id).origin === pageOrigin ? id : publisher;
-    const profiles = identities.get(key) || [];
-    profiles.push(
-      ...[publisher.sameAs].flat().filter((v) => typeof v === "string"),
-    );
-    identities.set(key, profiles);
+    const members = identities.get(key) || [];
+    members.push(publisher);
+    identities.set(key, members);
   }
   return identities.size === 1 ? [...identities.values()][0] : [];
 }
-export function discoverSocial(doc) {
+export function publisherProfiles(doc, publishers = publisherNodes(doc)) {
+  return publishers.flatMap((publisher) =>
+    [publisher.sameAs].flat().filter((v) => typeof v === "string"),
+  );
+}
+export function discoverContact(doc, publishers = publisherNodes(doc)) {
+  const urls = new Set();
+  for (const publisher of publishers)
+    for (const point of [publisher.contactPoint].flat()) {
+      if (![point?.["@type"]].flat().includes("ContactPoint")) continue;
+      const url = httpUrl(point.url, doc.baseURI);
+      if (url) urls.add(url.href);
+    }
+  return urls.size === 1 ? [...urls][0] : null;
+}
+export { publisherNodes };
+export function discoverSocial(doc, publishers) {
   const result = [],
     seen = new Set();
   function add(value, explicit = false, expected) {
@@ -197,6 +211,6 @@ export function discoverSocial(doc) {
     'head link[rel~="me" i],body a[rel~="me" i]',
   ))
     add(n.getAttribute("href"), true);
-  for (const value of publisherProfiles(doc)) add(value);
+  for (const value of publisherProfiles(doc, publishers)) add(value);
   return result;
 }

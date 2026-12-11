@@ -6,7 +6,7 @@ import {
   feedItem,
   languageItems,
 } from "../src/discovery.js";
-import { classify, discoverSocial, publisherProfiles } from "../src/social.js";
+import { classify, discoverSocial, publisherProfiles, discoverContact } from "../src/social.js";
 test("URL safety", () => {
   expect(httpUrl("javascript:alert(1)", "https://example.com")).toBeNull();
   expect(httpUrl("https://a:b@example.com")).toBeNull();
@@ -34,6 +34,7 @@ test("composition respects explicit selection, order and replacement", () => {
     "social",
     "language",
     "theme",
+    "contact",
     "privacy",
     "terms",
   ]);
@@ -71,6 +72,7 @@ test("items are grouped by user purpose", () => {
     "settings",
     "information",
     "information",
+    "information",
   ]);
   expect(
     compose({ items: "social rss google share terms" }, []).map((e) => [
@@ -89,15 +91,15 @@ test("items are grouped by user purpose", () => {
 test("unkeyed items are included by default but excluded by explicit selection", () => {
   const plain = { getAttribute: () => null };
   const custom = {
-    getAttribute: (key) => (key === "data-key" ? "contact" : null),
+    getAttribute: (key) => (key === "data-key" ? "help" : null),
   };
   const entries = compose({}, [plain, custom]);
   expect(entries.slice(-2)).toEqual([
-    { id: null, node: plain, group: "settings" },
-    { id: "contact", node: custom, group: "settings" },
+    { id: null, node: plain, group: "custom" },
+    { id: "help", node: custom, group: "custom" },
   ]);
-  expect(compose({ items: "contact" }, [plain, custom])).toEqual([
-    { id: "contact", node: custom, group: "settings" },
+  expect(compose({ items: "help" }, [plain, custom])).toEqual([
+    { id: "help", node: custom, group: "custom" },
   ]);
 });
 
@@ -106,8 +108,8 @@ test("custom keys keep first occurrence, original order and group", () => {
     getAttribute: (key) =>
       key === "data-key" ? id : key === "slot" ? slot : null,
   });
-  const first = item("contact"),
-    duplicate = item("contact"),
+  const first = item("help"),
+    duplicate = item("help"),
     invalid = item("bad key"),
     plain = item(null),
     secondPlain = item(null),
@@ -131,14 +133,14 @@ test("custom keys keep first occurrence, original order and group", () => {
     group: "actions",
   });
   expect(
-    compose({ items: "contact privacy bad unknown" }, [
+    compose({ items: "help privacy bad unknown" }, [
       first,
       duplicate,
       invalid,
       replacement,
     ]),
   ).toEqual([
-    { id: "contact", node: first, group: "settings" },
+    { id: "help", node: first, group: "custom" },
     { id: "privacy", node: replacement, group: "actions" },
   ]);
 });
@@ -245,4 +247,35 @@ test("supplemented current language uses its own display name", () => {
   expect(
     languageItems(doc, [alternate]).find((item) => item.current).name,
   ).toBe("日本語");
+});
+
+test("contact uses one valid URL from the unambiguous publisher", () => {
+  const publisher = {
+    "@type": "Organization",
+    contactPoint: [
+      { "@type": "ContactPoint", url: "/contact/" },
+      { "@type": "ContactPoint", url: "https://example.com/contact/" },
+      { "@type": "ContactPoint", url: "javascript:alert(1)" },
+    ],
+  };
+  const nodes = [{ "@type": "WebSite", publisher }];
+  const doc = {
+    URL: "https://example.com/",
+    baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] },
+  };
+  expect(discoverContact(doc)).toBe("https://example.com/contact/");
+  publisher.contactPoint.push({ "@type": "ContactPoint", url: "/support/" });
+  expect(discoverContact(doc)).toBeNull();
+  publisher.contactPoint.pop();
+  nodes.push({ "@type": "WebSite", publisher: { "@type": "Person" } });
+  expect(discoverContact(doc)).toBeNull();
+});
+test("contact override inherits information and new custom items have their own group", () => {
+  const item = (id) => ({ getAttribute: (key) => key === "data-key" ? id : null });
+  const contact = item("contact"), help = item("help");
+  expect(compose({ items: "help contact" }, [contact, help])).toEqual([
+    { id: "help", node: help, group: "custom" },
+    { id: "contact", node: contact, group: "information" },
+  ]);
 });

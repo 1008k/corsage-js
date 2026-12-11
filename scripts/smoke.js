@@ -347,6 +347,21 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelectorAll("[part~=theme-option]").length === 3');
+  // The public item parts allow hiding a complete control, not just its icon.
+  await view.evaluate(`(() => {
+    const style = document.createElement("style");
+    style.id = "item-part-test";
+    style.textContent = "#corsage-js::part(item-copy), #corsage-js::part(item-theme) { display: none; }";
+    document.head.append(style);
+  })()`);
+  assert.equal(
+    await view.evaluate(`["copy", "theme"].every(id => {
+      const node = ${root}.querySelector("[part~=item-" + id + "]");
+      return node && getComputedStyle(node).display === "none";
+    })`),
+    true,
+  );
+  await view.evaluate('document.querySelector("#item-part-test").remove()');
   assert.equal(
     await view.evaluate(
       root +
@@ -581,6 +596,12 @@ try {
   assert.equal(
     await view.evaluate(
       'document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')',
+    ),
+    true,
+  );
+  assert.equal(
+    await view.evaluate(
+      `document.querySelector('#item-options button[data-move="1"]') === null`,
     ),
     true,
   );

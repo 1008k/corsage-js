@@ -67,18 +67,18 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   close.append(icon("close"));
   close.addEventListener("click", () => dialog.close());
   const groups = new Map();
-  for (const [id, name, heading] of [
+  for (const [id, name, icons] of [
     ["actions", t("共有", "Share"), true],
     ["follow", t("フォロー", "Follow"), true],
     ["settings", t("設定", "Settings"), false],
+    ["custom", t("独自項目", "Custom items"), false],
     ["information", t("サイト情報", "Site information"), false],
   ]) {
     const section = el("div", id);
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);
     const content = el("div");
-    content.className = heading ? "icon-list" : "row-list";
-    if (heading) section.append(el("div", "group-label", name));
+    content.className = icons ? "icon-list" : "row-list";
     section.append(content);
     groups.set(id, { section, content });
   }
@@ -91,7 +91,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     if (dialog.open && dialog.isConnected) status.textContent = text;
   };
   const row = (name, id) => {
-    const n = el("div", "item");
+    const n = el("div", "item item-" + id);
     n.className = "item";
     const label = el("span", null, name);
     if (id) label.prepend(icon(id));
@@ -99,7 +99,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return n;
   };
   function link(name, url, id, part = "action", visible = name, shape) {
-    const a = el("a", part);
+    const a = el("a", part + " item-" + id);
     a.href = url;
     a.setAttribute("aria-label", name);
     a.title = name;
@@ -115,7 +115,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return a;
   }
   function button(name, id, fn, visible = name) {
-    const b = el("button", "action");
+    const b = el("button", "action item-" + id);
     b.type = "button";
     b.title = name;
     b.setAttribute("aria-label", name);
@@ -132,6 +132,9 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     document.querySelector(
       'head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]',
     );
+  const contactCandidate = enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
+  let metadata;
+  const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
     enabled("rss") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
@@ -157,8 +160,8 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     n.append(select);
     return n;
   }
-  function loading(name) {
-    const placeholder = el("span", "deferred");
+  function loading(name, id) {
+    const placeholder = el("span", "deferred item-" + id);
     placeholder.className = "deferred";
     placeholder.setAttribute("role", "status");
     const text = el("span", null, name);
@@ -291,31 +294,31 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     },
     social: () => {
       if (!socialCandidate) return null;
-      const placeholder = loading(t("SNS読み込み中…", "Loading social links…"));
+      const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
-          const module = await loadSocial();
+          const { module, publishers } = await loadMetadata();
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
             ...module
-              .discoverSocial(document)
-              .map((s) =>
-                link(
+              .discoverSocial(document, publishers)
+              .map((s) => {
+                const a = link(
                   s.name,
                   s.url,
                   s.id,
                   "action",
                   true,
                   module.brandPath(s.id),
-                ),
-              ),
+                );
+                a.part.add("item-social");
+                return a;
+              }),
           );
-        } catch {
+        } catch (error) {
+          console.warn("CorsageJS: social links could not load", error);
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.remove();
-          notify(
-            t("SNSを読み込めませんでした。", "Social links could not load."),
-          );
         }
         refreshGroups();
       });
@@ -329,7 +332,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     },
     theme: () => {
       if (!theme) return null;
-      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"));
+      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "theme");
       jobs.push(async () => {
         const controller = await theme;
         if (!dialog.isConnected || !dialog.open) return;
@@ -375,6 +378,25 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         update();
         n.append(choices);
         placeholder.replaceWith(n);
+        refreshGroups();
+      });
+      return placeholder;
+    },
+    contact: () => {
+      if (!contactCandidate) return null;
+      const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
+      jobs.push(async () => {
+        try {
+          const { module, publishers } = await loadMetadata();
+          if (!dialog.isConnected || !dialog.open) return;
+          const url = module.discoverContact(document, publishers);
+          if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
+          else placeholder.remove();
+        } catch (error) {
+          console.warn("CorsageJS: contact link could not load", error);
+          if (!dialog.isConnected || !dialog.open) return;
+          placeholder.remove();
+        }
         refreshGroups();
       });
       return placeholder;

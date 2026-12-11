@@ -47,6 +47,7 @@ export const groups = {
   social: "follow",
   language: "settings",
   theme: "settings",
+  contact: "information",
   privacy: "information",
   terms: "information",
 };
@@ -59,7 +60,7 @@ export function compose(options, children) {
         ? "actions"
         : Object.hasOwn(groups, id)
           ? groups[id]
-          : "settings",
+          : "custom",
   });
   const entries = new Map(Object.keys(groups).map((id) => [id, entry(id)]));
   for (const node of children) {
