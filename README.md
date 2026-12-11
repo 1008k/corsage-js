@@ -40,18 +40,22 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 既存のHTMLメタデータから利用可能な機能を表示する。以下の例はサイトに不足しているメタデータを補う際に利用する。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
 
-| 機能 | ID | 表示条件・設定 |
-| --- | --- | --- |
-| 共有 | `share` | Web Share APIでタイトルとcanonical URL（なければ現在のURL）を共有できる環境 |
-| URLコピー | `copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
-| Googleのお気に入り | `google` | 公開ホスト名からリンクを生成 |
-| RSS / Atom | `rss` | `link[rel=alternate]` とフィードのMIME type |
-| SNSフォロー | `social` | `meta` の `twitter:site` / `article:publisher`、`link` / `a` の `rel="me"`、運営主体のJSON-LD `sameAs` |
-| 言語切替 | `language` | `link[rel=alternate][hreflang]` に他言語のURL |
-| 外観切替 | `theme` | 対応するサイトの切替方式を `data-theme` で明示 |
-| お問い合わせ | `contact` | 運営主体のJSON-LD `contactPoint.url` |
-| プライバシーポリシー | `privacy` | `link` / `a` の `rel="privacy-policy"` |
-| 利用規約 | `terms` | `link` / `a` の `rel="terms-of-service"` |
+| グループ | 機能 | `data-items` ID | Shadow Part | 検出元・有効条件 |
+| --- | --- | --- | --- | --- |
+| Share | 共有 | `share` | `item-share` | Web Share API、canonical URL（なければ現在のURL）、ページタイトル |
+| Share | URLコピー | `copy` | `item-copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
+| Follow | Googleのお気に入り | `google` | `item-google` | 公開ホスト名 |
+| Follow | RSS / Atom | `rss` | `item-rss` | `link[rel=alternate]` とフィードのMIME type |
+| Follow | SNSフォロー | `social` | `item-social` | `twitter:site`、`article:publisher`、`rel="me"`、運営主体のJSON-LD `sameAs` |
+| Settings | 言語切替 | `language` | `item-language` | `link[rel=alternate][hreflang]` に他言語のURL |
+| Settings | 外観切替 | `theme` | `item-theme` | 対応するサイトの切替方式を `data-theme` で明示 |
+| Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
+| Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
+| Information | 利用規約 | `terms` | `item-terms` | `link` / `a` の `rel="terms-of-service"` |
+
+グループ順はShare → Follow → Settings → Custom → Information。Customは `data-custom` で追加した独自HTMLの領域で、標準IDを置き換える項目は元のグループを継承する（`slot="actions"` の指定を優先）。独自HTML自体は通常のCSSで調整できる。
+
+Shadow Partは `#corsage-js::part(item-google)` のように指定する。グループ全体のPartは順に `actions`、`follow`、`settings`、`custom`、`information`。共通のPartとCSS変数は[デザイン仕様](DESIGN.md)を参照。
 
 ### 共有・URLコピー
 
@@ -115,21 +119,21 @@ body内の既存プロフィールリンクに `rel="me"` を追加する方法�
 
 対応するプロフィールURLの例:
 
-| サービス | URL形式の例 |
-| --- | --- |
-| X | `https://x.com/example` |
-| Facebook | `https://www.facebook.com/example` |
-| Instagram | `https://www.instagram.com/example/` |
-| Pinterest | `https://www.pinterest.com/example/` |
-| YouTube | `https://www.youtube.com/@example` |
-| Threads | `https://www.threads.com/@example` |
-| Bluesky | `https://bsky.app/profile/example.com` |
-| LinkedIn | `https://www.linkedin.com/company/example/` |
-| GitHub | `https://github.com/example` |
-| TikTok | `https://www.tiktok.com/@example` |
-| LINE公式アカウント | `https://line.me/R/ti/p/@example` |
+| サービス | Shadow Part | URL形式の例 |
+| --- | --- | --- |
+| X | `item-x` | `https://x.com/example` |
+| Facebook | `item-facebook` | `https://www.facebook.com/example` |
+| Instagram | `item-instagram` | `https://www.instagram.com/example/` |
+| Pinterest | `item-pinterest` | `https://www.pinterest.com/example/` |
+| YouTube | `item-youtube` | `https://www.youtube.com/@example` |
+| Threads | `item-threads` | `https://www.threads.com/@example` |
+| Bluesky | `item-bluesky` | `https://bsky.app/profile/example.com` |
+| LinkedIn | `item-linkedin` | `https://www.linkedin.com/company/example/` |
+| GitHub | `item-github` | `https://github.com/example` |
+| TikTok | `item-tiktok` | `https://www.tiktok.com/@example` |
+| LINE公式アカウント | `item-line` | `https://line.me/R/ti/p/@example` |
 
-Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンクとして表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
+各サービスは `data-items="social"` に含まれる。サービス別のShadow Partに加え、全SNS共通の `item-social` を持つ。Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンク（`item-link`）として表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
 
 検出順はtwitter:site、article:publisher、rel=me、sameAs。正規化した同一プロフィールは重複表示せず、異なるアカウントは保持する。有効な候補がなければ非表示とする。
 
