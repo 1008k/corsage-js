@@ -212,7 +212,7 @@ data-themeはページ全体の設定であり、scriptにのみ指定する。�
 
 基準は[CSS Nestingの緩和構文](https://developer.chrome.com/blog/css-nesting-relaxed-syntax-update)と、[手動slot割り当て](https://developer.mozilla.org/en-US/docs/Web/API/HTMLSlotElement/assign)、Constructable Stylesheets、ネイティブdialogなどの使用機能による。上記は設計目標であり、最低バージョンでの動作確認済みを意味しない。WebViewやその他のブラウザは個別保証しない。
 
-必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。現時点ではPolyfillや旧ブラウザ向け別ビルドを提供しない。最低対応環境の変更は明示する。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
+必須機能は起動時に可能な範囲で検出し、非対応環境では入口を生成しない。UA文字列でバージョンを判定しない。本体はモダンなWeb標準を前提とし、互換性のために軽量性・単純さを損なうPolyfillや互換処理を追加しない。追加の互換性対応が必要になった場合は、利用者が任意に読み込む独立した補助スクリプトなど、本体への負荷を増やさない方法を優先して検討する。ブラウザのセキュリティ制約を回避することは目的としない。現時点ではPolyfillや旧ブラウザ向け別ビルド、互換性拡張を提供しない。最低対応環境の変更は明示する。共有・コピーなど任意APIは個別に利用可否を判定し、コピーには手動操作の代替を用意する。Clipboard APIとWeb Share APIには安全なコンテキストなど各APIの利用条件がある。
 
 ## 6. 受け入れ条件
 
