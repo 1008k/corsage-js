@@ -321,6 +321,17 @@ CSS変数とShadow Partsで、自動生成される `#corsage-js` の外観を�
 }
 ```
 
+個別の標準項目を非表示にするには、項目全体のShadow Partを指定する。例えばGoogleのお気に入りとGitHubを表示しない場合:
+
+```css
+#corsage-js::part(item-google),
+#corsage-js::part(item-github) {
+  display: none;
+}
+```
+
+SNS全体は `item-social`、グループ全体は `follow` などで指定できる。CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。グループ内の全項目を隠しても見出しや区切り線、空状態は自動調整されないため、必要ならグループも非表示にする。処理自体を除外する場合は `data-items` を使う。
+
 利用できるCSS変数・パーツは[デザイン仕様](DESIGN.md)を参照。
 
 ## AIエージェントで導入

@@ -92,7 +92,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     if (dialog.open && dialog.isConnected) status.textContent = text;
   };
   const row = (name, id) => {
-    const n = el("div", "item");
+    const n = el("div", "item item-" + id);
     n.className = "item";
     const label = el("span", null, name);
     if (id) label.prepend(icon(id));
@@ -100,7 +100,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return n;
   };
   function link(name, url, id, part = "action", visible = name, shape) {
-    const a = el("a", part);
+    const a = el("a", part + " item-" + id);
     a.href = url;
     a.setAttribute("aria-label", name);
     a.title = name;
@@ -116,7 +116,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return a;
   }
   function button(name, id, fn, visible = name) {
-    const b = el("button", "action");
+    const b = el("button", "action item-" + id);
     b.type = "button";
     b.title = name;
     b.setAttribute("aria-label", name);
@@ -161,8 +161,8 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     n.append(select);
     return n;
   }
-  function loading(name) {
-    const placeholder = el("span", "deferred");
+  function loading(name, id) {
+    const placeholder = el("span", "deferred item-" + id);
     placeholder.className = "deferred";
     placeholder.setAttribute("role", "status");
     const text = el("span", null, name);
@@ -295,7 +295,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     },
     social: () => {
       if (!socialCandidate) return null;
-      const placeholder = loading(t("SNS読み込み中…", "Loading social links…"));
+      const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
@@ -303,16 +303,18 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           placeholder.replaceWith(
             ...module
               .discoverSocial(document, publishers)
-              .map((s) =>
-                link(
+              .map((s) => {
+                const a = link(
                   s.name,
                   s.url,
                   s.id,
                   "action",
                   true,
                   module.brandPath(s.id),
-                ),
-              ),
+                );
+                a.part.add("item-social");
+                return a;
+              }),
           );
         } catch (error) {
           console.warn("CorsageJS: social links could not load", error);
@@ -331,7 +333,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     },
     theme: () => {
       if (!theme) return null;
-      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"));
+      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "theme");
       jobs.push(async () => {
         const controller = await theme;
         if (!dialog.isConnected || !dialog.open) return;
@@ -383,7 +385,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     },
     contact: () => {
       if (!contactCandidate) return null;
-      const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"));
+      const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();

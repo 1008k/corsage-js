@@ -60,7 +60,8 @@
 | settings | 設定領域 |
 | custom | 独自項目領域 |
 | information | サイト情報領域 |
-| item | 個別の標準設定行 |
+| item | 個別の標準設定行・サイト情報リンク |
+| item-<id> | 標準項目全体（例: item-google、item-rss、item-language）。SNSはitem-socialに加え、サービス別のitem-githubなども付与 |
 | select | 言語のネイティブ選択欄 |
 | theme-option | 外観の選択肢 |
 | theme-selected | 選択中の外観 |
@@ -68,7 +69,7 @@
 | icon | 標準アイコン共通 |
 | icon-<id> | 個別アイコン（例: icon-instagram、icon-share） |
 
-各標準SVGにはiconと対応するicon-IDのPartを付け、CSSから共通・個別に色やサイズを変更できるようにする。
+各標準SVGにはiconと対応するicon-IDのPartを付け、CSSから共通・個別に色やサイズを変更できるようにする。標準項目のルート要素にはitem-IDを付け、遅延項目の読み込み表示にも対応する機能IDを付ける。SNSのサービス別IDは対応アイコンと同じ（未対応サービスの汎用リンクはitem-link）。CSSによる非表示は表示だけを制御し、検出・取得・外観設定の復元を停止しない。すべての項目をCSSで隠したグループの見出し・区切り線や空状態は自動調整しない。
 
 独自HTMLはlight DOM側の通常のCSSでも調整できる。Shadow DOMの内部クラス名や階層は公開インターフェースとしない。
 
