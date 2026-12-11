@@ -39,7 +39,7 @@
 | `--corsage-border-radius` | 角丸 |
 | `--corsage-shadow` | 影 |
 | `--corsage-icon-size` | アイコンサイズ |
-| `--corsage-gap` | 行形式の項目間隔・区切りのあるグループの上下余白 |
+| `--corsage-gap` | 行形式の項目間隔・共有グループの下余白・区切りのあるグループの上下余白（既定0.75rem） |
 | `--corsage-offset` | 自動配置時の余白 |
 | `--corsage-backdrop` | モーダル背景色 |
 | `--corsage-animation-duration` | 表示時のフェードイン時間（既定150ms、0sで無効） |

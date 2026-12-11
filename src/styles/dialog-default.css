@@ -7,9 +7,12 @@
   box-shadow: var(--corsage-shadow, 0 10px 40px #0003);
   padding: 1rem;
 }
+[part~="actions"] {
+  padding-block-end: var(--corsage-gap, 0.75rem);
+}
 [part~="separated"] {
   border-top: 1px solid var(--corsage-border-color, GrayText);
-  padding-block: var(--corsage-gap, 0.5rem);
+  padding-block: var(--corsage-gap, 0.75rem);
 }
 [part~="action"],
 [part~="close"],

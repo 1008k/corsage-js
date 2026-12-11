@@ -61,7 +61,7 @@ const styleExamples = [
     "Shadow (dialog default; trigger uses 0 2px 10px #0002)",
   ],
   ["icon-size", "1.25rem", "標準アイコンのサイズ", "Standard icon size"],
-  ["gap", ".5rem", "グループ内の項目間隔", "Spacing within groups"],
+  ["gap", ".75rem", "行間隔・グループの余白", "Row spacing and group padding"],
   [
     "offset",
     "1rem",
