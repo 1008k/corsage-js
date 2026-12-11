@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Simplify the dialog layout with tighter icon spacing, no visible group headings, and adjustable section padding. The `group-label` Shadow Part is removed; accessible group names remain.
 - Customize or hide individual standard items and social services through new Shadow Parts.
 - Hide optional features that fail to load or resolve, logging diagnostics to the developer console instead of displaying an error in the dialog.
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.

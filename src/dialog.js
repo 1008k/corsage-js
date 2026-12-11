@@ -67,7 +67,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   close.append(icon("close"));
   close.addEventListener("click", () => dialog.close());
   const groups = new Map();
-  for (const [id, name, heading] of [
+  for (const [id, name, icons] of [
     ["actions", t("共有", "Share"), true],
     ["follow", t("フォロー", "Follow"), true],
     ["settings", t("設定", "Settings"), false],
@@ -78,8 +78,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);
     const content = el("div");
-    content.className = heading ? "icon-list" : "row-list";
-    if (heading) section.append(el("div", "group-label", name));
+    content.className = icons ? "icon-list" : "row-list";
     section.append(content);
     groups.set(id, { section, content });
   }

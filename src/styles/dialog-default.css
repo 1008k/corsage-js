@@ -9,7 +9,7 @@
 }
 [part~="separated"] {
   border-top: 1px solid var(--corsage-border-color, GrayText);
-  padding-block: 0.5rem;
+  padding-block: var(--corsage-gap, 0.5rem);
 }
 [part~="action"],
 [part~="close"],
@@ -19,11 +19,6 @@
   border: 0;
   border-radius: 0.4rem;
   text-decoration: none;
-}
-[part~="group-label"] {
-  font-size: 0.85em;
-  font-weight: 600;
-  margin-bottom: 0.35rem;
 }
 [part~="action"] {
   padding: 0.35rem 0.5rem;
