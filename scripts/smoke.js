@@ -828,6 +828,29 @@ try {
   await until(
     'document.querySelector("#preview").contentDocument.title === "CorsageJS preview" && !document.querySelector("#open-preview").disabled',
   );
+  await view.evaluate(`(() => {
+    document.querySelector("#reset-integration").click();
+    document.querySelector("#use-config").click();
+    const url = document.querySelector("#config-url");
+    url.value = "https://example.com/settings/corsage.json";
+    url.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#config-json").value = JSON.stringify({
+      placement: "top-left", include: "copy contact", contact: "./contact"
+    });
+    document.querySelector("#apply-config").click();
+  })()`);
+  const sharedHost = 'document.querySelector("#preview").contentDocument.querySelector("#corsage-js")';
+  await until(sharedHost + '?.getAttribute("data-corsage-js-position") === "top-left" && !document.querySelector("#open-preview").disabled');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="https://example.com/settings/corsage.json"\')'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until(sharedHost + '?.shadowRoot?.querySelector("[part~=item-contact]")?.href === "https://example.com/settings/contact"');
+  await view.evaluate('document.querySelector("#override-placement").click()');
+  await until(sharedHost + '?.getAttribute("data-corsage-js-position") === "bottom-right" && !document.querySelector("#open-preview").disabled');
+  await view.evaluate('document.querySelector("#generate-config").click()');
+  assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).placement'), "bottom-right");
+  assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).contact'), "./contact");
+  await view.evaluate('document.querySelector("#config-json").value = "[]"; document.querySelector("#apply-config").click()');
+  assert.equal(await view.evaluate('document.querySelector("#config-status").textContent.length > 0'), true);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
