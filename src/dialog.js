@@ -304,10 +304,16 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
-          const [{ module, publishers }, value] = await Promise.all([
-            loadMetadata(),
-            configured("social"),
-          ]);
+          // A configured empty list does not need the social module.
+          const value = await configured("social");
+          if (!dialog.isConnected || !dialog.open) return;
+          if (value === null || (Array.isArray(value) && !value.length) ||
+              (value === undefined && !socialCandidate)) {
+            placeholder.remove();
+            refreshGroups();
+            return;
+          }
+          const { module, publishers } = await loadMetadata();
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
             ...module
@@ -398,6 +404,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       jobs.push(async () => {
         try {
           let url = await configured("contact");
+          if (!dialog.isConnected || !dialog.open) return;
           if (url === undefined && contactCandidate) {
             const { module, publishers } = await loadMetadata();
             url = module.discoverContact(document, publishers);

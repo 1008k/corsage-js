@@ -826,6 +826,25 @@ try {
   await until(
     'document.querySelector("#preview").contentDocument.title === "CorsageJS preview" && !document.querySelector("#open-preview").disabled',
   );
+  await view.navigate(new URL("/demo/preview.html?config", server.url).href);
+  await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), false);
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-terms]") === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-x]") === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-contact]").href'), new URL("/demo/preview.html#contact", server.url).href);
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until("!" + root + '?.querySelector("dialog")');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelectorAll("[part~=item-social]").length === 2');
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
+  await view.navigate(new URL("/demo/preview.html?config&items=copy", server.url).href);
+  await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), false);
   console.log("Browser smoke test passed");
 } finally {
   view?.close();

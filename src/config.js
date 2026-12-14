@@ -19,7 +19,9 @@ export function loadConfig(value, base) {
         const data = await response.json();
         if (!data || typeof data !== "object" || Array.isArray(data))
           throw new Error("Invalid configuration");
-        return { data, base: response.url || url.href };
+        const base = httpUrl(response.url || url.href);
+        if (!base) throw new Error("Invalid configuration URL");
+        return { data, base: base.href };
       } catch (error) {
         requests.delete(url.href);
         console.warn("CorsageJS: configuration could not load", error);
@@ -34,6 +36,7 @@ export function loadConfig(value, base) {
 }
 
 export function configValue(config, id) {
+  if (!["social", "contact", "privacy", "terms"].includes(id)) return undefined;
   if (!config || !Object.hasOwn(config.data, id)) return undefined;
   const value = config.data[id];
   if (value === null) return null;

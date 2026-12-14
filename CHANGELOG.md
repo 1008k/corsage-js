@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - Share operator profiles and site information across websites through an optional external JSON configuration.
 

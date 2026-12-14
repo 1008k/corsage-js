@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { configValue } from "../src/config.js";
+import { configValue, loadConfig } from "../src/config.js";
 import { discoverSocial } from "../src/social.js";
 
 test("configuration resolves URLs and distinguishes missing, invalid and disabled values", () => {
@@ -26,4 +26,45 @@ test("configured social profiles replace metadata and reuse profile classificati
   expect(profiles.map((profile) => profile.id)).toEqual(["github", "link"]);
   expect(discoverSocial(doc, [], [])).toEqual([]);
   expect(discoverSocial(doc, [], null)).toEqual([]);
+});
+
+test("invalid configured profiles fall back to metadata", () => {
+  const doc = {
+    baseURI: "https://example.com",
+    head: { querySelectorAll: () => [] },
+    querySelectorAll: () => [{ getAttribute: () => "https://github.com/fallback" }],
+  };
+  expect(discoverSocial(doc, [], ["https://github.com/example/repo"])).toEqual([
+    { id: "github", name: "GitHub", url: "https://github.com/fallback" },
+  ]);
+  expect(configValue({ base: doc.baseURI, data: { unknown: "/path", social: [42, "javascript:alert(1)"] } }, "unknown")).toBeUndefined();
+  expect(configValue({ base: doc.baseURI, data: { social: [42, "javascript:alert(1)"] } }, "social")).toBeUndefined();
+});
+
+test("configuration shares requests, retries failures and resolves against the final URL", async () => {
+  let calls = 0;
+  const server = Bun.serve({
+    port: 0,
+    fetch(request) {
+      const path = new URL(request.url).pathname;
+      if (path === "/config") {
+        calls++;
+        if (calls === 1) return new Response("Unavailable", { status: 503 });
+        return Response.redirect(new URL("/nested/profile.json", request.url), 302);
+      }
+      return Response.json({ contact: "./contact" });
+    },
+  });
+  try {
+    const url = new URL("/config", server.url).href;
+    expect(await loadConfig(url)).toBeNull();
+    const first = loadConfig(url);
+    expect(loadConfig(url)).toBe(first);
+    const config = await first;
+    expect(configValue(config, "contact")).toBe(new URL("/nested/contact", server.url).href);
+    expect(await loadConfig(url)).toBe(config);
+    expect(calls).toBe(2);
+  } finally {
+    server.stop(true);
+  }
 });
