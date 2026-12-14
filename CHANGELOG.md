@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Limit generic social link widths and truncate long host labels without changing their accessible names.
+
 ## 0.3.0
 
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.
