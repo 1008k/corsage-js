@@ -20,20 +20,20 @@ test("Google local host exclusion", () => {
   expect(googleUrl("example.com")).toContain("q=example.com");
 });
 test("composition respects explicit selection, order and replacement", () => {
-  const node = { getAttribute: (key) => (key === "data-key" ? "copy" : null) };
-  expect(compose({ items: "copy copy unknown share" }, [node])).toEqual([
+  const node = { getAttribute: (key) => (key === "data-item" ? "copy" : null) };
+  expect(compose({ include: "copy copy unknown share" }, [node])).toEqual([
     { id: "copy", node, group: "actions" },
     { id: "share", node: undefined, group: "actions" },
   ]);
-  expect(compose({ items: "" }, [node])).toEqual([]);
+  expect(compose({ include: "" }, [node])).toEqual([]);
   expect(compose({}, [node]).map((e) => e.id)).toEqual([
     "share",
     "copy",
     "google",
-    "rss",
+    "feed",
     "social",
     "language",
-    "theme",
+    "color-mode",
     "contact",
     "privacy",
     "terms",
@@ -75,13 +75,13 @@ test("items are grouped by user purpose", () => {
     "information",
   ]);
   expect(
-    compose({ items: "social rss google share terms" }, []).map((e) => [
+    compose({ include: "social feed google share terms" }, []).map((e) => [
       e.id,
       e.group,
     ]),
   ).toEqual([
     ["social", "follow"],
-    ["rss", "follow"],
+    ["feed", "follow"],
     ["google", "follow"],
     ["share", "actions"],
     ["terms", "information"],
@@ -91,14 +91,14 @@ test("items are grouped by user purpose", () => {
 test("unkeyed items are included by default but excluded by explicit selection", () => {
   const plain = { getAttribute: () => null };
   const custom = {
-    getAttribute: (key) => (key === "data-key" ? "help" : null),
+    getAttribute: (key) => (key === "data-item" ? "help" : null),
   };
   const entries = compose({}, [plain, custom]);
   expect(entries.slice(-2)).toEqual([
     { id: null, node: plain, group: "custom" },
     { id: "help", node: custom, group: "custom" },
   ]);
-  expect(compose({ items: "help" }, [plain, custom])).toEqual([
+  expect(compose({ include: "help" }, [plain, custom])).toEqual([
     { id: "help", node: custom, group: "custom" },
   ]);
 });
@@ -106,7 +106,7 @@ test("unkeyed items are included by default but excluded by explicit selection",
 test("custom keys keep first occurrence, original order and group", () => {
   const item = (id, slot = null) => ({
     getAttribute: (key) =>
-      key === "data-key" ? id : key === "slot" ? slot : null,
+      key === "data-item" ? id : key === "slot" ? slot : null,
   });
   const first = item("help"),
     duplicate = item("help"),
@@ -133,7 +133,7 @@ test("custom keys keep first occurrence, original order and group", () => {
     group: "actions",
   });
   expect(
-    compose({ items: "help privacy bad unknown" }, [
+    compose({ include: "help privacy bad unknown" }, [
       first,
       duplicate,
       invalid,
@@ -272,9 +272,9 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
   expect(discoverContact(doc)).toBeNull();
 });
 test("contact override inherits information and new custom items have their own group", () => {
-  const item = (id) => ({ getAttribute: (key) => key === "data-key" ? id : null });
+  const item = (id) => ({ getAttribute: (key) => key === "data-item" ? id : null });
   const contact = item("contact"), help = item("help");
-  expect(compose({ items: "help contact" }, [contact, help])).toEqual([
+  expect(compose({ include: "help contact" }, [contact, help])).toEqual([
     { id: "help", node: help, group: "custom" },
     { id: "contact", node: contact, group: "information" },
   ]);

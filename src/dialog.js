@@ -136,7 +136,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   let metadata;
   const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
-    enabled("rss") || enabled("language") ? links(document, "alternate") : [];
+    enabled("feed") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
     const n = row(name, id),
       select = el("select", "select");
@@ -270,7 +270,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           )
         : null;
     },
-    rss: () => {
+    feed: () => {
       const item = feedItem(document, alternates);
       if (!item) return null;
       const data = { url: item.url };
@@ -279,7 +279,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         : t("フィードURLをコピー", "Copy feed URL");
       return copyAction(
         name,
-        "rss",
+        "feed",
         async () => {
           if (
             canShareData(data, navigator) &&
@@ -332,9 +332,9 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         ? selectList(t("言語", "Language"), "language", items)
         : null;
     },
-    theme: () => {
+    "color-mode": () => {
       if (!theme) return null;
-      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "theme");
+      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "color-mode");
       jobs.push(async () => {
         const controller = await theme;
         if (!dialog.isConnected || !dialog.open) return;
@@ -343,7 +343,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           refreshGroups();
           return;
         }
-        const n = row(t("外観", "Appearance"), "theme"),
+        const n = row(t("外観", "Appearance"), "color-mode"),
           choices = el("div");
         choices.className = "theme-choices";
         choices.setAttribute("role", "group");

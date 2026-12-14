@@ -70,11 +70,11 @@ test("HTML attributes override shared defaults, including explicit empty values"
   const config = {
     base: "https://example.com/config.json",
     data: {
-      items: "social contact theme",
-      theme: "color-scheme",
-      position: "top-left",
+      include: "social contact color-mode",
+      "theme-color-mode": "color-scheme",
+      placement: "top-left",
       trigger: "#ignored",
-      target: "#target",
+      "placement-target": "#target",
       custom: "#custom",
       social: [],
       contact: "/contact",
@@ -82,22 +82,22 @@ test("HTML attributes override shared defaults, including explicit empty values"
       unknown: true,
     },
   };
-  expect(mergeSettings({ items: "", theme: "", position: "bottom-left", target: "", custom: "" }, config)).toEqual({
-    items: "",
-    theme: "",
-    position: "bottom-left",
+  expect(mergeSettings({ include: "", themeColorMode: "", placement: "bottom-left", placementTarget: "", custom: "" }, config)).toEqual({
+    include: "",
+    "theme-color-mode": "",
+    placement: "bottom-left",
     social: [],
     contact: "https://example.com/contact",
   });
   expect(mergeSettings({}, config)).toEqual({
-    items: "social contact theme",
-    theme: "color-scheme",
-    position: "top-left",
-    target: "#target",
+    include: "social contact color-mode",
+    "theme-color-mode": "color-scheme",
+    placement: "top-left",
+    "placement-target": "#target",
     custom: "#custom",
     social: [],
     contact: "https://example.com/contact",
   });
-  expect(mergeSettings({ position: "top-right" }, null)).toEqual({ position: "top-right" });
-  expect(mergeSettings({}, { base: config.base, data: { items: [], theme: false } })).toEqual({});
+  expect(mergeSettings({ placement: "top-right" }, null)).toEqual({ placement: "top-right" });
+  expect(mergeSettings({}, { base: config.base, data: { include: [], "theme-color-mode": false } })).toEqual({});
 });

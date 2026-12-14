@@ -43,10 +43,10 @@ export const groups = {
   share: "actions",
   copy: "actions",
   google: "follow",
-  rss: "follow",
+  feed: "follow",
   social: "follow",
   language: "settings",
-  theme: "settings",
+  "color-mode": "settings",
   contact: "information",
   privacy: "information",
   terms: "information",
@@ -64,11 +64,11 @@ export function compose(options, children) {
   });
   const entries = new Map(Object.keys(groups).map((id) => [id, entry(id)]));
   for (const node of children) {
-    const id = node.getAttribute("data-key")?.trim() || null;
+    const id = node.getAttribute("data-item")?.trim() || null;
     if (id && (/\s/.test(id) || entries.get(id)?.node)) continue;
     entries.set(id ?? node, entry(id, node));
   }
-  const order = tokens(options.items);
+  const order = tokens(options.include);
   return order === null
     ? [...entries.values()]
     : order.filter((id) => entries.has(id)).map((id) => entries.get(id));

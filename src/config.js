@@ -28,11 +28,12 @@ export async function loadConfig(value, base) {
 
 export function mergeSettings(attributes, config) {
   const settings = {};
-  for (const key of ["items", "position", "theme", "target", "custom"]) {
-    if (Object.hasOwn(attributes, key)) settings[key] = attributes[key];
+  for (const key of ["include", "placement", "theme-color-mode", "placement-target", "custom"]) {
+    const attribute = key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    if (Object.hasOwn(attributes, attribute)) settings[key] = attributes[attribute];
     else if (typeof config?.data[key] === "string") settings[key] = config.data[key];
   }
-  for (const key of ["target", "custom"]) {
+  for (const key of ["placement-target", "custom"]) {
     if (settings[key] === "") delete settings[key];
   }
   for (const key of ["social", "contact", "privacy", "terms"]) {

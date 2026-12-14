@@ -216,19 +216,19 @@ import { loadConfig, mergeSettings } from "./config.js";
     }
     let target = document.body;
     let buttons, position, customNodes;
-    if (settings.position === "trigger") {
+    if (settings.placement === "trigger") {
       try {
-        buttons = [...document.querySelectorAll(settings.target || "")].filter(
+        buttons = [...document.querySelectorAll(settings["placement-target"] || "")].filter(
           (node) => node instanceof HTMLElement || node instanceof SVGElement,
         );
       } catch {}
       if (!buttons?.length) {
-        console.warn("CorsageJS: trigger position requires a valid data-target");
+        console.warn("CorsageJS: trigger position requires a valid data-placement-target");
         return;
       }
-    } else if (settings.position === "inline") {
+    } else if (settings.placement === "inline") {
       try {
-        target = document.querySelector(settings.target || "");
+        target = document.querySelector(settings["placement-target"] || "");
       } catch {
         target = null;
       }
@@ -237,7 +237,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         document.head.contains(target) ||
         target === document.documentElement
       ) {
-        console.warn("CorsageJS: inline position requires a valid data-target");
+        console.warn("CorsageJS: inline position requires a valid data-placement-target");
         return;
       }
     } else {
@@ -246,8 +246,8 @@ import { loadConfig, mergeSettings } from "./config.js";
         "bottom-left",
         "top-right",
         "top-left",
-      ].includes(settings.position)
-        ? settings.position
+      ].includes(settings.placement)
+        ? settings.placement
         : "bottom-right";
     }
     if (settings.custom !== undefined) {
@@ -275,19 +275,19 @@ import { loadConfig, mergeSettings } from "./config.js";
       }
     }
     const themeSelected =
-      (settings.items === undefined ||
-        settings.items.trim().split(/\s+/).includes("theme")) &&
+      (settings.include === undefined ||
+        settings.include.trim().split(/\s+/).includes("color-mode")) &&
       !customNodes?.some(
-        (node) => node.getAttribute("data-key")?.trim() === "theme",
+        (node) => node.getAttribute("data-item")?.trim() === "color-mode",
       );
     const themeValid =
       themeSelected &&
       /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
-        settings.theme || "",
+        settings["theme-color-mode"] || "",
       );
     theme = themeValid
       ? bounded(load("theme"))
-          .then((m) => m.createTheme(settings.theme))
+          .then((m) => m.createTheme(settings["theme-color-mode"]))
           .catch((error) => {
             console.warn("CorsageJS: appearance could not load", error);
             return null;
