@@ -191,8 +191,8 @@ const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const groups = [
   [t("共有"), ["share", "copy"]],
-  [t("フォロー"), ["google", "rss", "social"]],
-  [t("設定"), ["language", "theme"]],
+  [t("フォロー"), ["google", "feed", "social"]],
+  [t("設定"), ["language", "color-mode"]],
   [t("独自項目"), ["help"]],
   [t("サイト情報"), ["contact", "privacy", "terms"]],
 ];
@@ -217,24 +217,24 @@ function settings() {
   const params = new URLSearchParams();
   if (placement.value !== "bottom-right") {
     params.set("placement", placement.value);
-    attributes["data-position"] = placement.value;
+    attributes["data-placement"] = placement.value;
     if (placement.value === "inline")
-      attributes["data-target"] = "#site-header";
+      attributes["data-placement-target"] = "#site-header";
     else if (placement.value === "trigger")
-      attributes["data-target"] = ".site-menu";
+      attributes["data-placement-target"] = ".site-menu";
   }
   if (themeMode.value) {
-    attributes["data-theme"] = themeMode.value;
-    params.set("theme", themeMode.value);
+    attributes["data-theme-color-mode"] = themeMode.value;
+    params.set("theme-color-mode", themeMode.value);
   }
   if (useItems.checked) {
-    attributes["data-items"] = [
+    attributes["data-include"] = [
       ...itemOptions.querySelectorAll("input:checked"),
     ]
       .map((check) => check.dataset.item)
       .filter((id) => id !== "help" || hasCustomItem())
       .join(" ");
-    params.set("items", attributes["data-items"]);
+    params.set("include", attributes["data-include"]);
   }
   if (hasCustomItem()) {
     attributes["data-custom"] = "#site-utilities";
@@ -250,7 +250,7 @@ function renderIntegration() {
     .join("");
   const script = '<script src="/corsage.js" defer' + attrs + "></script>";
   const element = hasCustomItem()
-    ? '\n<div id="site-utilities" hidden>\n  <a data-key="help" href="#help">' +
+    ? '\n<div id="site-utilities" hidden>\n  <a data-item="help" href="#help">' +
       t("独自項目") +
       "</a>\n</div>"
     : "";
@@ -294,10 +294,10 @@ const labels = {
   share: t("共有"),
   copy: t("URLコピー"),
   google: t("Googleのお気に入り"),
-  rss: "RSS / Atom",
+  feed: "RSS / Atom",
   social: t("SNSフォロー"),
   language: t("言語切替"),
-  theme: t("外観切替"),
+  "color-mode": t("外観切替"),
   contact: t("お問い合わせ"),
   privacy: t("プライバシー"),
   terms: t("利用規約"),

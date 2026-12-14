@@ -105,12 +105,12 @@ try {
       doc.close();
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
-      script.dataset.theme = "attribute:data-theme";
+      script.dataset.themeColorMode = "attribute:data-theme";
       script.dataset.custom = "#utilities";
       const mode = ${JSON.stringify(invalid)};
-      script.dataset.position = mode === "custom" ? "inline" : mode.replace("-empty", "");
-      if (mode === "custom") script.dataset.target = "#utilities";
-      else if (!mode.endsWith("-empty")) script.dataset.target = "#missing";
+      script.dataset.placement = mode === "custom" ? "inline" : mode.replace("-empty", "");
+      if (mode === "custom") script.dataset.placementTarget = "#utilities";
+      else if (!mode.endsWith("-empty")) script.dataset.placementTarget = "#missing";
       script.onload = resolve;
       script.onerror = reject;
       doc.head.append(script);
@@ -141,13 +141,13 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html><body><div id="utilities" hidden><button data-key="theme">Custom</button></div></body></html>');
+      doc.write('<!doctype html><html><body><div id="utilities" hidden><button data-item="color-mode">Custom</button></div></body></html>');
       doc.close();
       doc.defaultView.localStorage.setItem("corsage-js:theme", JSON.stringify({ implementation: "attribute:data-theme", mode: "dark" }));
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
-      script.dataset.theme = "attribute:data-theme";
-      if (${JSON.stringify(mode)} === "excluded") script.dataset.items = "copy";
+      script.dataset.themeColorMode = "attribute:data-theme";
+      if (${JSON.stringify(mode)} === "excluded") script.dataset.include = "copy";
       else script.dataset.custom = "#utilities";
       script.onload = resolve;
       script.onerror = reject;
@@ -193,17 +193,17 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-key="privacy" id="keyed">Privacy</button></div></body></html>');
+      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed">Privacy</button></div></body></html>');
       doc.close();
       const button = doc.getElementById("plain");
       button.addEventListener("click", () => { button.textContent = "Clicked"; });
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
       script.dataset.custom = "#utilities";
-      script.dataset.position = ${JSON.stringify(placement)} === "fixed" ? "bottom-right" : ${JSON.stringify(placement)};
-      script.dataset.target = ${JSON.stringify(placement)} === "inline" ? "#mount" : ${JSON.stringify(placement)} === "trigger" ? "#external" : "#missing";
+      script.dataset.placement = ${JSON.stringify(placement)} === "fixed" ? "bottom-right" : ${JSON.stringify(placement)};
+      script.dataset.placementTarget = ${JSON.stringify(placement)} === "inline" ? "#mount" : ${JSON.stringify(placement)} === "trigger" ? "#external" : "#missing";
       if (${JSON.stringify(placement)} === "trigger") {
-        script.dataset.items = "privacy";
+        script.dataset.include = "privacy";
       }
       doc.head.append(script);
     })()`);
@@ -353,11 +353,11 @@ try {
   await view.evaluate(`(() => {
     const style = document.createElement("style");
     style.id = "item-part-test";
-    style.textContent = "#corsage-js::part(item-copy), #corsage-js::part(item-theme) { display: none; }";
+    style.textContent = "#corsage-js::part(item-copy), #corsage-js::part(item-color-mode) { display: none; }";
     document.head.append(style);
   })()`);
   assert.equal(
-    await view.evaluate(`["copy", "theme"].every(id => {
+    await view.evaluate(`["copy", "color-mode"].every(id => {
       const node = ${root}.querySelector("[part~=item-" + id + "]");
       return node && getComputedStyle(node).display === "none";
     })`),
@@ -379,7 +379,7 @@ try {
     true,
   );
   assert.equal(
-    await view.evaluate(root + '.querySelectorAll("[part~=icon-rss]").length'),
+    await view.evaluate(root + '.querySelectorAll("[part~=icon-feed]").length'),
     1,
   );
   const feedButton =
@@ -436,7 +436,7 @@ try {
   await view.evaluate(copyButton + ".click()");
   await until(copyButton + '.querySelector("[part~=icon-check]") !== null');
   await until(copyButton + '.querySelector("[part~=icon-copy]") !== null');
-  await until(feedButton + '.querySelector("[part~=icon-rss]") !== null');
+  await until(feedButton + '.querySelector("[part~=icon-feed]") !== null');
   await view.evaluate(
     'Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined})',
   );
@@ -451,7 +451,7 @@ try {
   assert.equal(
     await view.evaluate(
       root +
-        '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")',
+        '.querySelector("slot").assignedElements()[0]?.getAttribute("data-item")',
     ),
     "help",
   );
@@ -466,7 +466,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("[data-key=help]").textContent',
+      'document.querySelector("[data-item=help]").textContent',
     ),
     "OK",
   );
@@ -565,7 +565,7 @@ try {
     theme.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector("#use-items").click();
     for (const check of document.querySelectorAll("#item-options input")) {
-      check.checked = ["copy", "language", "theme"].includes(check.dataset.item);
+      check.checked = ["copy", "language", "color-mode"].includes(check.dataset.item);
     }
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
@@ -585,19 +585,19 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="top-left"\')',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-theme-color-mode="color-scheme"\')',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="copy language color-mode"\')',
     ),
     true,
   );
@@ -608,16 +608,16 @@ try {
     true,
   );
   await view.evaluate(
-    `document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
+    `document.querySelector("#item-options input[data-item=color-mode]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items="copy theme language"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="copy color-mode language"\')',
     ),
     true,
   );
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "copy color-mode language" && !document.querySelector("#open-preview").disabled',
   );
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until(
@@ -625,7 +625,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-feed]") === null',
     ),
     true,
   );
@@ -640,11 +640,11 @@ try {
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "" && !document.querySelector("#open-preview").disabled',
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items=""\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include=""\')',
     ),
     true,
   );
@@ -687,7 +687,7 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-position="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-target=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-placement-target=".site-menu"\')',
     ),
     true,
   );
@@ -726,7 +726,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-position="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-target=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-placement-target=".site-menu"\')',
     ),
     true,
   );
@@ -792,7 +792,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-feed]") === null',
     ),
     true,
   );
@@ -844,7 +844,7 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelectorAll("[part~=item-social]").length === 2');
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
-  await view.navigate(new URL("/demo/preview.html?config&items=copy&placement=bottom-left", server.url).href);
+  await view.navigate(new URL("/demo/preview.html?config&include=copy&placement=bottom-left", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');

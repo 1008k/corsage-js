@@ -12,7 +12,7 @@
   <link rel="privacy-policy" href="./privacy.html">
   <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
-  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-position="inline" data-target="body > header" data-custom="#site-utilities"></script>
+  <script src="../dist/corsage.js" defer data-theme-color-mode="attribute:data-theme" data-placement="inline" data-placement-target="body > header" data-custom="#site-utilities"></script>
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
@@ -21,7 +21,7 @@
 <body>
   <header>
     <div><h1>CorsageJS</h1><p>Little utilities, naturally gathered.</p></div>
-    <div id="site-utilities" hidden><button data-key="help" type="button" onclick="this.textContent='OK'">Custom item</button></div>
+    <div id="site-utilities" hidden><button data-item="help" type="button" onclick="this.textContent='OK'">Custom item</button></div>
   </header>
   <p>Automatically discover useful website features from existing metadata.</p>
   <p><a href="./index.html" lang="ja">日本語</a> · <a href="./minimal.html">Minimal demo</a> · <a href="https://github.com/1008k/corsage-js">GitHub</a></p>
@@ -65,7 +65,7 @@
           </label>
           <p id="trigger-hint" class="hint" hidden>Uses an existing button in the preview. Specify a selector matching your own site's element.</p>
           <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> Add a custom item example (data-custom)</span></label>
-          <label class="field">Theme integration (data-theme)
+          <label class="field">Theme integration (data-theme-color-mode)
             <select id="theme-mode">
               <option value="">None (default)</option>
               <option value="attribute:data-theme">HTML attribute (data-theme)</option>
@@ -74,7 +74,7 @@
             </select>
           </label>
           <fieldset>
-            <legend>Menu items (data-items)</legend>
+            <legend>Menu items (data-include)</legend>
             <label><input id="use-items" type="checkbox"> Choose menu items</label>
             <div id="item-options" class="item-options" hidden></div>
             <p class="hint">By default, all available features are detected automatically. In custom mode, choose items and use the up arrow to move an item one position higher within its group.</p>

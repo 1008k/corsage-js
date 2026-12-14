@@ -1,6 +1,6 @@
 {
-  "items": "copy social contact privacy terms",
-  "position": "top-left",
+  "include": "copy social contact privacy terms",
+  "placement": "top-left",
   "social": [
     "https://github.com/github",
     "https://mastodon.social/@Mastodon"

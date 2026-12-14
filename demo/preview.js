@@ -18,42 +18,42 @@ if (en) alternateURL.searchParams.delete("lang");
 else alternateURL.searchParams.set("lang", "en");
 document.querySelector("link[hreflang]").href = alternateURL.href;
 const placement = params.get("placement");
-const theme = params.get("theme");
+const theme = params.get("theme-color-mode");
 const script = document.createElement("script");
 if (params.has("config")) script.dataset.config = "./config.json";
 script.src = "../dist/corsage.js";
 if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
-  script.dataset.theme = theme;
+  script.dataset.themeColorMode = theme;
   if (theme === "class:dark")
     document.documentElement.classList.add("preview-class");
 }
 if (["top-left", "top-right", "bottom-left"].includes(placement)) {
-  script.dataset.position = placement;
+  script.dataset.placement = placement;
 } else if (placement === "inline") {
-  script.dataset.position = "inline";
-  script.dataset.target = "#site-header";
+  script.dataset.placement = "inline";
+  script.dataset.placementTarget = "#site-header";
 } else if (placement === "trigger") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "site-menu";
   button.textContent = en ? "Site menu" : "サイトメニュー";
   document.querySelector("#site-header").append(button);
-  script.dataset.position = "trigger";
-  script.dataset.target = ".site-menu";
+  script.dataset.placement = "trigger";
+  script.dataset.placementTarget = ".site-menu";
 }
 if (params.has("custom")) {
   const source = document.createElement("div");
   source.id = "site-utilities";
   source.hidden = true;
   const link = document.createElement("a");
-  link.dataset.key = "help";
+  link.dataset.item = "help";
   link.href = "#help";
   link.textContent = en ? "Custom item" : "独自項目";
   source.append(link);
   document.body.append(source);
   script.dataset.custom = "#site-utilities";
 }
-if (params.has("items")) script.dataset.items = params.get("items");
+if (params.has("include")) script.dataset.include = params.get("include");
 // Keep the preview on its sample page rather than navigating away from the editor.
 document.addEventListener(
   "click",
