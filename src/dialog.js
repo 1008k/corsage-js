@@ -10,6 +10,7 @@ import {
   languageItems,
 } from "./discovery.js";
 import { icon } from "./icons.js";
+import { loadConfig, configValue } from "./config.js";
 import {
   canShare,
   sharePage,
@@ -127,6 +128,12 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   const enabled = (id) => entries.some((e) => e.id === id && !e.node);
   const jobs = [];
   const assignments = [];
+  const configURL = httpUrl(options.config, document.baseURI);
+  let configuration;
+  const configured = (id) =>
+    (configuration ??= loadConfig(configURL?.href, document.baseURI)).then(
+      (config) => configValue(config, id),
+    );
   const socialCandidate =
     enabled("social") &&
     document.querySelector(
@@ -293,15 +300,18 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       );
     },
     social: () => {
-      if (!socialCandidate) return null;
+      if (!socialCandidate && !configURL) return null;
       const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
-          const { module, publishers } = await loadMetadata();
+          const [{ module, publishers }, value] = await Promise.all([
+            loadMetadata(),
+            configured("social"),
+          ]);
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
             ...module
-              .discoverSocial(document, publishers)
+              .discoverSocial(document, publishers, value)
               .map((s) => {
                 const a = link(
                   s.name,
@@ -383,13 +393,16 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       return placeholder;
     },
     contact: () => {
-      if (!contactCandidate) return null;
+      if (!contactCandidate && !configURL) return null;
       const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
       jobs.push(async () => {
         try {
-          const { module, publishers } = await loadMetadata();
+          let url = await configured("contact");
+          if (url === undefined && contactCandidate) {
+            const { module, publishers } = await loadMetadata();
+            url = module.discoverContact(document, publishers);
+          }
           if (!dialog.isConnected || !dialog.open) return;
-          const url = module.discoverContact(document, publishers);
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
@@ -411,13 +424,26 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       policy("terms-of-service", t("利用規約", "Terms of service"), "terms"),
   };
   function policy(rel, name, id) {
-    const url = [
+    const fallback = () => [
       ...links(document, rel),
       ...document.querySelectorAll('body a[rel~="' + rel + '" i]'),
     ]
       .map((n) => httpUrl(n.getAttribute("href"), document.baseURI))
       .find(Boolean);
-    return url ? link(name, url.href, id, "item", true) : null;
+    if (!configURL) {
+      const url = fallback();
+      return url ? link(name, url.href, id, "item", true) : null;
+    }
+    const placeholder = loading(name, id);
+    jobs.push(async () => {
+      const value = await configured(id);
+      if (!dialog.isConnected || !dialog.open) return;
+      const url = value === undefined ? fallback()?.href : value;
+      if (url) placeholder.replaceWith(link(name, url, id, "item"));
+      else placeholder.remove();
+      refreshGroups();
+    });
+    return placeholder;
   }
   for (const entry of entries) {
     const group = groups.get(entry.group).content;

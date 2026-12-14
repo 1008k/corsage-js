@@ -12,7 +12,7 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNS・お問い合わせは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産の取得以外に表示・検出のための外部通信を行わない。
+必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNS・お問い合わせは有効な項目に候補メタデータがある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産と明示的に指定した外部設定の取得以外に表示・検出のための外部通信を行わない。
 
 | 配布ファイル（0.1.5） | gzip |
 | --- | ---: |
@@ -243,6 +243,25 @@ CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使
 
 headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
+## 運営者情報の共通化
+
+複数サイトで同じSNS・お問い合わせ先・ポリシーを使う場合は、`data-config` で公開JSONを指定できる。
+
+```html
+<script src="/corsage.js" data-config="https://example.com/corsage.json" defer></script>
+```
+
+```json
+{
+  "social": ["https://github.com/example", "https://mastodon.social/@example"],
+  "contact": "/contact/",
+  "privacy": "/privacy/",
+  "terms": "/terms/"
+}
+```
+
+独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。取得はダイアログ表示時のみで、失敗しても自動検出は利用できる。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
+
 ## 配置・表示項目の設定
 
 | 属性 | 指定先 | 用途 |
@@ -250,6 +269,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 | `data-position` | script | 固定位置。bottom-right（既定）、bottom-left、top-right、top-left |
 | `data-target` | script | 指定した要素の末尾に配置 |
 | `data-trigger` | script | 指定した既存要素を入口にする |
+| `data-config` | script | 運営者情報を上書きする公開JSONのURL |
 | `data-items` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-theme` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |

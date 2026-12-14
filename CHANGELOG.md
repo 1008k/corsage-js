@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Share operator profiles and site information across websites through an optional external JSON configuration.
+
 ## 0.3.0
 
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.

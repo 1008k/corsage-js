@@ -169,7 +169,7 @@ export function discoverContact(doc, publishers = publisherNodes(doc)) {
   return urls.size === 1 ? [...urls][0] : null;
 }
 export { publisherNodes };
-export function discoverSocial(doc, publishers) {
+export function discoverSocial(doc, publishers, configured) {
   const result = [],
     seen = new Set();
   function add(value, explicit = false, expected) {
@@ -195,6 +195,11 @@ export function discoverSocial(doc, publishers) {
     if (seen.has(key)) return;
     seen.add(key);
     result.push({ ...service, url: url.href });
+  }
+  if (configured !== undefined) {
+    if (configured === null || !configured.length) return result;
+    for (const value of configured) add(value, true);
+    if (result.length) return result;
   }
   for (const n of doc.head.querySelectorAll(
     'meta[name="twitter:site"],meta[property="twitter:site"]',

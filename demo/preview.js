@@ -20,6 +20,7 @@ document.querySelector("link[hreflang]").href = alternateURL.href;
 const placement = params.get("placement");
 const theme = params.get("theme");
 const script = document.createElement("script");
+if (params.has("config")) script.dataset.config = "./config.json";
 script.src = "../dist/corsage.js";
 if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
   script.dataset.theme = theme;
