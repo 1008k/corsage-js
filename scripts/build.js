@@ -39,7 +39,6 @@ await rm("dist", { recursive: true, force: true });
 await mkdir("dist/modules", { recursive: true });
 for (const [entry, outdir, format] of [
   ["src/corsage.js", "dist", "iife"],
-  ["src/config.js", "dist/modules", "esm"],
   ["src/dialog.js", "dist/modules", "esm"],
   ["src/theme.js", "dist/modules", "esm"],
   ["src/social.js", "dist/modules", "esm"],

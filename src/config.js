@@ -1,11 +1,8 @@
 import { httpUrl } from "./discovery.js";
-import { htmlSettings, settingKeys } from "./settings.js";
 
 export const MAX_CONFIG_BYTES = 64 * 1024;
 
 function parseConfig(text, base) {
-  if (text.length > MAX_CONFIG_BYTES || new TextEncoder().encode(text).length > MAX_CONFIG_BYTES)
-    throw new Error("Configuration exceeds 64 KiB");
   const data = JSON.parse(text);
   if (!data || typeof data !== "object" || Array.isArray(data))
     throw new Error("Invalid configuration");
@@ -41,7 +38,10 @@ export async function loadConfig(value, base, doc) {
       const node = doc?.getElementById(value.slice(1));
       if (node?.localName !== "script" || node.getAttribute("type") !== "application/json")
         throw new Error("Invalid inline configuration");
-      return { ...parseConfig(node.textContent, base), inline: true };
+      const text = node.textContent;
+      if (text.length > MAX_CONFIG_BYTES || new TextEncoder().encode(text).length > MAX_CONFIG_BYTES)
+        throw new Error("Configuration exceeds 64 KiB");
+      return { ...parseConfig(text, base), inline: true };
     }
     const url = httpUrl(value, base);
     if (!url) throw new Error("Invalid configuration URL");
@@ -68,22 +68,31 @@ export async function loadConfig(value, base, doc) {
 }
 
 export function mergeSettings(attributes, config) {
-  const settings = htmlSettings(attributes);
-  for (const key of Object.keys(settingKeys)) {
-    if (!Object.hasOwn(settings, key) &&
-      typeof config?.data[key] === "string" &&
-      (config.inline || !["placement-target", "custom", "theme-color-mode"].includes(key))
-    ) settings[key] = config.data[key];
+  const settings = {};
+  for (const [key, attribute] of [
+    ["include", "include"],
+    ["placement", "placement"],
+    ["theme-color-mode", "themeColorMode"],
+    ["placement-target", "placementTarget"],
+    ["custom", "custom"],
+  ]) {
+    const value = Object.hasOwn(attributes, attribute)
+      ? attributes[attribute]
+      : config?.inline || key === "include" || key === "placement"
+        ? config?.data[key]
+        : undefined;
+    if (typeof value !== "string") continue;
+    if (!value && (key === "placement-target" || key === "custom")) continue;
+    if (key === "placement" && !config?.inline &&
+        !Object.hasOwn(attributes, attribute) &&
+        (value === "inline" || value === "trigger")) continue;
+    settings[key] = value;
   }
-  if (!config?.inline && !Object.hasOwn(attributes, "placement") &&
-      ["inline", "trigger"].includes(settings.placement))
-    delete settings.placement;
-  for (const key of ["placement-target", "custom"]) {
-    if (settings[key] === "") delete settings[key];
-  }
-  for (const key of ["social", "contact", "privacy", "terms"]) {
-    const value = configValue(config, key);
-    if (value !== undefined) settings[key] = value;
+  if (config) {
+    for (const key of ["social", "contact", "privacy", "terms"]) {
+      const value = configValue(config, key);
+      if (value !== undefined) settings[key] = value;
+    }
   }
   return settings;
 }
