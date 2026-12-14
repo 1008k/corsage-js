@@ -243,9 +243,9 @@ CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使
 
 headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
-## 運営者設定の共通化
+## 設定ファイル・インラインJSON
 
-複数サイトで共通の動作設定・SNS・お問い合わせ先・ポリシーを使う場合は、`data-config` で公開JSONを指定できる。
+`data-config` で設定ファイルのURLまたはインラインJSONのIDを指定できる。設定ファイルは複数サイトでの共通管理にも利用できる。
 
 ```html
 <script src="/corsage.js" data-config="https://example.com/corsage.json" defer></script>
@@ -262,11 +262,25 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの共通設定欄では、現在の設定からJSONを生成・編集・コピーし、HTML属性による上書きを確認できる。プレビューは入力したJSONを使うため、配信先のCORSや取得可否は実サイトで確認する。
+[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの設定欄では、現在の設定からJSONを生成・編集・コピーし、HTML属性による上書きを確認できる。プレビューは入力したJSONを使うため、配信先のCORSや取得可否は実サイトで確認する。
 
-動作設定のinclude、placement、theme-color-mode、placement-target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-placement="bottom-left"で配置を上書きできる。placement-target・customの空属性は指定を解除する。
+HTML内に設定を置く場合は、次のように `script[type="application/json"]` のIDを参照する。追加通信は発生しない。
 
-SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。指定時は初期化前に一度取得する（最大5秒）。入口の表示と外観設定の復元は取得完了まで遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
+```html
+<script type="application/json" id="corsage-config">
+{
+  "placement": "inline",
+  "placement-target": "#site-header",
+  "include": "share copy feed social",
+  "theme-color-mode": "attribute:data-theme"
+}
+</script>
+<script src="/corsage.js" data-config="#corsage-config" defer></script>
+```
+
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・termsのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+
+SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLは設定ファイルの最終取得URLまたはインラインJSONを置いたページのbase URIを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。設定ファイルは初期化前に一度取得する（最大5秒）。設定データは64KiB以下とする。外部ファイルの取得時は入口の表示と外観設定の復元が遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#設定ファイルインラインjson)を参照。
 
 ## 配置・表示項目の設定
 
@@ -274,7 +288,7 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 | --- | --- | --- |
 | `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
 | `data-placement-target` | script | inline・trigger時の対象要素を指定 |
-| `data-config` | script | 運営者共通設定を記述した公開JSONのURL |
+| `data-config` | script | 設定ファイルのURLまたはインラインJSONのID |
 | `data-include` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-theme-color-mode` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |

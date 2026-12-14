@@ -43,7 +43,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 | 属性 | 指定先 | 動作 |
 | --- | --- | --- |
-| `data-config` | script | 公開JSONによる運営者共通設定 |
+| `data-config` | script | 設定ファイルのURLまたはインラインJSONのID |
 | `data-include` | script | 表示対象とグループ内の順序を空白区切りで指定 |
 | `data-placement-target` | script | inline・trigger時の対象要素をCSS selectorで指定 |
 | `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
@@ -91,9 +91,9 @@ scriptのdata-includeで表示対象を指定する。空属性も明示指定�
 
 標準の表示グループは共有（Share）、フォロー（Follow）、設定（Settings）、独自項目（Custom）、サイト情報（Information）の五つとする。共有・フォローは短いラベル付きアイコン列、設定・独自項目・サイト情報は行形式とする。フィードは代表1件をフォローのアイコン列に表示する。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSがある場合も個別サービスの並び順設定は設けない。
 
-### 外部設定
+### 設定ファイル・インラインJSON
 
-scriptの `data-config` に公開JSONのURLを指定すると、動作設定・SNS・お問い合わせ・ポリシーリンクを複数サイトで共通管理できる。指定しない場合は従来の自動検出のみを行う。
+scriptの `data-config` に設定ファイルのURLまたはインラインJSONのID（#で始まる文字列）を指定する。省略時はHTML属性と自動検出で起動する。
 
 ```html
 <script src="/corsage.js" data-config="https://example.com/corsage.json" defer></script>
@@ -110,11 +110,25 @@ scriptの `data-config` に公開JSONのURLを指定すると、動作設定・S
 }
 ```
 
-動作設定はinclude、placement、theme-color-mode、placement-target、customをdata属性と同じ文字列形式で指定する。HTMLの明示属性、JSON、本体の既定値の順に優先する。空属性も上書きとし、空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。不正型と未知キーは無視する。配置方式はplacementで決定する。
+HTML内に設定を置く場合は、次のように `script[type="application/json"]` のIDを参照する。追加通信は発生しない。
 
-運営者情報は独自項目による置換、外部JSON、自動検出の順に優先する。data-includeによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、JSON内の相対URLはレスポンスの最終URLを基準に解決する。
+```html
+<script type="application/json" id="corsage-config">
+{
+  "placement": "inline",
+  "placement-target": "#site-header",
+  "include": "share copy feed social",
+  "theme-color-mode": "attribute:data-theme"
+}
+</script>
+<script src="/corsage.js" data-config="#corsage-config" defer></script>
+```
 
-data-configのURLはページのbase URIを基準に解決する。指定時のみ初期化前に一度取得し、5秒で中断する。失敗時はHTMLの設定と自動検出で初期化し、同一ページでは再取得しない。入口の表示と外観設定の復元は取得完了まで遅れる。ダイアログ本体・SNSの遅延読み込みは維持する。HTTPキャッシュはブラウザに委ね、認証情報・Refererは送信しない。クロスオリジンの場合はCORSが必要。CSPを使用するサイトではconnect-srcによる取得許可も必要。取得した情報でページのメタデータを書き換えない。外部JSONの配信元は信頼できる運営者管理下のものを使用する。
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・termsのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+
+運営者情報は独自項目による置換、外部JSON、自動検出の順に優先する。data-includeによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、設定ファイル内の相対URLはレスポンスの最終URL、インラインJSON内の相対URLはページのbase URIを基準に解決する。
+
+data-configのURLはページのbase URIを基準に解決する。設定ファイルは指定時のみ初期化前に一度取得し、5秒で中断する。失敗時はHTMLの設定と自動検出で初期化し、同一ページでは再取得しない。入口の表示と外観設定の復元は取得完了まで遅れる。ダイアログ本体・SNSの遅延読み込みは維持する。HTTPキャッシュはブラウザに委ね、認証情報・Refererは送信しない。クロスオリジンの場合はCORSが必要。CSPを使用するサイトではconnect-srcによる取得許可も必要。インラインJSON・設定ファイルともにUTF-8で64KiBを上限とし、不正なJSONや超過時は設定なしで起動する。取得した情報でページのメタデータを書き換えない。外部JSONの配信元は信頼できる運営者管理下のものを使用する。
 
 ### 独自項目
 

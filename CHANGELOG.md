@@ -2,7 +2,8 @@
 
 ## 0.4.0
 
-- Share default settings, operator profiles and site information across websites through an optional external JSON configuration, with per-site data attribute overrides.
+- Load optional JSON configuration from a file or an inline script ID, with per-site data attribute overrides. External files are limited to non-DOM settings and 64 KiB; inline JSON also has a 64 KiB limit.
+- Generate and edit configuration JSON in the bilingual demo customizer, with inline or file integration code and a local preview.
 - Consolidate placement into `data-placement` and `data-placement-target`, and clarify selection, custom item and color mode settings.
 - Limit generic social link widths and truncate long host labels without changing their accessible names.
 
