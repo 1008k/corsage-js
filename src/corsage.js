@@ -309,7 +309,7 @@ import { loadConfig, mergeSettings } from "./config.js";
     document[lock] = true;
     try {
       const config = attributes.config
-        ? await loadConfig(attributes.config, document.baseURI)
+        ? await loadConfig(attributes.config, document.baseURI, document)
         : null;
       settings = mergeSettings(attributes, config);
       place();

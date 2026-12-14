@@ -91,13 +91,46 @@ test("HTML attributes override shared defaults, including explicit empty values"
   });
   expect(mergeSettings({}, config)).toEqual({
     include: "social contact color-mode",
-    "theme-color-mode": "color-scheme",
     placement: "top-left",
-    "placement-target": "#target",
-    custom: "#custom",
     social: [],
     contact: "https://example.com/contact",
   });
   expect(mergeSettings({ placement: "top-right" }, null)).toEqual({ placement: "top-right" });
   expect(mergeSettings({}, { base: config.base, data: { include: [], "theme-color-mode": false } })).toEqual({});
+});
+
+test("inline configuration uses an exact script ID and the page base", async () => {
+  const node = {
+    localName: "script",
+    getAttribute: () => "application/json",
+    textContent: JSON.stringify({ placement: "inline", "placement-target": "#header", "theme-color-mode": "class:dark", custom: "#custom", contact: "./contact" }),
+  };
+  const doc = { getElementById: (id) => id === "settings" ? node : null };
+  const config = await loadConfig("#settings", "https://example.com/site/", doc);
+  expect(mergeSettings({}, config)).toEqual({
+    placement: "inline", "placement-target": "#header", "theme-color-mode": "class:dark", custom: "#custom",
+    contact: "https://example.com/site/contact",
+  });
+  expect(await loadConfig("#missing", "https://example.com/", doc)).toBeNull();
+  node.textContent = "[]";
+  expect(await loadConfig("#settings", "https://example.com/", doc)).toBeNull();
+  node.textContent = JSON.stringify({ include: "a".repeat(65536) });
+  expect(await loadConfig("#settings", "https://example.com/", doc)).toBeNull();
+});
+
+test("external settings cannot bind DOM targets or modify site appearance", () => {
+  const config = { data: { placement: "trigger", "placement-target": "*", custom: "#hidden", "theme-color-mode": "class:dark", include: "copy" }, base: "https://example.com/" };
+  expect(mergeSettings({}, config)).toEqual({ include: "copy" });
+  expect(mergeSettings({ placement: "inline", placementTarget: "#header", themeColorMode: "color-scheme" }, config)).toEqual({
+    placement: "inline", "placement-target": "#header", "theme-color-mode": "color-scheme", include: "copy",
+  });
+});
+
+test("oversized remote configuration is rejected", async () => {
+  const server = Bun.serve({ port: 0, fetch: () => Response.json({ include: "a".repeat(65536) }) });
+  try {
+    expect(await loadConfig(server.url.href)).toBeNull();
+  } finally {
+    server.stop(true);
+  }
 });
