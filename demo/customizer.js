@@ -217,11 +217,11 @@ function settings() {
   const params = new URLSearchParams();
   if (placement.value !== "bottom-right") {
     params.set("placement", placement.value);
-    if (placement.value === "target")
+    attributes["data-position"] = placement.value;
+    if (placement.value === "inline")
       attributes["data-target"] = "#site-header";
     else if (placement.value === "trigger")
-      attributes["data-trigger"] = ".site-menu";
-    else attributes["data-position"] = placement.value;
+      attributes["data-target"] = ".site-menu";
   }
   if (themeMode.value) {
     attributes["data-theme"] = themeMode.value;

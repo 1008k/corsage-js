@@ -4,6 +4,10 @@
 
 - Share default settings, operator profiles and site information across websites through an optional external JSON configuration, with per-site data attribute overrides.
 
+- Simplify placement settings: use `data-position` (`inline` or `trigger`) with `data-target` instead of separate placement attributes.
+
+**Migration:** Add `data-position="inline"` to existing `data-target` placements. Replace `data-trigger="..."` with `data-position="trigger" data-target="..."`.
+
 ## 0.3.0
 
 - Detect a contact page from the site publisher's JSON-LD ContactPoint URL.

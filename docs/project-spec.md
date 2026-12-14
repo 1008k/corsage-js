@@ -45,16 +45,15 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | --- | --- | --- |
 | `data-config` | script | 公開JSONによる運営者共通設定 |
 | `data-items` | script | 表示対象とグループ内の順序を空白区切りで指定 |
-| `data-trigger` | script | 既存の要素をCSS selectorで指定し、ダイアログを開く |
-| `data-target` | script | 既存の配置先をCSS selectorで指定 |
-| `data-position` | script | 自動配置時の位置。bottom-right（既定）、bottom-left、top-right、top-left |
+| `data-target` | script | inline・trigger時の対象要素をCSS selectorで指定 |
+| `data-position` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
 | `data-theme` | script | サイト全体の外観切替方式を指定 |
 | `data-custom` | script | 独自項目の取得元となるhiddenコンテナをCSS selectorで指定 |
 | `data-key` | 独自項目 | 任意のID。標準IDと一致すれば置き換え |
 
-`data-target` が指定されていれば、最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
+`data-position="inline"` では、`data-target` に最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
 
-`data-trigger` を指定すると、初期化時に一致するHTML・SVG要素を共通のダイアログの入口にする。標準ボタンは表示せず、入口の内容・見た目・アクセシブルな名前・キーボード操作はサイトが管理する。原則としてbuttonを推奨する。クリックの既定動作は抑止し、既にpreventDefaultされたイベントは扱わない。読み込み状態はaria-busyで通知し、閉じた時は可能なら操作した要素へフォーカスを戻す。無効なselectorや対象要素なしの場合は自動配置せず警告する。後から追加された要素の自動検出は行わない。triggerはtarget、positionより優先する。
+`data-position="trigger"` では、初期化時に `data-target` に一致するHTML・SVG要素を共通のダイアログの入口にする。標準ボタンは表示せず、入口の内容・見た目・アクセシブルな名前・キーボード操作はサイトが管理する。原則としてbuttonを推奨する。クリックの既定動作は抑止し、既にpreventDefaultされたイベントは扱わない。読み込み状態はaria-busyで通知し、閉じた時は可能なら操作した要素へフォーカスを戻す。無効なselectorや対象要素なしの場合は自動配置せず警告する。後から追加された要素の自動検出は行わない。inline・triggerではdata-targetが必須で、未指定・空文字・無効なselector・該当要素なしの場合は警告して初期化しない。固定配置ではdata-targetを無視する。positionが未指定・不正値の場合は右下に固定配置する。
 
 配置と独自項目は独立して設定する。内部のカスタム要素corsage-jsにID `corsage-js` を付けて生成する。利用者による明示配置は提供しない。同じIDが存在する場合は警告して生成しない。
 
@@ -111,7 +110,7 @@ scriptの `data-config` に公開JSONのURLを指定すると、動作設定・S
 }
 ```
 
-動作設定はitems、position、theme、trigger、target、customをdata属性と同じ文字列形式で指定する。HTMLの明示属性、JSON、本体の既定値の順に優先する。空属性も上書きとし、空のitemsは表示なし、空のthemeは外観連携なし、空のtrigger・target・customは指定解除とする。不正型と未知キーは無視する。配置のtrigger、target、positionの優先順位は維持する。
+動作設定はitems、position、theme、target、customをdata属性と同じ文字列形式で指定する。HTMLの明示属性、JSON、本体の既定値の順に優先する。空属性も上書きとし、空のitemsは表示なし、空のthemeは外観連携なし、空のtarget・customは指定解除とする。不正型と未知キーは無視する。配置方式はpositionで決定する。
 
 運営者情報は独自項目による置換、外部JSON、自動検出の順に優先する。data-itemsによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、JSON内の相対URLはレスポンスの最終URLを基準に解決する。
 
@@ -244,7 +243,7 @@ data-themeはページ全体の設定であり、scriptにのみ指定する。�
 
 | 対象 | 確認する動作 |
 | --- | --- |
-| 導入 | scriptのみで入口が一つ表示される。trigger、target、position、独自項目、複数入口、重複読み込みで意図しない自動配置をしない。 |
+| 導入 | scriptのみで入口が一つ表示される。固定配置・inline・trigger、独自項目、複数入口、重複読み込みで意図しない自動配置をしない。 |
 | 構成 | items、空属性、未知・重複ID、キーなし、独自項目の追加と置換が仕様どおり動く。 |
 | 検出 | メタデータが少ないページでも基本機能が成立する。複数フィード、言語、SNS、著者と運営主体の区別、不正URL・JSON-LDを検証する。 |
 | 操作 | 共有の対応・非対応・取消・失敗、コピー成功・失敗・手動コピーを確認する。 |

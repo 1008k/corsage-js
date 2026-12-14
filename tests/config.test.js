@@ -73,7 +73,7 @@ test("HTML attributes override shared defaults, including explicit empty values"
       items: "social contact theme",
       theme: "color-scheme",
       position: "top-left",
-      trigger: "#shared",
+      trigger: "#ignored",
       target: "#target",
       custom: "#custom",
       social: [],
@@ -82,7 +82,7 @@ test("HTML attributes override shared defaults, including explicit empty values"
       unknown: true,
     },
   };
-  expect(mergeSettings({ items: "", theme: "", position: "bottom-left", trigger: "", target: "", custom: "" }, config)).toEqual({
+  expect(mergeSettings({ items: "", theme: "", position: "bottom-left", target: "", custom: "" }, config)).toEqual({
     items: "",
     theme: "",
     position: "bottom-left",
@@ -93,7 +93,6 @@ test("HTML attributes override shared defaults, including explicit empty values"
     items: "social contact theme",
     theme: "color-scheme",
     position: "top-left",
-    trigger: "#shared",
     target: "#target",
     custom: "#custom",
     social: [],

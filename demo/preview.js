@@ -29,7 +29,8 @@ if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
 }
 if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   script.dataset.position = placement;
-} else if (placement === "target") {
+} else if (placement === "inline") {
+  script.dataset.position = "inline";
   script.dataset.target = "#site-header";
 } else if (placement === "trigger") {
   const button = document.createElement("button");
@@ -37,7 +38,8 @@ if (["top-left", "top-right", "bottom-left"].includes(placement)) {
   button.className = "site-menu";
   button.textContent = en ? "Site menu" : "サイトメニュー";
   document.querySelector("#site-header").append(button);
-  script.dataset.trigger = ".site-menu";
+  script.dataset.position = "trigger";
+  script.dataset.target = ".site-menu";
 }
 if (params.has("custom")) {
   const source = document.createElement("div");

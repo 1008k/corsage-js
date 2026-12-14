@@ -216,19 +216,19 @@ import { loadConfig, mergeSettings } from "./config.js";
     }
     let target = document.body;
     let buttons, position, customNodes;
-    if (settings.trigger !== undefined) {
+    if (settings.position === "trigger") {
       try {
-        buttons = [...document.querySelectorAll(settings.trigger)].filter(
+        buttons = [...document.querySelectorAll(settings.target || "")].filter(
           (node) => node instanceof HTMLElement || node instanceof SVGElement,
         );
       } catch {}
       if (!buttons?.length) {
-        console.warn("CorsageJS: invalid data-trigger");
+        console.warn("CorsageJS: trigger position requires a valid data-target");
         return;
       }
-    } else if (settings.target !== undefined) {
+    } else if (settings.position === "inline") {
       try {
-        target = document.querySelector(settings.target);
+        target = document.querySelector(settings.target || "");
       } catch {
         target = null;
       }
@@ -237,7 +237,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         document.head.contains(target) ||
         target === document.documentElement
       ) {
-        console.warn("CorsageJS: invalid data-target");
+        console.warn("CorsageJS: inline position requires a valid data-target");
         return;
       }
     } else {

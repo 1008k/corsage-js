@@ -94,7 +94,7 @@ try {
     "trigger",
   );
   // Invalid placement must not load modules or move custom nodes.
-  for (const invalid of ["target", "trigger", "custom"]) {
+  for (const invalid of ["inline", "trigger", "inline-empty", "trigger-empty", "custom"]) {
     await view.evaluate(`new Promise((resolve,reject) => {
       const frame = document.createElement("iframe");
       frame.id = "invalid-test";
@@ -107,8 +107,10 @@ try {
       script.src = new URL("/dist/corsage.js", location.href).href;
       script.dataset.theme = "attribute:data-theme";
       script.dataset.custom = "#utilities";
-      if (${JSON.stringify(invalid)} === "custom") script.dataset.target = "#utilities";
-      else script.dataset[${JSON.stringify(invalid)}] = "#missing";
+      const mode = ${JSON.stringify(invalid)};
+      script.dataset.position = mode === "custom" ? "inline" : mode.replace("-empty", "");
+      if (mode === "custom") script.dataset.target = "#utilities";
+      else if (!mode.endsWith("-empty")) script.dataset.target = "#missing";
       script.onload = resolve;
       script.onerror = reject;
       doc.head.append(script);
@@ -182,7 +184,7 @@ try {
   }
   await view.evaluate('localStorage.removeItem("corsage-js:theme")');
   // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
-  for (const placement of ["fixed", "target", "trigger"]) {
+  for (const placement of ["fixed", "inline", "trigger"]) {
     await view.navigate(new URL("/demo/minimal.html", server.url).href);
     // A same-origin iframe supplies an isolated page without an existing CorsageJS instance.
     await view.evaluate(`(() => {
@@ -198,9 +200,9 @@ try {
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
       script.dataset.custom = "#utilities";
-      if (${JSON.stringify(placement)} === "target") script.dataset.target = "#mount";
+      script.dataset.position = ${JSON.stringify(placement)} === "fixed" ? "bottom-right" : ${JSON.stringify(placement)};
+      script.dataset.target = ${JSON.stringify(placement)} === "inline" ? "#mount" : ${JSON.stringify(placement)} === "trigger" ? "#external" : "#missing";
       if (${JSON.stringify(placement)} === "trigger") {
-        script.dataset.trigger = "#external";
         script.dataset.items = "privacy";
       }
       doc.head.append(script);
@@ -215,7 +217,7 @@ try {
     );
     assert.equal(
       await view.evaluate(host + ".parentElement.id"),
-      placement === "target" ? "mount" : "",
+      placement === "inline" ? "mount" : "",
     );
     assert.equal(
       await view.evaluate(host + '.getAttribute("data-corsage-js-position")'),
@@ -685,7 +687,7 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-position="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-target=".site-menu"\')',
     ),
     true,
   );
@@ -724,7 +726,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-position="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-target=".site-menu"\')',
     ),
     true,
   );

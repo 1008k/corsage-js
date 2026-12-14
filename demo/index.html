@@ -12,7 +12,7 @@
   <link rel="privacy-policy" href="./privacy.html">
   <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
-  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-target="body > header" data-custom="#site-utilities"></script>
+  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-position="inline" data-target="body > header" data-custom="#site-utilities"></script>
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
@@ -59,8 +59,8 @@
               <option value="bottom-left">左下</option>
               <option value="top-right">右上</option>
               <option value="top-left">左上</option>
-              <option value="target">ヘッダー末尾（data-target）</option>
-              <option value="trigger">既存の要素から開く（data-trigger）</option>
+              <option value="inline">ヘッダー末尾（inline）</option>
+              <option value="trigger">既存の要素から開く（trigger）</option>
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>プレビュー内の既存ボタンを利用します。導入先では実際の要素に合うセレクターを指定してください。</p>

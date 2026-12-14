@@ -262,7 +262,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-動作設定のitems、position、theme、trigger、target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-position="bottom-left"で配置を上書きできる。trigger・target・customの空属性は指定を解除する。
+動作設定のitems、position、theme、target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-position="bottom-left"で配置を上書きできる。target・customの空属性は指定を解除する。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。指定時は初期化前に一度取得する（最大5秒）。入口の表示と外観設定の復元は取得完了まで遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
 
@@ -270,9 +270,8 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 
 | 属性 | 指定先 | 用途 |
 | --- | --- | --- |
-| `data-position` | script | 固定位置。bottom-right（既定）、bottom-left、top-right、top-left |
-| `data-target` | script | 指定した要素の末尾に配置 |
-| `data-trigger` | script | 指定した既存要素を入口にする |
+| `data-position` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
+| `data-target` | script | inline・trigger時の対象要素を指定 |
 | `data-config` | script | 運営者共通設定を記述した公開JSONのURL |
 | `data-items` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-theme` | script | サイト全体の外観切替方式 |
@@ -288,19 +287,21 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 ヘッダー末尾に配置する例:
 
 ```html
-<script src="/corsage.js" defer data-target="#site-header"></script>
+<script src="/corsage.js" defer data-position="inline" data-target="#site-header"></script>
 ```
 
 既存ボタンで開く例:
 
 ```html
 <button type="button" class="site-menu">サイトメニュー</button>
-<script src="/corsage.js" defer data-trigger=".site-menu"></script>
+<script src="/corsage.js" defer data-position="trigger" data-target=".site-menu"></script>
 ```
 
 既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
 
-配置の優先順位はtrigger、target、position。
+inline・triggerではdata-targetが必須。未指定・空文字・無効なセレクター・該当要素なしの場合は警告して初期化しない。固定配置ではdata-targetを無視する。positionの未指定・不正値は右下に固定配置する。
+
+**0.4.0への移行:** 従来のdata-target単独指定には `data-position="inline"` を追加する。従来のdata-triggerは `data-position="trigger" data-target="..."` に変更する。
 
 ### 独自項目の追加
 

@@ -12,7 +12,7 @@
   <link rel="privacy-policy" href="./privacy.html">
   <link rel="stylesheet" href="./vendor/code-input.min.css">
   <link rel="stylesheet" href="./customizer.css">
-  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-target="body > header" data-custom="#site-utilities"></script>
+  <script src="../dist/corsage.js" defer data-theme="attribute:data-theme" data-position="inline" data-target="body > header" data-custom="#site-utilities"></script>
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
@@ -59,8 +59,8 @@
               <option value="bottom-left">Bottom left</option>
               <option value="top-right">Top right</option>
               <option value="top-left">Top left</option>
-              <option value="target">Append to header (data-target)</option>
-              <option value="trigger">Use existing element (data-trigger)</option>
+              <option value="inline">Append to header (inline)</option>
+              <option value="trigger">Use existing element (trigger)</option>
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>Uses an existing button in the preview. Specify a selector matching your own site's element.</p>
