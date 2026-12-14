@@ -873,8 +873,9 @@ try {
     const template = document.createElement("template");
     template.innerHTML = document.querySelector("#integration-code").value;
     const node = template.content.querySelector("script#corsage-config");
-    return node && JSON.parse(node.textContent).contact === "</script>" &&
-      JSON.parse(document.querySelector("#preview").contentDocument.querySelector("script#corsage-config").textContent).contact === "</script>";
+    const previewNode = document.querySelector("#preview").contentDocument?.querySelector("script#corsage-config");
+    return Boolean(node && previewNode && JSON.parse(node.textContent).contact === "</script>" &&
+      JSON.parse(previewNode.textContent).contact === "</script>");
   })()`);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
