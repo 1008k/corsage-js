@@ -134,3 +134,22 @@ test("oversized remote configuration is rejected", async () => {
     server.stop(true);
   }
 });
+
+test("slow configuration falls back when the request is aborted", async () => {
+  const server = Bun.serve({
+    port: 0,
+    async fetch() {
+      await Bun.sleep(6500);
+      return Response.json({ placement: "top-left" });
+    },
+  });
+  try {
+    const config = await loadConfig(server.url.href);
+    expect(config).toBeNull();
+    expect(mergeSettings({ placement: "bottom-left" }, config)).toEqual({
+      placement: "bottom-left",
+    });
+  } finally {
+    server.stop(true);
+  }
+}, 10000);

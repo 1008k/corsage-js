@@ -891,6 +891,19 @@ try {
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
   assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js"))'), false);
+  await view.navigate(new URL("/demo/privacy.html", server.url).href);
+  await view.evaluate(`(() => {
+    for (const placement of ["top-left", "bottom-left"]) {
+      const script = document.createElement("script");
+      script.src = "../dist/corsage.js";
+      script.dataset.config = "./config.json";
+      script.dataset.placement = placement;
+      document.head.append(script);
+    }
+  })()`);
+  await until(root + '?.querySelector("button") != null');
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
