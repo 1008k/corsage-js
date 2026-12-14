@@ -223,7 +223,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         );
       } catch {}
       if (!buttons?.length) {
-        console.warn("CorsageJS: trigger position requires a valid data-placement-target");
+        console.warn("CorsageJS: trigger placement requires a valid data-placement-target");
         return;
       }
     } else if (settings.placement === "inline") {
@@ -237,7 +237,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         document.head.contains(target) ||
         target === document.documentElement
       ) {
-        console.warn("CorsageJS: inline position requires a valid data-placement-target");
+        console.warn("CorsageJS: inline placement requires a valid data-placement-target");
         return;
       }
     } else {
@@ -304,12 +304,18 @@ import { loadConfig, mergeSettings } from "./config.js";
     target.append(element);
   }
   async function initialize() {
-    if (customElements.get("corsage-js")) return;
-    const config = attributes.config
-      ? await loadConfig(attributes.config, document.baseURI)
-      : null;
-    settings = mergeSettings(attributes, config);
-    place();
+    const lock = Symbol.for("corsage-js:initializing");
+    if (customElements.get("corsage-js") || document[lock]) return;
+    document[lock] = true;
+    try {
+      const config = attributes.config
+        ? await loadConfig(attributes.config, document.baseURI)
+        : null;
+      settings = mergeSettings(attributes, config);
+      place();
+    } finally {
+      delete document[lock];
+    }
   }
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", initialize, { once: true });

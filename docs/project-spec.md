@@ -192,7 +192,7 @@ headのlink要素とbodyのa要素に明示されたrel=privacy-policy / terms-o
 
 サイトの既存CSSがライト・ダークの切替に対応している場合、ライト・ダーク・自動（OS設定）の三択を提供する。ダイアログ自身も選択したサイトの外観に追従する。
 
-meta[name=color-scheme]は対応する配色の宣言であり、手動切替の実装を示すものではない。prefers-color-schemeだけを使うサイトの配色をcolor-schemeの変更で切り替えることはできない。scriptのdata-theme-color-mode-color-modeでサイトが対応する方式を明示する。未指定・不正値の場合は標準color-mode項目を表示せず、ページの外観を変更しない。
+meta[name=color-scheme]は対応する配色の宣言であり、手動切替の実装を示すものではない。prefers-color-schemeだけを使うサイトの配色をcolor-schemeの変更で切り替えることはできない。scriptのdata-theme-color-modeでサイトが対応する方式を明示する。未指定・不正値の場合は標準color-mode項目を表示せず、ページの外観を変更しない。
 
 ```html
 <script src="/corsage.js" defer data-theme-color-mode="attribute:data-theme"></script>
