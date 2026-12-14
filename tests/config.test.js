@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { configValue, loadConfig } from "../src/config.js";
+import { configValue, loadConfig, mergeSettings } from "../src/config.js";
 import { discoverSocial } from "../src/social.js";
 
 test("configuration resolves URLs and distinguishes missing, invalid and disabled values", () => {
@@ -41,7 +41,7 @@ test("invalid configured profiles fall back to metadata", () => {
   expect(configValue({ base: doc.baseURI, data: { social: [42, "javascript:alert(1)"] } }, "social")).toBeUndefined();
 });
 
-test("configuration shares requests, retries failures and resolves against the final URL", async () => {
+test("configuration handles failures and resolves against the final URL", async () => {
   let calls = 0;
   const server = Bun.serve({
     port: 0,
@@ -58,13 +58,47 @@ test("configuration shares requests, retries failures and resolves against the f
   try {
     const url = new URL("/config", server.url).href;
     expect(await loadConfig(url)).toBeNull();
-    const first = loadConfig(url);
-    expect(loadConfig(url)).toBe(first);
-    const config = await first;
+    const config = await loadConfig(url);
     expect(configValue(config, "contact")).toBe(new URL("/nested/contact", server.url).href);
-    expect(await loadConfig(url)).toBe(config);
     expect(calls).toBe(2);
   } finally {
     server.stop(true);
   }
+});
+
+test("HTML attributes override shared defaults, including explicit empty values", () => {
+  const config = {
+    base: "https://example.com/config.json",
+    data: {
+      items: "social contact theme",
+      theme: "color-scheme",
+      position: "top-left",
+      trigger: "#shared",
+      target: "#target",
+      custom: "#custom",
+      social: [],
+      contact: "/contact",
+      config: "/recursive.json",
+      unknown: true,
+    },
+  };
+  expect(mergeSettings({ items: "", theme: "", position: "bottom-left", trigger: "", target: "", custom: "" }, config)).toEqual({
+    items: "",
+    theme: "",
+    position: "bottom-left",
+    social: [],
+    contact: "https://example.com/contact",
+  });
+  expect(mergeSettings({}, config)).toEqual({
+    items: "social contact theme",
+    theme: "color-scheme",
+    position: "top-left",
+    trigger: "#shared",
+    target: "#target",
+    custom: "#custom",
+    social: [],
+    contact: "https://example.com/contact",
+  });
+  expect(mergeSettings({ position: "top-right" }, null)).toEqual({ position: "top-right" });
+  expect(mergeSettings({}, { base: config.base, data: { items: [], theme: false } })).toEqual({});
 });

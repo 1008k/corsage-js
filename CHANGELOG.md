@@ -2,7 +2,7 @@
 
 ## 0.4.0
 
-- Share operator profiles and site information across websites through an optional external JSON configuration.
+- Share default settings, operator profiles and site information across websites through an optional external JSON configuration, with per-site data attribute overrides.
 
 ## 0.3.0
 

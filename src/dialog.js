@@ -10,7 +10,6 @@ import {
   languageItems,
 } from "./discovery.js";
 import { icon } from "./icons.js";
-import { loadConfig, configValue } from "./config.js";
 import {
   canShare,
   sharePage,
@@ -128,12 +127,6 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   const enabled = (id) => entries.some((e) => e.id === id && !e.node);
   const jobs = [];
   const assignments = [];
-  const configURL = httpUrl(options.config, document.baseURI);
-  let configuration;
-  const configured = (id) =>
-    (configuration ??= loadConfig(configURL?.href, document.baseURI)).then(
-      (config) => configValue(config, id),
-    );
   const socialCandidate =
     enabled("social") &&
     document.querySelector(
@@ -300,19 +293,12 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       );
     },
     social: () => {
-      if (!socialCandidate && !configURL) return null;
+      const value = options.social;
+      if (value === null || (Array.isArray(value) && !value.length) ||
+          (value === undefined && !socialCandidate)) return null;
       const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
-          // A configured empty list does not need the social module.
-          const value = await configured("social");
-          if (!dialog.isConnected || !dialog.open) return;
-          if (value === null || (Array.isArray(value) && !value.length) ||
-              (value === undefined && !socialCandidate)) {
-            placeholder.remove();
-            refreshGroups();
-            return;
-          }
           const { module, publishers } = await loadMetadata();
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
@@ -399,16 +385,15 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       return placeholder;
     },
     contact: () => {
-      if (!contactCandidate && !configURL) return null;
+      const value = options.contact;
+      if (value !== undefined)
+        return value ? link(t("お問い合わせ", "Contact"), value, "contact", "item") : null;
+      if (!contactCandidate) return null;
       const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
       jobs.push(async () => {
         try {
-          let url = await configured("contact");
-          if (!dialog.isConnected || !dialog.open) return;
-          if (url === undefined && contactCandidate) {
-            const { module, publishers } = await loadMetadata();
-            url = module.discoverContact(document, publishers);
-          }
+          const { module, publishers } = await loadMetadata();
+          const url = module.discoverContact(document, publishers);
           if (!dialog.isConnected || !dialog.open) return;
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
@@ -431,26 +416,15 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       policy("terms-of-service", t("利用規約", "Terms of service"), "terms"),
   };
   function policy(rel, name, id) {
-    const fallback = () => [
+    const value = options[id];
+    if (value !== undefined) return value ? link(name, value, id, "item") : null;
+    const url = [
       ...links(document, rel),
       ...document.querySelectorAll('body a[rel~="' + rel + '" i]'),
     ]
       .map((n) => httpUrl(n.getAttribute("href"), document.baseURI))
       .find(Boolean);
-    if (!configURL) {
-      const url = fallback();
-      return url ? link(name, url.href, id, "item", true) : null;
-    }
-    const placeholder = loading(name, id);
-    jobs.push(async () => {
-      const value = await configured(id);
-      if (!dialog.isConnected || !dialog.open) return;
-      const url = value === undefined ? fallback()?.href : value;
-      if (url) placeholder.replaceWith(link(name, url, id, "item"));
-      else placeholder.remove();
-      refreshGroups();
-    });
-    return placeholder;
+    return url ? link(name, url.href, id, "item", true) : null;
   }
   for (const entry of entries) {
     const group = groups.get(entry.group).content;

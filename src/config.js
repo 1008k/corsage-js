@@ -1,38 +1,45 @@
 import { httpUrl } from "./discovery.js";
 
-const requests = new Map();
-
-export function loadConfig(value, base) {
+export async function loadConfig(value, base) {
   const url = httpUrl(value, base);
-  if (!url) return Promise.resolve(null);
-  if (!requests.has(url.href)) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const request = (async () => {
-      try {
-        const response = await fetch(url.href, {
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const data = await response.json();
-        if (!data || typeof data !== "object" || Array.isArray(data))
-          throw new Error("Invalid configuration");
-        const base = httpUrl(response.url || url.href);
-        if (!base) throw new Error("Invalid configuration URL");
-        return { data, base: base.href };
-      } catch (error) {
-        requests.delete(url.href);
-        console.warn("CorsageJS: configuration could not load", error);
-        return null;
-      } finally {
-        clearTimeout(timer);
-      }
-    })();
-    requests.set(url.href, request);
+  if (!url) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(url.href, {
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw new Error("Invalid configuration");
+    const base = httpUrl(response.url || url.href);
+    if (!base) throw new Error("Invalid configuration URL");
+    return { data, base: base.href };
+  } catch (error) {
+    console.warn("CorsageJS: configuration could not load", error);
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
-  return requests.get(url.href);
+}
+
+export function mergeSettings(attributes, config) {
+  const settings = {};
+  for (const key of ["items", "position", "theme", "trigger", "target", "custom"]) {
+    if (Object.hasOwn(attributes, key)) settings[key] = attributes[key];
+    else if (typeof config?.data[key] === "string") settings[key] = config.data[key];
+  }
+  for (const key of ["trigger", "target", "custom"]) {
+    if (settings[key] === "") delete settings[key];
+  }
+  for (const key of ["social", "contact", "privacy", "terms"]) {
+    const value = configValue(config, key);
+    if (value !== undefined) settings[key] = value;
+  }
+  return settings;
 }
 
 export function configValue(config, id) {

@@ -243,9 +243,9 @@ CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使
 
 headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
-## 運営者情報の共通化
+## 運営者設定の共通化
 
-複数サイトで同じSNS・お問い合わせ先・ポリシーを使う場合は、`data-config` で公開JSONを指定できる。
+複数サイトで共通の動作設定・SNS・お問い合わせ先・ポリシーを使う場合は、`data-config` で公開JSONを指定できる。
 
 ```html
 <script src="/corsage.js" data-config="https://example.com/corsage.json" defer></script>
@@ -253,6 +253,8 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 ```json
 {
+  "position": "bottom-right",
+  "items": "share copy rss social language theme contact privacy terms",
   "social": ["https://github.com/example", "https://mastodon.social/@example"],
   "contact": "/contact/",
   "privacy": "/privacy/",
@@ -260,7 +262,9 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。取得はダイアログ表示時のみで、失敗しても自動検出は利用できる。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
+動作設定のitems、position、theme、trigger、target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-position="bottom-left"で配置を上書きできる。trigger・target・customの空属性は指定を解除する。
+
+SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。指定時は初期化前に一度取得する（最大5秒）。入口の表示と外観設定の復元は取得完了まで遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
 
 ## 配置・表示項目の設定
 
@@ -269,7 +273,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 | `data-position` | script | 固定位置。bottom-right（既定）、bottom-left、top-right、top-left |
 | `data-target` | script | 指定した要素の末尾に配置 |
 | `data-trigger` | script | 指定した既存要素を入口にする |
-| `data-config` | script | 運営者情報を上書きする公開JSONのURL |
+| `data-config` | script | 運営者共通設定を記述した公開JSONのURL |
 | `data-items` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-theme` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |

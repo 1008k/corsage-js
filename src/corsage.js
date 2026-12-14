@@ -1,5 +1,6 @@
 import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
+import { loadConfig, mergeSettings } from "./config.js";
 (() => {
   const script = document.currentScript;
   if (
@@ -14,7 +15,8 @@ import defaultsCSS from "./styles/trigger-default.css";
     !CSS.supports("color", "color-mix(in srgb, black, white)")
   )
     return;
-  const settings = { ...script.dataset };
+  const attributes = { ...script.dataset };
+  let settings;
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => (ja() ? jp : en);
@@ -148,7 +150,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         const module = await bounded(load("dialog"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
           return;
-        const options = { items: settings.items };
+        const options = settings;
         const dialog = module.createDialog(
           this,
           options,
@@ -301,7 +303,15 @@ import defaultsCSS from "./styles/trigger-default.css";
     if (buttons) element.bindTriggers(buttons);
     target.append(element);
   }
+  async function initialize() {
+    if (customElements.get("corsage-js")) return;
+    const config = attributes.config
+      ? await loadConfig(attributes.config, document.baseURI)
+      : null;
+    settings = mergeSettings(attributes, config);
+    place();
+  }
   if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", place, { once: true });
-  else place();
+    document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  else void initialize();
 })();

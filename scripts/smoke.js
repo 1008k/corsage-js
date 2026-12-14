@@ -828,7 +828,9 @@ try {
   );
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
+  assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "top-left");
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js") || e.name.endsWith("/modules/social.js"))'), false);
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
@@ -840,11 +842,13 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelectorAll("[part~=item-social]").length === 2');
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
-  await view.navigate(new URL("/demo/preview.html?config&items=copy", server.url).href);
+  await view.navigate(new URL("/demo/preview.html?config&items=copy&placement=bottom-left", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), false);
+  assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
+  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js"))'), false);
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
