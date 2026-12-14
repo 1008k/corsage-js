@@ -3,8 +3,8 @@
 ## 0.4.0
 
 - Share default settings, operator profiles and site information across websites through an optional external JSON configuration, with per-site data attribute overrides.
-
 - Consolidate placement into `data-placement` and `data-placement-target`, and clarify selection, custom item and color mode settings.
+- Limit generic social link widths and truncate long host labels without changing their accessible names.
 
 **Migration:** Rename `data-position` to `data-placement`, `data-target` to `data-placement-target`, `data-items` to `data-include`, `data-key` to `data-item`, and `data-theme` to `data-theme-color-mode`. Add `data-placement="inline"` to existing target placements; replace `data-trigger="..."` with `data-placement="trigger" data-placement-target="..."`. Rename item IDs `rss` and `theme` to `feed` and `color-mode`, including corresponding item/icon Shadow Parts. Site-side theme attributes and saved preferences remain unchanged.
 
