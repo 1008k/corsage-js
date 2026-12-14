@@ -879,6 +879,7 @@ try {
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/config.js"))'), true);
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "top-left");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js") || e.name.endsWith("/modules/social.js"))'), false);
   await view.evaluate(root + '.querySelector("button").click()');

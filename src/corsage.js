@@ -1,6 +1,6 @@
 import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
-import { loadConfig, mergeSettings } from "./config.js";
+import { htmlSettings } from "./settings.js";
 (() => {
   const script = document.currentScript;
   if (
@@ -250,7 +250,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         ? settings.placement
         : "bottom-right";
     }
-    if (settings.custom !== undefined) {
+    if (settings.custom) {
       let source;
       try {
         source = document.querySelector(settings.custom);
@@ -308,10 +308,16 @@ import { loadConfig, mergeSettings } from "./config.js";
     if (customElements.get("corsage-js") || document[lock]) return;
     document[lock] = true;
     try {
-      const config = attributes.config
-        ? await loadConfig(attributes.config, document.baseURI, document)
-        : null;
-      settings = mergeSettings(attributes, config);
+      settings = htmlSettings(attributes);
+      if (attributes.config?.trim()) {
+        try {
+          const module = await bounded(load("config"));
+          const config = await module.loadConfig(attributes.config, document.baseURI, document);
+          settings = module.mergeSettings(attributes, config);
+        } catch (error) {
+          console.warn("CorsageJS: configuration module could not load", error);
+        }
+      }
       place();
     } finally {
       delete document[lock];

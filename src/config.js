@@ -1,4 +1,5 @@
 import { httpUrl } from "./discovery.js";
+import { htmlSettings, settingKeys } from "./settings.js";
 
 export const MAX_CONFIG_BYTES = 64 * 1024;
 
@@ -67,11 +68,9 @@ export async function loadConfig(value, base, doc) {
 }
 
 export function mergeSettings(attributes, config) {
-  const settings = {};
-  for (const key of ["include", "placement", "theme-color-mode", "placement-target", "custom"]) {
-    const attribute = key.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-    if (Object.hasOwn(attributes, attribute)) settings[key] = attributes[attribute];
-    else if (
+  const settings = htmlSettings(attributes);
+  for (const key of Object.keys(settingKeys)) {
+    if (!Object.hasOwn(settings, key) &&
       typeof config?.data[key] === "string" &&
       (config.inline || !["placement-target", "custom", "theme-color-mode"].includes(key))
     ) settings[key] = config.data[key];
