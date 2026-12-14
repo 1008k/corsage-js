@@ -40,15 +40,15 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 既存のHTMLメタデータから利用可能な機能を表示する。以下の例はサイトに不足しているメタデータを補う際に利用する。URLはHTTP(S)に限定し、相対URLはページのbase URIを基準に解決する。
 
-| グループ | 機能 | `data-items` ID | Shadow Part | 検出元・有効条件 |
+| グループ | 機能 | `data-include` ID | Shadow Part | 検出元・有効条件 |
 | --- | --- | --- | --- | --- |
 | Share | 共有 | `share` | `item-share` | Web Share API、canonical URL（なければ現在のURL）、ページタイトル |
 | Share | URLコピー | `copy` | `item-copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
 | Follow | Googleのお気に入り | `google` | `item-google` | 公開ホスト名 |
-| Follow | RSS / Atom | `rss` | `item-rss` | `link[rel=alternate]` とフィードのMIME type |
+| Follow | RSS / Atom | `feed` | `item-feed` | `link[rel=alternate]` とフィードのMIME type |
 | Follow | SNSフォロー | `social` | `item-social` | `twitter:site`、`article:publisher`、`rel="me"`、運営主体のJSON-LD `sameAs` |
 | Settings | 言語切替 | `language` | `item-language` | `link[rel=alternate][hreflang]` に他言語のURL |
-| Settings | 外観切替 | `theme` | `item-theme` | 対応するサイトの切替方式を `data-theme` で明示 |
+| Settings | 外観切替 | `color-mode` | `item-color-mode` | 対応するサイトの切替方式を `data-theme-color-mode` で明示 |
 | Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
 | Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
 | Information | 利用規約 | `terms` | `item-terms` | `link` / `a` の `rel="terms-of-service"` |
@@ -83,7 +83,7 @@ headのalternateリンクからRSS・Atomフィードを検出する。
 <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="Atom">
 ```
 
-ページの言語に合うフィードを優先し、代表1件のURLを共有・コピーできるFeedボタンを表示する。共有先に対応するフィードリーダーがあれば購読に利用できる。複数のフィードを案内する場合は `data-key="rss"` で独自項目に置き換えられる。[検出・操作の詳細](docs/project-spec.md#フィードと言語)。
+ページの言語に合うフィードを優先し、代表1件のURLを共有・コピーできるFeedボタンを表示する。共有先に対応するフィードリーダーがあれば購読に利用できる。複数のフィードを案内する場合は `data-item="feed"` で独自項目に置き換えられる。[検出・操作の詳細](docs/project-spec.md#フィードと言語)。
 
 ### SNSフォロー
 
@@ -144,7 +144,7 @@ body内の既存プロフィールリンクに `rel="me"` を追加する方法�
 | TikTok | `item-tiktok` | `https://www.tiktok.com/@example` |
 | LINE公式アカウント | `item-line` | `https://line.me/R/ti/p/@example` |
 
-各サービスは `data-items="social"` に含まれる。サービス別のShadow Partに加え、全SNS共通の `item-social` を持つ。Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンク（`item-link`）として表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
+各サービスは `data-include="social"` に含まれる。サービス別のShadow Partに加え、全SNS共通の `item-social` を持つ。Mastodonなど他のサービスは、明示した `rel="me"` のHTTP(S)プロフィールリンクを汎用リンク（`item-link`）として表示できる。通常の外部リンクや記事・共有用URLはプロフィールとして自動収集しない。例示URLは置き換え、実在するサイト運営者のアカウントを指定する。
 
 検出順はtwitter:site、article:publisher、rel=me、sameAs。正規化した同一プロフィールは重複表示せず、異なるアカウントは保持する。有効な候補がなければ非表示とする。
 
@@ -164,7 +164,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 サイト側のCSSが対応する切替方式を指定する。ライト・ダーク・自動（OS設定）の三択を表示し、サイトとダイアログの外観を切り替える。未設定・不正な設定の場合は標準の外観切替を表示しない。
 
 ```html
-<script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
+<script src="/corsage.js" defer data-theme-color-mode="attribute:data-theme"></script>
 ```
 
 | 値 | サイト側の前提 |
@@ -173,7 +173,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 | `class:dark` | htmlのdarkクラスの有無で切り替え |
 | `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
-利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。`data-theme` の未指定・不正値、`data-items` によるthemeの除外、独自theme項目による置換では、標準の外観連携と保存値の復元を無効にする。保存値は削除しない。
+利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。`data-theme-color-mode` の未指定・不正値、`data-include` によるcolor-modeの除外、独自color-mode項目による置換では、標準の外観連携と保存値の復元を無効にする。保存値は削除しない。
 
 既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
 
@@ -181,7 +181,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 本体をdeferで読み込む場合、保存済みの外観設定が復元されるまで異なる配色が一瞬表示されることがある。これを抑えるには、head内のスタイルシートより前に保存値を復元するインラインscriptを置く。
 
-以下は `data-theme="attribute:data-theme"` の場合の例。
+以下は `data-theme-color-mode="attribute:data-theme"` の場合の例。
 
 ```html
 <script>
@@ -201,7 +201,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 </script>
 ```
 
-CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（themeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
+CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使う場合は、保存値のimplementationとの照合とhtmlへの反映処理をその方式に合わせる。外観連携を無効にする場合（color-modeの除外・置換を含む）は、このscriptも取り除く。CSPでインラインscriptを制限しているサイトでは、既存のnonceやhashなどの許可方式に従う。Astroではこのscriptに `is:inline` を付け、初期描画前に実行されるようにする。
 
 ### サイト情報（Information）
 
@@ -232,7 +232,7 @@ CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使
 | プライバシーポリシー | — | `rel="privacy-policy"` |
 | 利用規約 | — | `rel="terms-of-service"` |
 
-お問い合わせはSNSと同じ運営主体のJSON-LDから有効なURLを一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-key="contact"` で置き換えられる。
+お問い合わせはSNSと同じ運営主体のJSON-LDから有効なURLを一意に特定できる場合に表示する。独自のお問い合わせリンクやフォーム起動ボタンは `data-item="contact"` で置き換えられる。
 
 プライバシーポリシー・利用規約は既存のフッターリンクからも検出できる。
 
@@ -253,8 +253,8 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 ```json
 {
-  "position": "bottom-right",
-  "items": "share copy rss social language theme contact privacy terms",
+  "placement": "bottom-right",
+  "include": "share copy feed social language color-mode contact privacy terms",
   "social": ["https://github.com/example", "https://mastodon.social/@example"],
   "contact": "/contact/",
   "privacy": "/privacy/",
@@ -262,7 +262,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-動作設定のitems、position、theme、target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-position="bottom-left"で配置を上書きできる。target・customの空属性は指定を解除する。
+動作設定のinclude、placement、theme-color-mode、placement-target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-placement="bottom-left"で配置を上書きできる。placement-target・customの空属性は指定を解除する。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。指定時は初期化前に一度取得する（最大5秒）。入口の表示と外観設定の復元は取得完了まで遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
 
@@ -270,38 +270,38 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 
 | 属性 | 指定先 | 用途 |
 | --- | --- | --- |
-| `data-position` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
-| `data-target` | script | inline・trigger時の対象要素を指定 |
+| `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
+| `data-placement-target` | script | inline・trigger時の対象要素を指定 |
 | `data-config` | script | 運営者共通設定を記述した公開JSONのURL |
-| `data-items` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
-| `data-theme` | script | サイト全体の外観切替方式 |
+| `data-include` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
+| `data-theme-color-mode` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |
-| `data-key` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
+| `data-item` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
 
 表示項目と固定位置を指定する例:
 
 ```html
-<script src="/corsage.js" defer data-items="share copy rss" data-position="bottom-left"></script>
+<script src="/corsage.js" defer data-include="share copy feed" data-placement="bottom-left"></script>
 ```
 
 ヘッダー末尾に配置する例:
 
 ```html
-<script src="/corsage.js" defer data-position="inline" data-target="#site-header"></script>
+<script src="/corsage.js" defer data-placement="inline" data-placement-target="#site-header"></script>
 ```
 
 既存ボタンで開く例:
 
 ```html
 <button type="button" class="site-menu">サイトメニュー</button>
-<script src="/corsage.js" defer data-position="trigger" data-target=".site-menu"></script>
+<script src="/corsage.js" defer data-placement="trigger" data-placement-target=".site-menu"></script>
 ```
 
 既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
 
-inline・triggerではdata-targetが必須。未指定・空文字・無効なセレクター・該当要素なしの場合は警告して初期化しない。固定配置ではdata-targetを無視する。positionの未指定・不正値は右下に固定配置する。
+inline・triggerではdata-placement-targetが必須。未指定・空文字・無効なセレクター・該当要素なしの場合は警告して初期化しない。固定配置ではdata-placement-targetを無視する。placementの未指定・不正値は右下に固定配置する。
 
-**0.4.0への移行:** 従来のdata-target単独指定には `data-position="inline"` を追加する。従来のdata-triggerは `data-position="trigger" data-target="..."` に変更する。
+**0.4.0への移行:** `data-position` → `data-placement`、`data-target` → `data-placement-target`、`data-items` → `data-include`、`data-key` → `data-item`、`data-theme` → `data-theme-color-mode`。従来のdata-target単独指定には `data-placement="inline"` を追加し、data-triggerは `data-placement="trigger" data-placement-target="..."` に変更する。項目IDと対応するShadow Partのrss・themeはfeed・color-modeに変更する。サイト側の属性（例: `attribute:data-theme`）と保存キーは変更しない。
 
 ### 独自項目の追加
 
@@ -315,18 +315,18 @@ inline・triggerではdata-targetが必須。未指定・空文字・無効な�
 </div>
 ```
 
-通常の追加では `data-key` は不要。自動検出された標準項目も引き続き表示される。
+通常の追加では `data-item` は不要。自動検出された標準項目も引き続き表示される。
 
 取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。
 
 ### 標準項目の置き換え
 
-標準項目を独自のHTMLで置き換える場合は、その機能IDを `data-key` に指定する。次の例では標準の外観切替に代わり、サイト独自の切替ボタンを表示する（操作処理はサイト側で実装し、CorsageJSの `data-theme` は指定しない）。
+標準項目を独自のHTMLで置き換える場合は、その機能IDを `data-item` に指定する。次の例では標準の外観切替に代わり、サイト独自の切替ボタンを表示する（操作処理はサイト側で実装し、CorsageJSの `data-theme-color-mode` は指定しない）。
 
 ```html
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
-  <button type="button" data-key="theme" id="theme-toggle">外観切替</button>
+  <button type="button" data-item="color-mode" id="theme-toggle">外観切替</button>
 </div>
 ```
 
@@ -334,20 +334,20 @@ inline・triggerではdata-targetが必須。未指定・空文字・無効な�
 
 ### 独自項目の表示対象・順序を指定
 
-`data-items` で表示項目を明示する場合は、表示したい独自項目にも `data-key` を付け、その値を `data-items` に含める。
+`data-include` で表示項目を明示する場合は、表示したい独自項目にも `data-item` を付け、その値を `data-include` に含める。
 
 ```html
 <script src="/corsage.js" defer
   data-custom="#site-utilities"
-  data-items="copy contact cookie-settings">
+  data-include="copy contact cookie-settings">
 </script>
 <div id="site-utilities" hidden>
-  <a href="/contact/" data-key="contact">お問い合わせ</a>
-  <button type="button" data-key="cookie-settings" id="cookie-settings">Cookie設定</button>
+  <a href="/contact/" data-item="contact">お問い合わせ</a>
+  <button type="button" data-item="cookie-settings" id="cookie-settings">Cookie設定</button>
 </div>
 ```
 
-この例ではURLコピー、Cookie設定（独自項目）、お問い合わせ（サイト情報の置換）を表示する。`data-items` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は共有、フォロー、設定、独自項目、サイト情報。標準IDの置換は元のグループを継承する。
+この例ではURLコピー、Cookie設定（独自項目）、お問い合わせ（サイト情報の置換）を表示する。`data-include` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は共有、フォロー、設定、独自項目、サイト情報。標準IDの置換は元のグループを継承する。
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 
@@ -374,7 +374,7 @@ CSS変数とShadow Partsで、自動生成される `#corsage-js` の外観を�
 }
 ```
 
-SNS全体は `item-social`、グループ全体は `follow` などで指定できる。CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。グループ内の全項目を隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。処理自体を除外する場合は `data-items` を使う。
+SNS全体は `item-social`、グループ全体は `follow` などで指定できる。CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。グループ内の全項目を隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。処理自体を除外する場合は `data-include` を使う。
 
 利用できるCSS変数・パーツは[デザイン仕様](DESIGN.md)を参照。
 
@@ -419,7 +419,7 @@ generation mechanism. Do not invent URLs, accounts or translations, create
 new accounts or pages, or introduce a new theme system as part of installation.
 
 Use the default menu unless the existing layout calls for another placement.
-Configure data-theme only when compatible with the site's actual theme
+Configure data-theme-color-mode only when compatible with the site's actual theme
 implementation and state management. Do not replace existing controls or
 change unrelated site behavior without approval.
 

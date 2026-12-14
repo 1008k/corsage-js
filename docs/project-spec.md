@@ -44,16 +44,16 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | 属性 | 指定先 | 動作 |
 | --- | --- | --- |
 | `data-config` | script | 公開JSONによる運営者共通設定 |
-| `data-items` | script | 表示対象とグループ内の順序を空白区切りで指定 |
-| `data-target` | script | inline・trigger時の対象要素をCSS selectorで指定 |
-| `data-position` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
-| `data-theme` | script | サイト全体の外観切替方式を指定 |
+| `data-include` | script | 表示対象とグループ内の順序を空白区切りで指定 |
+| `data-placement-target` | script | inline・trigger時の対象要素をCSS selectorで指定 |
+| `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
+| `data-theme-color-mode` | script | サイト全体の外観切替方式を指定 |
 | `data-custom` | script | 独自項目の取得元となるhiddenコンテナをCSS selectorで指定 |
-| `data-key` | 独自項目 | 任意のID。標準IDと一致すれば置き換え |
+| `data-item` | 独自項目 | 任意のID。標準IDと一致すれば置き換え |
 
-`data-position="inline"` では、`data-target` に最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
+`data-placement="inline"` では、`data-placement-target` に最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
 
-`data-position="trigger"` では、初期化時に `data-target` に一致するHTML・SVG要素を共通のダイアログの入口にする。標準ボタンは表示せず、入口の内容・見た目・アクセシブルな名前・キーボード操作はサイトが管理する。原則としてbuttonを推奨する。クリックの既定動作は抑止し、既にpreventDefaultされたイベントは扱わない。読み込み状態はaria-busyで通知し、閉じた時は可能なら操作した要素へフォーカスを戻す。無効なselectorや対象要素なしの場合は自動配置せず警告する。後から追加された要素の自動検出は行わない。inline・triggerではdata-targetが必須で、未指定・空文字・無効なselector・該当要素なしの場合は警告して初期化しない。固定配置ではdata-targetを無視する。positionが未指定・不正値の場合は右下に固定配置する。
+`data-placement="trigger"` では、初期化時に `data-placement-target` に一致するHTML・SVG要素を共通のダイアログの入口にする。標準ボタンは表示せず、入口の内容・見た目・アクセシブルな名前・キーボード操作はサイトが管理する。原則としてbuttonを推奨する。クリックの既定動作は抑止し、既にpreventDefaultされたイベントは扱わない。読み込み状態はaria-busyで通知し、閉じた時は可能なら操作した要素へフォーカスを戻す。無効なselectorや対象要素なしの場合は自動配置せず警告する。後から追加された要素の自動検出は行わない。inline・triggerではdata-placement-targetが必須で、未指定・空文字・無効なselector・該当要素なしの場合は警告して初期化しない。固定配置ではdata-placement-targetを無視する。placementが未指定・不正値の場合は右下に固定配置する。
 
 配置と独自項目は独立して設定する。内部のカスタム要素corsage-jsにID `corsage-js` を付けて生成する。利用者による明示配置は提供しない。同じIDが存在する場合は警告して生成しない。
 
@@ -81,13 +81,13 @@ jsDelivrのGitHub配信を主な導入経路とし、GitHub Releasesでも同じ
 
 ### 項目の構成
 
-scriptのdata-itemsで表示対象を指定する。空属性も明示指定として扱う。
+scriptのdata-includeで表示対象を指定する。空属性も明示指定として扱う。
 
 1. 標準項目を検出し、利用可能な項目を既定順に構成する。
 2. 独自項目を追加する。同じIDの標準項目は独自項目で置き換える（標準機能が検出されなかった場合も追加する）。同一IDの独自項目は最初の要素を採用する。IDを省略した独自項目も追加できる。
-3. itemsが指定された場合は、そのIDだけを指定順に採用する。IDのない独自項目は除外する。未指定なら標準項目の位置を保持し、新規独自項目は所属グループの末尾にDOM順で追加する。
+3. includeが指定された場合は、そのIDだけを指定順に採用する。IDのない独自項目は除外する。未指定なら標準項目の位置を保持し、新規独自項目は所属グループの末尾にDOM順で追加する。
 
-空白区切りのIDは大文字小文字を区別し、重複IDは最初の出現を採用する。未知IDは無視する。空のitemsは項目なしを表す。空グループは表示しない。項目のないダイアログは空状態を表示する。
+空白区切りのIDは大文字小文字を区別し、重複IDは最初の出現を採用する。未知IDは無視する。空のincludeは項目なしを表す。空グループは表示しない。項目のないダイアログは空状態を表示する。
 
 標準の表示グループは共有（Share）、フォロー（Follow）、設定（Settings）、独自項目（Custom）、サイト情報（Information）の五つとする。共有・フォローは短いラベル付きアイコン列、設定・独自項目・サイト情報は行形式とする。フィードは代表1件をフォローのアイコン列に表示する。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSがある場合も個別サービスの並び順設定は設けない。
 
@@ -101,8 +101,8 @@ scriptの `data-config` に公開JSONのURLを指定すると、動作設定・S
 
 ```json
 {
-  "position": "bottom-right",
-  "items": "share copy rss social language theme contact privacy terms",
+  "placement": "bottom-right",
+  "include": "share copy feed social language color-mode contact privacy terms",
   "social": ["https://github.com/example"],
   "contact": "/contact/",
   "privacy": "/privacy/",
@@ -110,9 +110,9 @@ scriptの `data-config` に公開JSONのURLを指定すると、動作設定・S
 }
 ```
 
-動作設定はitems、position、theme、target、customをdata属性と同じ文字列形式で指定する。HTMLの明示属性、JSON、本体の既定値の順に優先する。空属性も上書きとし、空のitemsは表示なし、空のthemeは外観連携なし、空のtarget・customは指定解除とする。不正型と未知キーは無視する。配置方式はpositionで決定する。
+動作設定はinclude、placement、theme-color-mode、placement-target、customをdata属性と同じ文字列形式で指定する。HTMLの明示属性、JSON、本体の既定値の順に優先する。空属性も上書きとし、空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。不正型と未知キーは無視する。配置方式はplacementで決定する。
 
-運営者情報は独自項目による置換、外部JSON、自動検出の順に優先する。data-itemsによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、JSON内の相対URLはレスポンスの最終URLを基準に解決する。
+運営者情報は独自項目による置換、外部JSON、自動検出の順に優先する。data-includeによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、JSON内の相対URLはレスポンスの最終URLを基準に解決する。
 
 data-configのURLはページのbase URIを基準に解決する。指定時のみ初期化前に一度取得し、5秒で中断する。失敗時はHTMLの設定と自動検出で初期化し、同一ページでは再取得しない。入口の表示と外観設定の復元は取得完了まで遅れる。ダイアログ本体・SNSの遅延読み込みは維持する。HTTPキャッシュはブラウザに委ね、認証情報・Refererは送信しない。クロスオリジンの場合はCORSが必要。CSPを使用するサイトではconnect-srcによる取得許可も必要。取得した情報でページのメタデータを書き換えない。外部JSONの配信元は信頼できる運営者管理下のものを使用する。
 
@@ -128,7 +128,7 @@ data-configのURLはページのbase URIを基準に解決する。指定時の�
 </div>
 ```
 
-data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-keyは通常の追加では不要。標準項目の置き換え、またはdata-itemsで独自項目を選択・順序指定する場合に付ける。空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。新規項目は独自項目グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
+data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-itemは通常の追加では不要。標準項目の置き換え、またはdata-includeで独自項目を選択・順序指定する場合に付ける。空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。新規項目は独自項目グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
 
 ## 4. 機能
 
@@ -139,10 +139,10 @@ data-customは最初に一致する専用のhiddenコンテナを指定する。
 | share | 共有 | Web Share API | 共有 |
 | copy | URLコピー | Clipboard API / 手動コピー | 共有 |
 | google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | フォロー |
-| rss | RSS / Atom | alternate + MIME type | フォロー |
+| feed | RSS / Atom | alternate + MIME type | フォロー |
 | social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | フォロー |
 | language | 言語切替 | alternate + hreflang | 設定 |
-| theme | 外観切替 | data-themeで明示したサイトの切替方式 | 設定 |
+| color-mode | 外観切替 | data-theme-color-modeで明示したサイトの切替方式 | 設定 |
 | contact | お問い合わせ | 運営主体のJSON-LD contactPoint.url | サイト情報 |
 | privacy | プライバシーポリシー | rel=privacy-policy | サイト情報 |
 | terms | 利用規約 | rel=terms-of-service | サイト情報 |
@@ -159,7 +159,7 @@ copyは共有APIの有無にかかわらず表示する。Clipboard APIが失敗
 
 Googleの[公式パブリッシャー向けガイド](https://developers.google.com/search/docs/appearance/favorites)のdeeplink方式を利用する。URLは `https://www.google.com/preferences/favorites?q=example.com` の形式で、現在のホスト名をURLエンコードして渡す。公開ドメイン向けとし、localhost、IPアドレス、単一ラベルのホストなどのローカル環境では表示しない。
 
-パス単位では登録できず、Google側での掲載可否もローカルのメタデータからは判定できない。登録済み・登録可能と断定せず、Google側の登録画面へのリンクとして提供する。運営者は公式ツールで対象サイトが掲載されていることを確認し、対象外であればdata-itemsに必要な項目だけを指定する。適格性を調べる外部通信やGoogleのSDKは導入しない。
+パス単位では登録できず、Google側での掲載可否もローカルのメタデータからは判定できない。登録済み・登録可能と断定せず、Google側の登録画面へのリンクとして提供する。運営者は公式ツールで対象サイトが掲載されていることを確認し、対象外であればdata-includeに必要な項目だけを指定する。適格性を調べる外部通信やGoogleのSDKは導入しない。
 
 ### フィードと言語
 
@@ -180,7 +180,7 @@ X、Facebook、Instagram、Pinterest、YouTube、Threads、Bluesky、LinkedIn、
 
 ### お問い合わせ
 
-SNSと同じ運営主体の判定を使い、埋め込みContactPoint（単体または配列）のurlから有効なHTTP(S) URLを取得する。同じURLは重複排除し、異なる有効URLが複数ある場合は推測せず非表示とする。メールアドレス・電話番号・URLパスからは生成しない。data-key="contact"で置換できる。
+SNSと同じ運営主体の判定を使い、埋め込みContactPoint（単体または配列）のurlから有効なHTTP(S) URLを取得する。同じURLは重複排除し、異なる有効URLが複数ある場合は推測せず非表示とする。メールアドレス・電話番号・URLパスからは生成しない。data-item="contact"で置換できる。
 
 ### ポリシーリンク
 
@@ -192,13 +192,13 @@ headのlink要素とbodyのa要素に明示されたrel=privacy-policy / terms-o
 
 サイトの既存CSSがライト・ダークの切替に対応している場合、ライト・ダーク・自動（OS設定）の三択を提供する。ダイアログ自身も選択したサイトの外観に追従する。
 
-meta[name=color-scheme]は対応する配色の宣言であり、手動切替の実装を示すものではない。prefers-color-schemeだけを使うサイトの配色をcolor-schemeの変更で切り替えることはできない。scriptのdata-themeでサイトが対応する方式を明示する。未指定・不正値の場合は標準theme項目を表示せず、ページの外観を変更しない。
+meta[name=color-scheme]は対応する配色の宣言であり、手動切替の実装を示すものではない。prefers-color-schemeだけを使うサイトの配色をcolor-schemeの変更で切り替えることはできない。scriptのdata-theme-color-mode-color-modeでサイトが対応する方式を明示する。未指定・不正値の場合は標準color-mode項目を表示せず、ページの外観を変更しない。
 
 ```html
-<script src="/corsage.js" defer data-theme="attribute:data-theme"></script>
+<script src="/corsage.js" defer data-theme-color-mode="attribute:data-theme"></script>
 ```
 
-| data-themeの値 | ライト | ダーク | 自動 |
+| data-theme-color-modeの値 | ライト | ダーク | 自動 |
 | --- | --- | --- | --- |
 | `attribute:data-theme` | htmlのdata-themeをlightにする | darkにする | 属性を削除し、サイトのCSSでOS設定に追従する |
 | `class:dark` | htmlからdarkクラスを除く | darkクラスを付ける | OS設定に応じてdarkクラスを更新する |
@@ -206,11 +206,11 @@ meta[name=color-scheme]は対応する配色の宣言であり、手動切替の
 
 attribute:の後には有効な小文字のdata-*属性名、class:の後には単一のCSSクラス名を指定できる。対象はdocument.documentElementに固定する。属性方式は属性なしでOS設定へ追従するCSS、クラス方式は指定クラスの有無で配色が切り替わるCSS、color-scheme方式はlight-dark()などで実際の配色が使用中のcolor-schemeに連動するCSSを前提とする。サイト側で選んだ方式が実際に動作することを確認する。任意のCSS selector、任意の属性値、CSSの書き換え、色の反転は扱わない。
 
-data-themeはページ全体の設定であり、scriptにのみ指定する。既存のテーマ制御処理がある場合はその処理と競合しないようにし、CorsageJSに管理を委ねられない場合はdata-themeを指定せず、data-key="theme"の独自要素で既存の処理を利用する。
+data-theme-color-modeはページ全体の設定であり、scriptにのみ指定する。既存のテーマ制御処理がある場合はその処理と競合しないようにし、CorsageJSに管理を委ねられない場合はdata-theme-color-modeを指定せず、data-item="color-mode"の独自要素で既存の処理を利用する。
 
-利用者が選択したモード（light / dark / auto）のみを同一originのlocalStorageに保存する。保存キーは `corsage-js:theme` とし、値は `implementation`（scriptのdata-themeに指定した方式の文字列）と `mode`（light / dark / auto）を持つJSONオブジェクトとする。方式が一致し、有効なモードの場合だけ復元する。この保存形式はサイト側で初期描画前に設定を復元するための公開仕様とし、変更時は互換性と移行方法を考慮する。未選択の場合はサイトの既存状態を維持し、属性方式はlight / dark / 属性なし、クラス方式はクラスの有無、color-scheme方式はhtmlのインライン指定（light / dark、その他は自動）から初期選択を読み取る。未知の属性値など契約外の状態では標準項目を表示せず変更しない。ストレージ拒否や不正な保存値は無視し、保存できなくても現在のページの切替は可能とする。自動に戻した場合も選択を保持する。
+利用者が選択したモード（light / dark / auto）のみを同一originのlocalStorageに保存する。保存キーは `corsage-js:theme` とし、値は `implementation`（scriptのdata-theme-color-modeに指定した方式の文字列）と `mode`（light / dark / auto）を持つJSONオブジェクトとする。方式が一致し、有効なモードの場合だけ復元する。この保存形式はサイト側で初期描画前に設定を復元するための公開仕様とし、変更時は互換性と移行方法を考慮する。未選択の場合はサイトの既存状態を維持し、属性方式はlight / dark / 属性なし、クラス方式はクラスの有無、color-scheme方式はhtmlのインライン指定（light / dark、その他は自動）から初期選択を読み取る。未知の属性値など契約外の状態では標準項目を表示せず変更しない。ストレージ拒否や不正な保存値は無視し、保存できなくても現在のページの切替は可能とする。自動に戻した場合も選択を保持する。
 
-標準外観連携は有効なdata-themeがあり、標準theme項目が除外・置換されていない場合に限り有効とする。無効時は専用モジュールを取得せず、保存済み設定を復元・削除しない。サイト側で早期復元scriptを設けた場合も同じ有効条件に合わせる。
+標準外観連携は有効なdata-theme-color-modeがあり、標準color-mode項目が除外・置換されていない場合に限り有効とする。無効時は専用モジュールを取得せず、保存済み設定を復元・削除しない。サイト側で早期復元scriptを設けた場合も同じ有効条件に合わせる。
 
 #### その他の閲覧設定
 
@@ -244,7 +244,7 @@ data-themeはページ全体の設定であり、scriptにのみ指定する。�
 | 対象 | 確認する動作 |
 | --- | --- |
 | 導入 | scriptのみで入口が一つ表示される。固定配置・inline・trigger、独自項目、複数入口、重複読み込みで意図しない自動配置をしない。 |
-| 構成 | items、空属性、未知・重複ID、キーなし、独自項目の追加と置換が仕様どおり動く。 |
+| 構成 | include、空属性、未知・重複ID、キーなし、独自項目の追加と置換が仕様どおり動く。 |
 | 検出 | メタデータが少ないページでも基本機能が成立する。複数フィード、言語、SNS、著者と運営主体の区別、不正URL・JSON-LDを検証する。 |
 | 操作 | 共有の対応・非対応・取消・失敗、コピー成功・失敗・手動コピーを確認する。 |
 | 外観 | 3方式でライト・ダーク・自動を確認し、OS設定の変更、再読み込み・ページ遷移、複数入口の状態共有、ストレージ拒否時の操作を確認する。未設定・不正設定・metaのみの場合はページを書き換えない。 |

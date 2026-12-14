@@ -60,7 +60,7 @@
 | custom | 独自項目領域 |
 | information | サイト情報領域 |
 | item | 個別の標準設定行・サイト情報リンク |
-| item-<id> | 標準項目全体（例: item-google、item-rss、item-language）。SNSはitem-socialに加え、サービス別のitem-githubなども付与 |
+| item-<id> | 標準項目全体（例: item-google、item-feed、item-language）。SNSはitem-socialに加え、サービス別のitem-githubなども付与 |
 | select | 言語のネイティブ選択欄 |
 | theme-option | 外観の選択肢 |
 | theme-selected | 選択中の外観 |
