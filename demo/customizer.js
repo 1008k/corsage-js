@@ -288,6 +288,12 @@ function syncItemControls() {
     inherited.disabled = !configEnabled.checked;
     if (!configEnabled.checked && select.value === "inherit") select.value = fallback;
   }
+  placement.querySelector('option[value="bottom-right"]').textContent = ja
+    ? (configEnabled.checked ? "右下" : "右下（標準）")
+    : (configEnabled.checked ? "Bottom right" : "Bottom right (default)");
+  themeMode.querySelector('option[value=""]').textContent = ja
+    ? (configEnabled.checked ? "なし" : "なし（標準）")
+    : (configEnabled.checked ? "None" : "None (default)");
   itemOptions.hidden = !useItems.checked;
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
@@ -426,16 +432,19 @@ function applyConfig() {
     const serialized = JSON.stringify(data);
     if (new TextEncoder().encode(serialized).length > 64 * 1024) {
       configStatus.textContent = ja ? "JSONは64KiB以内にしてください。" : "JSON must be at most 64 KiB.";
-      return;
+      return false;
     }
     appliedConfig = serialized;
     configStatus.textContent = ja ? "JSONを反映しました。" : "JSON applied.";
     changeSettings();
+    return true;
   } catch {
     configStatus.textContent = ja ? "JSONオブジェクトを指定してください。" : "Enter a valid JSON object.";
   }
+  return false;
 }
 document.querySelector("#apply-config").addEventListener("click", applyConfig);
+configInput.addEventListener("input", applyConfig);
 document.querySelector("#generate-config").addEventListener("click", () => {
   const { attributes } = settings(false);
   let data;
@@ -453,10 +462,10 @@ document.querySelector("#generate-config").addEventListener("click", () => {
     data[id] = value;
   }
   configInput.value = JSON.stringify(data, null, 2);
-  configStatus.textContent = ja ? "現在の動作設定をJSONに反映しました。" : "Current settings exported to JSON.";
+  applyConfig();
 });
 document.querySelector("#copy-config").addEventListener("click", () =>
-  copyCode(configInput, configStatus, "JSON"),
+  applyConfig() && copyCode(configInput, configStatus, "JSON"),
 );
 
 function applyStyles() {
@@ -759,6 +768,7 @@ async function copyCode(source, message, label) {
 document
   .querySelector("#copy-integration")
   .addEventListener("click", () =>
-    copyCode(integrationCode, integrationStatus, t("導入コード")),
+    (!configEnabled.checked || applyConfig()) &&
+      copyCode(integrationCode, integrationStatus, t("導入コード")),
   );
 applyStyles();

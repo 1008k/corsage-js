@@ -862,12 +862,20 @@ try {
     const source = document.querySelector("#config-source");
     source.value = "inline";
     source.dispatchEvent(new Event("change", { bubbles: true }));
-    document.querySelector("#config-json").value = JSON.stringify({ include: "copy", contact: "</script>" });
-    document.querySelector("#apply-config").click();
+    const input = document.querySelector("#config-json");
+    input.value = JSON.stringify({ include: "copy", contact: "</script>" });
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   })()`);
   await until('document.querySelector("#preview").contentDocument.querySelector("script#corsage-config") !== null && !document.querySelector("#open-preview").disabled');
   assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="#corsage-config"\')'), true);
   assert.equal(await view.evaluate('!new URL(document.querySelector("#preview").src).searchParams.has("config-json")'), true);
+  await until(`(() => {
+    const template = document.createElement("template");
+    template.innerHTML = document.querySelector("#integration-code").value;
+    const node = template.content.querySelector("script#corsage-config");
+    return node && JSON.parse(node.textContent).contact === "</script>" &&
+      JSON.parse(document.querySelector("#preview").contentDocument.querySelector("script#corsage-config").textContent).contact === "</script>";
+  })()`);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
