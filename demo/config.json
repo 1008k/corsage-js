@@ -1,0 +1,11 @@
+{
+  "include": "copy social contact privacy terms",
+  "placement": "top-left",
+  "social": [
+    "https://github.com/github",
+    "https://mastodon.social/@Mastodon"
+  ],
+  "contact": "./preview.html#contact",
+  "privacy": "./privacy.html",
+  "terms": null
+}

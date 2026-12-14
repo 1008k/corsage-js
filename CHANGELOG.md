@@ -1,8 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- Load optional JSON configuration from a file or an inline script ID, with per-site data attribute overrides. External files are limited to non-DOM settings and 64 KiB; inline JSON also has a 64 KiB limit.
+- Generate and edit configuration JSON in the bilingual demo customizer, with inline or file integration code and a local preview.
+- Consolidate placement into `data-placement` and `data-placement-target`, and clarify selection, custom item and color mode settings.
 - Limit generic social link widths and truncate long host labels without changing their accessible names.
+
+**Migration:** Rename `data-position` to `data-placement`, `data-target` to `data-placement-target`, `data-items` to `data-include`, `data-key` to `data-item`, and `data-theme` to `data-theme-color-mode`. Add `data-placement="inline"` to existing target placements; replace `data-trigger="..."` with `data-placement="trigger" data-placement-target="..."`. Rename item IDs `rss` and `theme` to `feed` and `color-mode`, including corresponding item/icon Shadow Parts. Site-side theme attributes and saved preferences remain unchanged.
 
 ## 0.3.0
 

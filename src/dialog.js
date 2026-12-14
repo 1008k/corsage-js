@@ -136,7 +136,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   let metadata;
   const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
-    enabled("rss") || enabled("language") ? links(document, "alternate") : [];
+    enabled("feed") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
     const n = row(name, id),
       select = el("select", "select");
@@ -270,7 +270,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           )
         : null;
     },
-    rss: () => {
+    feed: () => {
       const item = feedItem(document, alternates);
       if (!item) return null;
       const data = { url: item.url };
@@ -279,7 +279,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         : t("フィードURLをコピー", "Copy feed URL");
       return copyAction(
         name,
-        "rss",
+        "feed",
         async () => {
           if (
             canShareData(data, navigator) &&
@@ -293,7 +293,9 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       );
     },
     social: () => {
-      if (!socialCandidate) return null;
+      const value = options.social;
+      if (value === null || (Array.isArray(value) && !value.length) ||
+          (value === undefined && !socialCandidate)) return null;
       const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
@@ -301,7 +303,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           if (!dialog.isConnected || !dialog.open) return;
           placeholder.replaceWith(
             ...module
-              .discoverSocial(document, publishers)
+              .discoverSocial(document, publishers, value)
               .map((s) => {
                 const a = link(
                   s.name,
@@ -330,9 +332,9 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         ? selectList(t("言語", "Language"), "language", items)
         : null;
     },
-    theme: () => {
+    "color-mode": () => {
       if (!theme) return null;
-      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "theme");
+      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "color-mode");
       jobs.push(async () => {
         const controller = await theme;
         if (!dialog.isConnected || !dialog.open) return;
@@ -341,7 +343,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           refreshGroups();
           return;
         }
-        const n = row(t("外観", "Appearance"), "theme"),
+        const n = row(t("外観", "Appearance"), "color-mode"),
           choices = el("div");
         choices.className = "theme-choices";
         choices.setAttribute("role", "group");
@@ -383,13 +385,16 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       return placeholder;
     },
     contact: () => {
+      const value = options.contact;
+      if (value !== undefined)
+        return value ? link(t("お問い合わせ", "Contact"), value, "contact", "item") : null;
       if (!contactCandidate) return null;
       const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
-          if (!dialog.isConnected || !dialog.open) return;
           const url = module.discoverContact(document, publishers);
+          if (!dialog.isConnected || !dialog.open) return;
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
@@ -411,6 +416,8 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       policy("terms-of-service", t("利用規約", "Terms of service"), "terms"),
   };
   function policy(rel, name, id) {
+    const value = options[id];
+    if (value !== undefined) return value ? link(name, value, id, "item") : null;
     const url = [
       ...links(document, rel),
       ...document.querySelectorAll('body a[rel~="' + rel + '" i]'),

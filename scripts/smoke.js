@@ -94,7 +94,7 @@ try {
     "trigger",
   );
   // Invalid placement must not load modules or move custom nodes.
-  for (const invalid of ["target", "trigger", "custom"]) {
+  for (const invalid of ["inline", "trigger", "inline-empty", "trigger-empty", "custom"]) {
     await view.evaluate(`new Promise((resolve,reject) => {
       const frame = document.createElement("iframe");
       frame.id = "invalid-test";
@@ -105,10 +105,12 @@ try {
       doc.close();
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
-      script.dataset.theme = "attribute:data-theme";
+      script.dataset.themeColorMode = "attribute:data-theme";
       script.dataset.custom = "#utilities";
-      if (${JSON.stringify(invalid)} === "custom") script.dataset.target = "#utilities";
-      else script.dataset[${JSON.stringify(invalid)}] = "#missing";
+      const mode = ${JSON.stringify(invalid)};
+      script.dataset.placement = mode === "custom" ? "inline" : mode.replace("-empty", "");
+      if (mode === "custom") script.dataset.placementTarget = "#utilities";
+      else if (!mode.endsWith("-empty")) script.dataset.placementTarget = "#missing";
       script.onload = resolve;
       script.onerror = reject;
       doc.head.append(script);
@@ -139,13 +141,13 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html><body><div id="utilities" hidden><button data-key="theme">Custom</button></div></body></html>');
+      doc.write('<!doctype html><html><body><div id="utilities" hidden><button data-item="color-mode">Custom</button></div></body></html>');
       doc.close();
       doc.defaultView.localStorage.setItem("corsage-js:theme", JSON.stringify({ implementation: "attribute:data-theme", mode: "dark" }));
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
-      script.dataset.theme = "attribute:data-theme";
-      if (${JSON.stringify(mode)} === "excluded") script.dataset.items = "copy";
+      script.dataset.themeColorMode = "attribute:data-theme";
+      if (${JSON.stringify(mode)} === "excluded") script.dataset.include = "copy";
       else script.dataset.custom = "#utilities";
       script.onload = resolve;
       script.onerror = reject;
@@ -182,7 +184,7 @@ try {
   }
   await view.evaluate('localStorage.removeItem("corsage-js:theme")');
   // Use fresh documents so listeners exist before CorsageJS moves custom nodes.
-  for (const placement of ["fixed", "target", "trigger"]) {
+  for (const placement of ["fixed", "inline", "trigger"]) {
     await view.navigate(new URL("/demo/minimal.html", server.url).href);
     // A same-origin iframe supplies an isolated page without an existing CorsageJS instance.
     await view.evaluate(`(() => {
@@ -191,17 +193,17 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-key="privacy" id="keyed">Privacy</button></div></body></html>');
+      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed">Privacy</button></div></body></html>');
       doc.close();
       const button = doc.getElementById("plain");
       button.addEventListener("click", () => { button.textContent = "Clicked"; });
       const script = doc.createElement("script");
       script.src = new URL("/dist/corsage.js", location.href).href;
       script.dataset.custom = "#utilities";
-      if (${JSON.stringify(placement)} === "target") script.dataset.target = "#mount";
+      script.dataset.placement = ${JSON.stringify(placement)} === "fixed" ? "bottom-right" : ${JSON.stringify(placement)};
+      script.dataset.placementTarget = ${JSON.stringify(placement)} === "inline" ? "#mount" : ${JSON.stringify(placement)} === "trigger" ? "#external" : "#missing";
       if (${JSON.stringify(placement)} === "trigger") {
-        script.dataset.trigger = "#external";
-        script.dataset.items = "privacy";
+        script.dataset.include = "privacy";
       }
       doc.head.append(script);
     })()`);
@@ -215,7 +217,7 @@ try {
     );
     assert.equal(
       await view.evaluate(host + ".parentElement.id"),
-      placement === "target" ? "mount" : "",
+      placement === "inline" ? "mount" : "",
     );
     assert.equal(
       await view.evaluate(host + '.getAttribute("data-corsage-js-position")'),
@@ -351,11 +353,11 @@ try {
   await view.evaluate(`(() => {
     const style = document.createElement("style");
     style.id = "item-part-test";
-    style.textContent = "#corsage-js::part(item-copy), #corsage-js::part(item-theme) { display: none; }";
+    style.textContent = "#corsage-js::part(item-copy), #corsage-js::part(item-color-mode) { display: none; }";
     document.head.append(style);
   })()`);
   assert.equal(
-    await view.evaluate(`["copy", "theme"].every(id => {
+    await view.evaluate(`["copy", "color-mode"].every(id => {
       const node = ${root}.querySelector("[part~=item-" + id + "]");
       return node && getComputedStyle(node).display === "none";
     })`),
@@ -377,7 +379,7 @@ try {
     true,
   );
   assert.equal(
-    await view.evaluate(root + '.querySelectorAll("[part~=icon-rss]").length'),
+    await view.evaluate(root + '.querySelectorAll("[part~=icon-feed]").length'),
     1,
   );
   const feedButton =
@@ -434,7 +436,7 @@ try {
   await view.evaluate(copyButton + ".click()");
   await until(copyButton + '.querySelector("[part~=icon-check]") !== null');
   await until(copyButton + '.querySelector("[part~=icon-copy]") !== null');
-  await until(feedButton + '.querySelector("[part~=icon-rss]") !== null');
+  await until(feedButton + '.querySelector("[part~=icon-feed]") !== null');
   await view.evaluate(
     'Object.defineProperty(navigator,"clipboard",{configurable:true,value:undefined})',
   );
@@ -449,7 +451,7 @@ try {
   assert.equal(
     await view.evaluate(
       root +
-        '.querySelector("slot").assignedElements()[0]?.getAttribute("data-key")',
+        '.querySelector("slot").assignedElements()[0]?.getAttribute("data-item")',
     ),
     "help",
   );
@@ -464,7 +466,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("[data-key=help]").textContent',
+      'document.querySelector("[data-item=help]").textContent',
     ),
     "OK",
   );
@@ -563,7 +565,7 @@ try {
     theme.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector("#use-items").click();
     for (const check of document.querySelectorAll("#item-options input")) {
-      check.checked = ["copy", "language", "theme"].includes(check.dataset.item);
+      check.checked = ["copy", "language", "color-mode"].includes(check.dataset.item);
     }
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
@@ -583,19 +585,19 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-position="top-left"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="top-left"\')',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-theme="color-scheme"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-theme-color-mode="color-scheme"\')',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items="copy language theme"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="copy language color-mode"\')',
     ),
     true,
   );
@@ -606,16 +608,16 @@ try {
     true,
   );
   await view.evaluate(
-    `document.querySelector("#item-options input[data-item=theme]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
+    `document.querySelector("#item-options input[data-item=color-mode]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items="copy theme language"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="copy color-mode language"\')',
     ),
     true,
   );
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "copy theme language" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "copy color-mode language" && !document.querySelector("#open-preview").disabled',
   );
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until(
@@ -623,7 +625,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-feed]") === null',
     ),
     true,
   );
@@ -638,11 +640,11 @@ try {
     document.querySelector('#item-options input[data-item=copy]').dispatchEvent(new Event("change", { bubbles: true }));
   })()`);
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("items") === "" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "" && !document.querySelector("#open-preview").disabled',
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-items=""\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include=""\')',
     ),
     true,
   );
@@ -685,7 +687,7 @@ try {
   await until('document.querySelector("#open-preview")?.disabled === false');
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-placement-target=".site-menu"\')',
     ),
     true,
   );
@@ -724,7 +726,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-trigger=".site-menu"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-placement="trigger"\') && document.querySelector("#integration-code").value.includes(\'data-placement-target=".site-menu"\')',
     ),
     true,
   );
@@ -790,7 +792,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-rss]") === null',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelector("[part~=icon-feed]") === null',
     ),
     true,
   );
@@ -826,6 +828,91 @@ try {
   await until(
     'document.querySelector("#preview").contentDocument.title === "CorsageJS preview" && !document.querySelector("#open-preview").disabled',
   );
+  await view.evaluate(`(() => {
+    document.querySelector("#reset-integration").click();
+    document.querySelector("#use-config").click();
+    const url = document.querySelector("#config-url");
+    url.value = "https://example.com/settings/corsage.json";
+    url.dispatchEvent(new Event("change", { bubbles: true }));
+    document.querySelector("#config-json").value = JSON.stringify({
+      placement: "top-left", include: "copy contact", contact: "./contact"
+    });
+    document.querySelector("#apply-config").click();
+  })()`);
+  const sharedHost = 'document.querySelector("#preview").contentDocument.querySelector("#corsage-js")';
+  await until(sharedHost + '?.getAttribute("data-corsage-js-position") === "top-left" && !document.querySelector("#open-preview").disabled');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="https://example.com/settings/corsage.json"\')'), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until(sharedHost + '?.shadowRoot?.querySelector("[part~=item-contact]")?.href === "https://example.com/settings/contact"');
+  await view.evaluate(`(() => {
+    const placement = document.querySelector("#placement");
+    placement.value = "bottom-right";
+    placement.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await until(sharedHost + '?.getAttribute("data-corsage-js-position") === "bottom-right" && !document.querySelector("#open-preview").disabled');
+  await view.evaluate('document.querySelector("#generate-config").click()');
+  assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).placement'), "bottom-right");
+  assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).contact'), "./contact");
+  await view.evaluate(`(() => {
+    document.querySelector("#config-json").value = "[]";
+    document.querySelector("#apply-config").click();
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#config-status").textContent.length > 0'), true);
+  await view.evaluate(`(() => {
+    const source = document.querySelector("#config-source");
+    source.value = "inline";
+    source.dispatchEvent(new Event("change", { bubbles: true }));
+    const input = document.querySelector("#config-json");
+    input.value = JSON.stringify({ include: "copy", contact: "</script>" });
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  await until('document.querySelector("#preview").contentDocument.querySelector("script#corsage-config") !== null && !document.querySelector("#open-preview").disabled');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="#corsage-config"\')'), true);
+  assert.equal(await view.evaluate('!new URL(document.querySelector("#preview").src).searchParams.has("config-json")'), true);
+  await until(`(() => {
+    const template = document.createElement("template");
+    template.innerHTML = document.querySelector("#integration-code").value;
+    const node = template.content.querySelector("script#corsage-config");
+    const previewNode = document.querySelector("#preview").contentDocument?.querySelector("script#corsage-config");
+    return Boolean(node && previewNode && JSON.parse(node.textContent).contact === "</script>" &&
+      JSON.parse(previewNode.textContent).contact === "</script>");
+  })()`);
+  await view.navigate(new URL("/demo/preview.html?config", server.url).href);
+  await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
+  assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "top-left");
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js") || e.name.endsWith("/modules/social.js"))'), false);
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-terms]") === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-x]") === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-contact]").href'), new URL("/demo/preview.html#contact", server.url).href);
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until("!" + root + '?.querySelector("dialog")');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelectorAll("[part~=item-social]").length === 2');
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
+  await view.navigate(new URL("/demo/preview.html?config&include=copy&placement=bottom-left", server.url).href);
+  await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
+  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js"))'), false);
+  await view.navigate(new URL("/demo/privacy.html", server.url).href);
+  await view.evaluate(`(() => {
+    for (const placement of ["top-left", "bottom-left"]) {
+      const script = document.createElement("script");
+      script.src = "../dist/corsage.js";
+      script.dataset.config = "./config.json";
+      script.dataset.placement = placement;
+      document.head.append(script);
+    }
+  })()`);
+  await until(root + '?.querySelector("button") != null');
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
   console.log("Browser smoke test passed");
 } finally {
   view?.close();

@@ -1,5 +1,6 @@
 import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
+import { loadConfig, mergeSettings } from "./config.js";
 (() => {
   const script = document.currentScript;
   if (
@@ -14,7 +15,8 @@ import defaultsCSS from "./styles/trigger-default.css";
     !CSS.supports("color", "color-mix(in srgb, black, white)")
   )
     return;
-  const settings = { ...script.dataset };
+  const attributes = { ...script.dataset };
+  let settings;
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => (ja() ? jp : en);
@@ -148,7 +150,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         const module = await bounded(load("dialog"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
           return;
-        const options = { items: settings.items };
+        const options = settings;
         const dialog = module.createDialog(
           this,
           options,
@@ -214,19 +216,19 @@ import defaultsCSS from "./styles/trigger-default.css";
     }
     let target = document.body;
     let buttons, position, customNodes;
-    if (settings.trigger !== undefined) {
+    if (settings.placement === "trigger") {
       try {
-        buttons = [...document.querySelectorAll(settings.trigger)].filter(
+        buttons = [...document.querySelectorAll(settings["placement-target"] || "")].filter(
           (node) => node instanceof HTMLElement || node instanceof SVGElement,
         );
       } catch {}
       if (!buttons?.length) {
-        console.warn("CorsageJS: invalid data-trigger");
+        console.warn("CorsageJS: trigger placement requires a valid data-placement-target");
         return;
       }
-    } else if (settings.target !== undefined) {
+    } else if (settings.placement === "inline") {
       try {
-        target = document.querySelector(settings.target);
+        target = document.querySelector(settings["placement-target"] || "");
       } catch {
         target = null;
       }
@@ -235,7 +237,7 @@ import defaultsCSS from "./styles/trigger-default.css";
         document.head.contains(target) ||
         target === document.documentElement
       ) {
-        console.warn("CorsageJS: invalid data-target");
+        console.warn("CorsageJS: inline placement requires a valid data-placement-target");
         return;
       }
     } else {
@@ -244,8 +246,8 @@ import defaultsCSS from "./styles/trigger-default.css";
         "bottom-left",
         "top-right",
         "top-left",
-      ].includes(settings.position)
-        ? settings.position
+      ].includes(settings.placement)
+        ? settings.placement
         : "bottom-right";
     }
     if (settings.custom !== undefined) {
@@ -273,19 +275,19 @@ import defaultsCSS from "./styles/trigger-default.css";
       }
     }
     const themeSelected =
-      (settings.items === undefined ||
-        settings.items.trim().split(/\s+/).includes("theme")) &&
+      (settings.include === undefined ||
+        settings.include.trim().split(/\s+/).includes("color-mode")) &&
       !customNodes?.some(
-        (node) => node.getAttribute("data-key")?.trim() === "theme",
+        (node) => node.getAttribute("data-item")?.trim() === "color-mode",
       );
     const themeValid =
       themeSelected &&
       /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
-        settings.theme || "",
+        settings["theme-color-mode"] || "",
       );
     theme = themeValid
       ? bounded(load("theme"))
-          .then((m) => m.createTheme(settings.theme))
+          .then((m) => m.createTheme(settings["theme-color-mode"]))
           .catch((error) => {
             console.warn("CorsageJS: appearance could not load", error);
             return null;
@@ -301,7 +303,21 @@ import defaultsCSS from "./styles/trigger-default.css";
     if (buttons) element.bindTriggers(buttons);
     target.append(element);
   }
+  async function initialize() {
+    const lock = Symbol.for("corsage-js:initializing");
+    if (customElements.get("corsage-js") || document[lock]) return;
+    document[lock] = true;
+    try {
+      const config = attributes.config
+        ? await loadConfig(attributes.config, document.baseURI, document)
+        : null;
+      settings = mergeSettings(attributes, config);
+      place();
+    } finally {
+      delete document[lock];
+    }
+  }
   if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", place, { once: true });
-  else place();
+    document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  else void initialize();
 })();
