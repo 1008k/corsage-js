@@ -849,7 +849,10 @@ try {
   await view.evaluate('document.querySelector("#generate-config").click()');
   assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).placement'), "bottom-right");
   assert.equal(await view.evaluate('JSON.parse(document.querySelector("#config-json").value).contact'), "./contact");
-  await view.evaluate('document.querySelector("#config-json").value = "[]"; document.querySelector("#apply-config").click()');
+  await view.evaluate(`(() => {
+    document.querySelector("#config-json").value = "[]";
+    document.querySelector("#apply-config").click();
+  })()`);
   assert.equal(await view.evaluate('document.querySelector("#config-status").textContent.length > 0'), true);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
