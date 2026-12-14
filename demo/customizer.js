@@ -189,6 +189,12 @@ const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
+const configEnabled = document.querySelector("#use-config");
+const configFields = document.querySelector("#config-fields");
+const configURL = document.querySelector("#config-url");
+const configInput = document.querySelector("#config-json");
+const configStatus = document.querySelector("#config-status");
+let appliedConfig = "{}";
 const groups = [
   [t("共有"), ["share", "copy"]],
   [t("フォロー"), ["google", "feed", "social"]],
@@ -212,10 +218,10 @@ function getPreviewDocument() {
   }
 }
 
-function settings() {
+function settings(includeConfig = true) {
   const attributes = {};
   const params = new URLSearchParams();
-  if (placement.value !== "bottom-right") {
+  if (placement.value !== "bottom-right" || (configEnabled.checked && document.querySelector("#override-placement").checked)) {
     params.set("placement", placement.value);
     attributes["data-placement"] = placement.value;
     if (placement.value === "inline")
@@ -223,7 +229,7 @@ function settings() {
     else if (placement.value === "trigger")
       attributes["data-placement-target"] = ".site-menu";
   }
-  if (themeMode.value) {
+  if (themeMode.value || (configEnabled.checked && document.querySelector("#override-theme").checked)) {
     attributes["data-theme-color-mode"] = themeMode.value;
     params.set("theme-color-mode", themeMode.value);
   }
@@ -240,13 +246,18 @@ function settings() {
     attributes["data-custom"] = "#site-utilities";
     params.set("custom", "1");
   }
+  if (includeConfig && configEnabled.checked) {
+    attributes["data-config"] = configURL.value.trim() || "/corsage.json";
+    params.set("config-json", appliedConfig);
+    params.set("config-url", attributes["data-config"]);
+  }
   return { attributes, params };
 }
 
 function renderIntegration() {
   const { attributes } = settings();
   const attrs = Object.entries(attributes)
-    .map(([name, value]) => " " + name + '="' + value + '"')
+    .map(([name, value]) => " " + name + '="' + value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + '"')
     .join("");
   const script = '<script src="/corsage.js" defer' + attrs + "></script>";
   const element = hasCustomItem()
@@ -266,6 +277,7 @@ function hasCustomItem() {
 }
 
 function syncItemControls() {
+  configFields.hidden = !configEnabled.checked;
   itemOptions.hidden = !useItems.checked;
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
@@ -372,11 +384,51 @@ integration.addEventListener("change", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
   resetOrder();
+  appliedConfig = "{}";
+  configInput.value = appliedConfig;
+  configStatus.textContent = "";
   resetMetadata();
   resetStyles();
   changeSettings();
 });
 syncItemControls();
+
+function applyConfig() {
+  try {
+    const data = JSON.parse(configInput.value);
+    if (!data || typeof data !== "object" || Array.isArray(data))
+      throw new Error("Expected object");
+    const serialized = JSON.stringify(data);
+    if (serialized.length > 12000) {
+      configStatus.textContent = ja ? "プレビュー用JSONは12,000文字以内にしてください。" : "Preview JSON must be at most 12,000 characters.";
+      return;
+    }
+    appliedConfig = serialized;
+    configStatus.textContent = ja ? "JSONを反映しました。" : "JSON applied.";
+    changeSettings();
+  } catch {
+    configStatus.textContent = ja ? "JSONオブジェクトを指定してください。" : "Enter a valid JSON object.";
+  }
+}
+document.querySelector("#apply-config").addEventListener("click", applyConfig);
+document.querySelector("#generate-config").addEventListener("click", () => {
+  const { attributes } = settings(false);
+  let data;
+  try {
+    data = JSON.parse(configInput.value);
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error();
+  } catch {
+    configStatus.textContent = ja ? "JSONオブジェクトを指定してください。" : "Enter a valid JSON object.";
+    return;
+  }
+  for (const key of ["placement", "placement-target", "include", "theme-color-mode", "custom"]) delete data[key];
+  for (const [key, value] of Object.entries(attributes)) data[key.slice(5)] = value;
+  configInput.value = JSON.stringify(data, null, 2);
+  configStatus.textContent = ja ? "現在の動作設定をJSONに反映しました。" : "Current settings exported to JSON.";
+});
+document.querySelector("#copy-config").addEventListener("click", () =>
+  copyCode(configInput, configStatus, "JSON"),
+);
 
 function applyStyles() {
   const doc = getPreviewDocument();
@@ -639,6 +691,21 @@ function previewReady() {
     previewURL = candidate.URL;
     previewLanguage = lang === "en" ? "en" : "ja";
     doc = candidate;
+  }
+  if (!doc.querySelector("#corsage-js")?.shadowRoot && new URL(doc.URL).searchParams.has("config-json")) {
+    // The runtime initializes asynchronously when loading a shared configuration.
+    const started = performance.now();
+    const wait = () => {
+      if (getPreviewDocument() !== doc) return;
+      if (doc.querySelector("#corsage-js")?.shadowRoot) previewReady();
+      else if (performance.now() - started < 6000) setTimeout(wait, 50);
+      else {
+        clearTimeout(loadTimer);
+        previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
+      }
+    };
+    wait();
+    return;
   }
   clearTimeout(loadTimer);
   if (!doc.querySelector("#corsage-js")?.shadowRoot) {

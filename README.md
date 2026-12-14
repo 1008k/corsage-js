@@ -262,6 +262,8 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
+[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの共通設定欄では、現在の設定からJSONを生成・編集・コピーし、HTML属性による上書きを確認できる。プレビューは入力したJSONを使うため、配信先のCORSや取得可否は実サイトで確認する。
+
 動作設定のinclude、placement、theme-color-mode、placement-target、customはdata属性と同じ文字列形式で指定する。HTMLのdata属性がJSONより優先される（空属性も含む）。例えばdata-placement="bottom-left"で配置を上書きできる。placement-target・customの空属性は指定を解除する。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLはJSONの最終取得URLを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。指定時は初期化前に一度取得する（最大5秒）。入口の表示と外観設定の復元は取得完了まで遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#外部設定)を参照。
