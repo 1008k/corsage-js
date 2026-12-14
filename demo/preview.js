@@ -18,39 +18,40 @@ if (en) alternateURL.searchParams.delete("lang");
 else alternateURL.searchParams.set("lang", "en");
 document.querySelector("link[hreflang]").href = alternateURL.href;
 let shared = {};
-if (params.has("config-json")) {
-  try {
-    shared = JSON.parse(params.get("config-json"));
-    if (!shared || typeof shared !== "object" || Array.isArray(shared)) shared = {};
-  } catch {}
+const script = document.createElement("script");
+if (params.has("config")) script.dataset.config = "./config.json";
+if (params.has("config-revision")) {
+  const snapshot = window.frameElement?.corsageConfig;
+  if (snapshot?.revision === params.get("config-revision")) {
+    shared = JSON.parse(snapshot.text);
+    // Simulate file settings with the same inline reader, retaining the file's narrower authority and URL base.
+    if (snapshot.source !== "#corsage-config") {
+      for (const key of ["placement-target", "custom", "theme-color-mode"]) delete shared[key];
+      if (["inline", "trigger"].includes(shared.placement)) delete shared.placement;
+      let published;
+      try { published = new URL(snapshot.source, document.baseURI); } catch {}
+      if (!published || !["http:", "https:"].includes(published.protocol) || published.username || published.password || snapshot.source.startsWith("#")) shared = {};
+      else {
+        const absolute = (value) => {
+          if (typeof value !== "string" || !value.trim()) return value;
+          try { return new URL(value, published).href; } catch { return value; }
+        };
+        for (const key of ["contact", "privacy", "terms"]) {
+          if (Object.hasOwn(shared, key)) shared[key] = absolute(shared[key]);
+        }
+        if (Array.isArray(shared.social)) shared.social = shared.social.map(absolute);
+      }
+    }
+    const node = document.createElement("script");
+    node.type = "application/json";
+    node.id = "corsage-config";
+    node.textContent = JSON.stringify(shared);
+    document.head.append(node);
+    script.dataset.config = "#corsage-config";
+  }
 }
 const placement = params.get("placement") ?? shared.placement;
 const theme = params.get("theme-color-mode") ?? shared["theme-color-mode"];
-const script = document.createElement("script");
-if (params.has("config")) script.dataset.config = "./config.json";
-if (params.has("config-json")) {
-  const url = new URL("./config.json", location.href);
-  let published = url;
-  try {
-    const candidate = new URL(params.get("config-url") || "/corsage.json", location.href);
-    if (["http:", "https:"].includes(candidate.protocol)) published = candidate;
-  } catch {}
-  const absolute = (value) => {
-    if (typeof value !== "string" || !value.trim()) return value;
-    try { return new URL(value, published).href; } catch { return value; }
-  };
-  const data = { ...shared };
-  for (const key of ["contact", "privacy", "terms"]) {
-    if (Object.hasOwn(data, key)) data[key] = absolute(data[key]);
-  }
-  if (Array.isArray(data.social)) data.social = data.social.map(absolute);
-  const fetch = window.fetch.bind(window);
-  window.fetch = (input, options) =>
-    String(input) === url.href
-      ? Promise.resolve(new Response(JSON.stringify(data), { headers: { "Content-Type": "application/json" } }))
-      : fetch(input, options);
-  script.dataset.config = url.href;
-}
 script.src = "../dist/corsage.js";
 if (["attribute:data-theme", "class:dark", "color-scheme"].includes(theme)) {
   if (params.has("theme-color-mode")) script.dataset.themeColorMode = theme;

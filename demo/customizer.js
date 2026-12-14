@@ -194,7 +194,10 @@ const configFields = document.querySelector("#config-fields");
 const configURL = document.querySelector("#config-url");
 const configInput = document.querySelector("#config-json");
 const configStatus = document.querySelector("#config-status");
+const configSource = document.querySelector("#config-source");
 let appliedConfig = "{}";
+let configRevision = 0;
+let previousConfig = "";
 const groups = [
   [t("共有"), ["share", "copy"]],
   [t("フォロー"), ["google", "feed", "social"]],
@@ -221,7 +224,7 @@ function getPreviewDocument() {
 function settings(includeConfig = true) {
   const attributes = {};
   const params = new URLSearchParams();
-  if (placement.value !== "bottom-right" || (configEnabled.checked && document.querySelector("#override-placement").checked)) {
+  if (placement.value !== "inherit" && (placement.value !== "bottom-right" || configEnabled.checked)) {
     params.set("placement", placement.value);
     attributes["data-placement"] = placement.value;
     if (placement.value === "inline")
@@ -229,7 +232,7 @@ function settings(includeConfig = true) {
     else if (placement.value === "trigger")
       attributes["data-placement-target"] = ".site-menu";
   }
-  if (themeMode.value || (configEnabled.checked && document.querySelector("#override-theme").checked)) {
+  if (themeMode.value !== "inherit" && (themeMode.value || configEnabled.checked)) {
     attributes["data-theme-color-mode"] = themeMode.value;
     params.set("theme-color-mode", themeMode.value);
   }
@@ -247,9 +250,7 @@ function settings(includeConfig = true) {
     params.set("custom", "1");
   }
   if (includeConfig && configEnabled.checked) {
-    attributes["data-config"] = configURL.value.trim() || "/corsage.json";
-    params.set("config-json", appliedConfig);
-    params.set("config-url", attributes["data-config"]);
+    attributes["data-config"] = configSource.value === "inline" ? "#corsage-config" : configURL.value.trim() || "/corsage.json";
   }
   return { attributes, params };
 }
@@ -266,7 +267,9 @@ function renderIntegration() {
       "</a>\n</div>"
     : "";
   integrationCode.value =
-    script +
+    (configEnabled.checked && configSource.value === "inline"
+      ? '<script type="application/json" id="corsage-config">\n' + JSON.stringify(JSON.parse(appliedConfig), null, 2).replaceAll("<", "\\u003c") + "\n</script>\n"
+      : "") + script +
     element +
     (appliedCSS ? "\n<style>\n" + appliedCSS + "\n</style>" : "");
   integrationStatus.textContent = "";
@@ -278,6 +281,13 @@ function hasCustomItem() {
 
 function syncItemControls() {
   configFields.hidden = !configEnabled.checked;
+  document.querySelector("#config-url-row").hidden = configSource.value === "inline";
+  for (const [select, fallback] of [[placement, "bottom-right"], [themeMode, ""]]) {
+    const inherited = select.querySelector('option[value="inherit"]');
+    inherited.hidden = !configEnabled.checked;
+    inherited.disabled = !configEnabled.checked;
+    if (!configEnabled.checked && select.value === "inherit") select.value = fallback;
+  }
   itemOptions.hidden = !useItems.checked;
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
@@ -291,7 +301,16 @@ function changeSettings() {
   // Reload only the preview, because the library reads script attributes at startup.
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
-    const { params } = settings();
+    const { params, attributes } = settings();
+    const snapshot = configEnabled.checked ? JSON.stringify([appliedConfig, attributes["data-config"]]) : "";
+    if (snapshot !== previousConfig) {
+      previousConfig = snapshot;
+      configRevision++;
+    }
+    if (snapshot) {
+      preview.corsageConfig = { revision: String(configRevision), text: appliedConfig, source: attributes["data-config"] };
+      params.set("config-revision", String(configRevision));
+    } else delete preview.corsageConfig;
     const url = new URL("./preview.html", location.href);
     if (previewLanguage === "en") params.set("lang", "en");
     url.search = params.toString();
@@ -380,6 +399,12 @@ function resetOrder() {
   }
 }
 integration.addEventListener("submit", (event) => event.preventDefault());
+configEnabled.addEventListener("change", () => {
+  if (configEnabled.checked) {
+    if (placement.value === "bottom-right") placement.value = "inherit";
+    if (!themeMode.value) themeMode.value = "inherit";
+  }
+});
 integration.addEventListener("change", changeSettings);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
@@ -399,8 +424,8 @@ function applyConfig() {
     if (!data || typeof data !== "object" || Array.isArray(data))
       throw new Error("Expected object");
     const serialized = JSON.stringify(data);
-    if (serialized.length > 12000) {
-      configStatus.textContent = ja ? "プレビュー用JSONは12,000文字以内にしてください。" : "Preview JSON must be at most 12,000 characters.";
+    if (new TextEncoder().encode(serialized).length > 64 * 1024) {
+      configStatus.textContent = ja ? "JSONは64KiB以内にしてください。" : "JSON must be at most 64 KiB.";
       return;
     }
     appliedConfig = serialized;
@@ -422,7 +447,11 @@ document.querySelector("#generate-config").addEventListener("click", () => {
     return;
   }
   for (const key of ["placement", "placement-target", "include", "theme-color-mode", "custom"]) delete data[key];
-  for (const [key, value] of Object.entries(attributes)) data[key.slice(5)] = value;
+  for (const [key, value] of Object.entries(attributes)) {
+    const id = key.slice(5);
+    if (configSource.value !== "inline" && (["placement-target", "custom", "theme-color-mode"].includes(id) || (id === "placement" && ["inline", "trigger"].includes(value)))) continue;
+    data[id] = value;
+  }
   configInput.value = JSON.stringify(data, null, 2);
   configStatus.textContent = ja ? "現在の動作設定をJSONに反映しました。" : "Current settings exported to JSON.";
 });
@@ -691,21 +720,6 @@ function previewReady() {
     previewURL = candidate.URL;
     previewLanguage = lang === "en" ? "en" : "ja";
     doc = candidate;
-  }
-  if (!doc.querySelector("#corsage-js")?.shadowRoot && new URL(doc.URL).searchParams.has("config-json")) {
-    // The runtime initializes asynchronously when loading a shared configuration.
-    const started = performance.now();
-    const wait = () => {
-      if (getPreviewDocument() !== doc) return;
-      if (doc.querySelector("#corsage-js")?.shadowRoot) previewReady();
-      else if (performance.now() - started < 6000) setTimeout(wait, 50);
-      else {
-        clearTimeout(loadTimer);
-        previewStatus.textContent = t("プレビューを利用できません。対応ブラウザで再読み込みしてください。");
-      }
-    };
-    wait();
-    return;
   }
   clearTimeout(loadTimer);
   if (!doc.querySelector("#corsage-js")?.shadowRoot) {
