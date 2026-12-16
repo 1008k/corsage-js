@@ -524,6 +524,12 @@ try {
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
     input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(action-label) { font-size: 12px; } }";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const select = document.querySelector("#style-preset");
+    for (const id of ["lavender", "default", "custom"]) {
+      select.value = id;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     document.querySelector("#apply-css").click();
   })()`);
   assert.equal(
