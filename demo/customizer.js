@@ -201,20 +201,18 @@ const stylePresets = {
 
 function presetCSS(id) {
   const declarations = Object.entries(stylePresets[id])
-    .map(([key, value]) => "    --corsage-" + key + ": " + value + ";")
+    .map(([key, value]) => "  --corsage-" + key + ": " + value + ";")
     .join("\n");
-  return `@supports (color: light-dark(white, black)) {
-  #corsage-js {
+  return `#corsage-js {
 ${declarations}
-  }
-  #corsage-js::part(trigger):hover,
-  #corsage-js::part(action):hover,
-  #corsage-js::part(close):hover {
-    background: color-mix(in srgb, var(--corsage-background) 90%, var(--corsage-color));
-  }
-  #corsage-js::part(theme-selected) {
-    background: color-mix(in srgb, var(--corsage-background) 85%, var(--corsage-color));
-  }
+}
+#corsage-js::part(trigger):hover,
+#corsage-js::part(action):hover,
+#corsage-js::part(close):hover {
+  background: color-mix(in srgb, var(--corsage-background) 90%, var(--corsage-color));
+}
+#corsage-js::part(theme-selected) {
+  background: color-mix(in srgb, var(--corsage-background) 85%, var(--corsage-color));
 }`;
 }
 
