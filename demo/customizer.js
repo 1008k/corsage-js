@@ -142,6 +142,63 @@ const defaultCSS = [
   "*/",
 ].join("\n");
 
+const stylePresets = {
+  sakura: `#corsage-js {
+  --corsage-background: light-dark(#fff7fa, #30232b);
+  --corsage-color: light-dark(#694651, #f1dce5);
+  --corsage-accent: light-dark(#b85879, #eaa3bc);
+  --corsage-border-color: light-dark(#e8cbd5, #624450);
+  --corsage-border-radius: 1rem;
+  --corsage-spacing: .75rem;
+  --corsage-shadow: 0 8px 24px #69465126;
+}`,
+  lavender: `#corsage-js {
+  --corsage-background: light-dark(#f6f3fc, #292334);
+  --corsage-color: light-dark(#514464, #e5dbf4);
+  --corsage-accent: light-dark(#8262ad, #b8a0e0);
+  --corsage-border-color: light-dark(#d9cde9, #514463);
+  --corsage-border-radius: .75rem;
+  --corsage-spacing: .75rem;
+  --corsage-shadow: 0 8px 28px #51446430;
+}`,
+  camellia: `#corsage-js {
+  --corsage-background: light-dark(#fffaf6, #302322);
+  --corsage-color: light-dark(#513b39, #f2e2db);
+  --corsage-accent: light-dark(#b33246, #f18b98);
+  --corsage-border-color: light-dark(#d8b8b3, #684744);
+  --corsage-border-radius: .375rem;
+  --corsage-spacing: .625rem;
+  --corsage-shadow: none;
+}`,
+  mimosa: `#corsage-js {
+  --corsage-background: light-dark(#fffbed, #302c1e);
+  --corsage-color: light-dark(#55482b, #eee5c5);
+  --corsage-accent: light-dark(#a17b21, #eac66a);
+  --corsage-border-color: light-dark(#e4d6a3, #605538);
+  --corsage-border-radius: 1.25rem;
+  --corsage-spacing: .875rem;
+  --corsage-shadow: 0 6px 20px #55482b26;
+}`,
+  hydrangea: `#corsage-js {
+  --corsage-background: light-dark(#f2f7fc, #202d3c);
+  --corsage-color: light-dark(#384e68, #dbe7f5);
+  --corsage-accent: light-dark(#537ca8, #91b9e5);
+  --corsage-border-color: light-dark(#c3d4e5, #415970);
+  --corsage-border-radius: .75rem;
+  --corsage-spacing: .75rem;
+  --corsage-shadow: 0 10px 30px #384e6830;
+}`,
+  clover: `#corsage-js {
+  --corsage-background: light-dark(#f3f7ed, #253023);
+  --corsage-color: light-dark(#394b35, #e0ebd5);
+  --corsage-accent: light-dark(#587b38, #a2c680);
+  --corsage-border-color: light-dark(#cbd9bb, #465b3f);
+  --corsage-border-radius: 1rem;
+  --corsage-spacing: .875rem;
+  --corsage-shadow: none;
+}`,
+};
+
 // Optional demo-only enhancement. Keep native controls when the libraries fail to load.
 if (
   globalThis.Prism &&
@@ -171,6 +228,7 @@ if (
 
 const cssInput = document.querySelector("#preview-css");
 const cssStatus = document.querySelector("#css-status");
+const stylePreset = document.querySelector("#style-preset");
 let appliedCSS = "";
 cssInput.value = defaultCSS;
 const preview = document.querySelector("#preview");
@@ -497,7 +555,7 @@ function compileCSS(source) {
     .join("\n");
 }
 
-document.querySelector("#apply-css").addEventListener("click", () => {
+function applyEditedStyles() {
   const css = compileCSS(cssInput.value);
   // Integration code embeds CSS in HTML; never emit a raw closing style tag.
   if (/<\/style/i.test(css)) {
@@ -507,9 +565,25 @@ document.querySelector("#apply-css").addEventListener("click", () => {
   appliedCSS = css;
   applyStyles();
   cssStatus.textContent = t("CSSを反映しました。");
+}
+
+document.querySelector("#apply-css").addEventListener("click", applyEditedStyles);
+stylePreset.addEventListener("change", () => {
+  if (stylePreset.value === "default") {
+    resetStyles();
+    return;
+  }
+  const css = stylePresets[stylePreset.value];
+  if (!css) return;
+  cssInput.value = css;
+  applyEditedStyles();
+});
+cssInput.addEventListener("input", () => {
+  stylePreset.value = "custom";
 });
 
 function resetStyles() {
+  stylePreset.value = "default";
   cssInput.value = defaultCSS;
   appliedCSS = "";
   cssStatus.textContent = "";
