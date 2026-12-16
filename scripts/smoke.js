@@ -509,8 +509,30 @@ try {
     true,
   );
   await view.evaluate(`(() => {
+    const select = document.querySelector("#style-preset");
+    select.value = "sakura";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  assert.equal(
+    await view.evaluate('document.querySelector("#integration-code").value.includes("#fff7fa")'),
+    true,
+  );
+  assert.equal(
+    await view.evaluate('document.querySelector("#preview").contentDocument.querySelector("#preview-custom-css").textContent.includes("#30232b")'),
+    true,
+  );
+  await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
     input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(action-label) { font-size: 12px; } }";
+    // code-input forwards input listeners to its underlying textarea.
+    const textarea = input.querySelector("textarea") ?? input;
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    const select = document.querySelector("#style-preset");
+    if (select.value !== "custom") throw new Error("Custom CSS was not recorded");
+    for (const id of ["lavender", "default", "custom"]) {
+      select.value = id;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     document.querySelector("#apply-css").click();
   })()`);
   assert.equal(
@@ -546,6 +568,7 @@ try {
     true,
   );
   await view.evaluate('document.querySelector("#reset-customizer").click()');
+  assert.equal(await view.evaluate('document.querySelector("#style-preset").value'), "default");
   assert.equal(
     await view.evaluate(
       'document.querySelector("#preview").contentDocument.querySelector("#preview-custom-css") === null',

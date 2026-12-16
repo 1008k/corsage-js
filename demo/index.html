@@ -120,6 +120,20 @@
         </details>
         <details class="css-editor">
           <summary>スタイル（CSS）</summary>
+          <label class="field">
+            スタイルプリセット
+            <select id="style-preset">
+              <option value="default">標準</option>
+              <option value="sakura">Sakura（桜）</option>
+              <option value="lavender">Lavender（ラベンダー）</option>
+              <option value="camellia">Camellia（椿）</option>
+              <option value="mimosa">Mimosa（ミモザ）</option>
+              <option value="hydrangea">Hydrangea（紫陽花）</option>
+              <option value="clover">Clover（クローバー）</option>
+              <option value="custom" hidden disabled>カスタム</option>
+            </select>
+          </label>
+          <p class="hint">選択するとすぐに反映します。手動編集したCSSは「カスタム」から復元できます。</p>
           <label class="field" for="preview-css">プレビューに適用するCSS</label>
           <textarea id="preview-css" rows="12" spellcheck="false"></textarea>
           <p class="hint">必要な変数のコメントを外して編集します。light-dark()、var()、Shadow Partsも利用できます。無効なCSSと@importはブラウザが無視します。</p>
