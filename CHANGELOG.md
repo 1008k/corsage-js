@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Add an opt-in search form that navigates to an existing search results page using a configured URL template.
+- Support search configuration and preview in the bilingual customizer.
+- Add six flower-inspired CSS presets to the customizer.
+
 ## 0.4.0
 
 - Load optional JSON configuration from a file or an inline script ID, with per-site data attribute overrides. External files are limited to non-DOM settings and 64 KiB; inline JSON also has a 64 KiB limit.

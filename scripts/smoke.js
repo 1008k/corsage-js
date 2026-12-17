@@ -914,7 +914,7 @@ try {
     form.querySelector("input").value = "preview";
     form.requestSubmit();
   })()`);
-  assert.equal(await view.evaluate('document.querySelector("#preview-status").textContent.includes("検索遷移")'), true);
+  assert.equal(await view.evaluate('document.querySelector("#preview-status").textContent.includes("Search navigation is disabled in preview.")'), true);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);

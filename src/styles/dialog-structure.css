@@ -130,6 +130,7 @@ dialog {
 
   .search-form {
     display: flex;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.25rem;
 
