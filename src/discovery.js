@@ -18,22 +18,16 @@ export function searchTemplate(value, base) {
   if (!url || !value.includes(searchTerms)) return null;
   // Restrict substitutions to query values so input cannot change the destination.
   const count = (text) => text.split(searchTerms).length - 1;
+  const total = count(value);
   const query = value.split("#", 1)[0];
   const start = query.indexOf("?");
-  if (start < 0 || count(query.slice(start + 1)) !== count(value)) return null;
-  const values = url.search
-    .slice(1)
-    .split("&")
-    .map((param) => {
-      const separator = param.indexOf("=");
-      return separator < 0 ? "" : param.slice(separator + 1);
-    });
-  if (
-    values.reduce((n, value) => n + count(value), 0) !== count(value) ||
-    count(url.href) !== count(value)
-  )
-    return null;
-  return url.href;
+  if (start < 0 || count(query.slice(start + 1)) !== total) return null;
+  let inValues = 0;
+  for (const param of url.search.slice(1).split("&")) {
+    const separator = param.indexOf("=");
+    if (separator >= 0) inValues += count(param.slice(separator + 1));
+  }
+  return inValues === total && count(url.href) === total ? url.href : null;
 }
 
 export function searchUrl(template, value) {
