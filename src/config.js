@@ -1,4 +1,4 @@
-import { httpUrl } from "./discovery.js";
+import { httpUrl, searchTemplate } from "./discovery.js";
 
 export const MAX_CONFIG_BYTES = 64 * 1024;
 
@@ -67,7 +67,7 @@ export async function loadConfig(value, base, doc) {
   }
 }
 
-export function mergeSettings(attributes, config) {
+export function mergeSettings(attributes, config, base) {
   const settings = {};
   for (const [key, attribute] of [
     ["include", "include"],
@@ -94,6 +94,10 @@ export function mergeSettings(attributes, config) {
       if (value !== undefined) settings[key] = value;
     }
   }
+  const search = Object.hasOwn(attributes, "search")
+    ? searchTemplate(attributes.search, base)
+    : searchTemplate(config?.data.search, config?.base);
+  if (search) settings.search = search;
   return settings;
 }
 

@@ -1,6 +1,8 @@
 import { test, expect } from "bun:test";
 import {
   httpUrl,
+  searchTemplate,
+  searchUrl,
   googleUrl,
   compose,
   feedItem,
@@ -14,6 +16,46 @@ test("URL safety", () => {
     "https://example.com/feed",
   );
 });
+test("search templates accept HTTP(S) query values and reject other substitutions", () => {
+  const base = "https://example.com/nested/page";
+  expect(searchTemplate("./search?q={searchTerms}&lang=ja#results", base)).toBe(
+    "https://example.com/nested/search?q={searchTerms}&lang=ja#results",
+  );
+  expect(searchTemplate("https://search.example/?q={searchTerms}", base)).toBe(
+    "https://search.example/?q={searchTerms}",
+  );
+  for (const value of [
+    undefined, null, false, "", " ", "/?q=word", "/?q=%7BsearchTerms%7D",
+    "javascript:alert(1)?q={searchTerms}", "https://a:b@example.com/?q={searchTerms}",
+    "https://{searchTerms}.example.com/", "https://{searchTerms}@example.com/?q={searchTerms}",
+    "/{searchTerms}?q={searchTerms}", "/{searchTerms}/../?q={searchTerms}",
+    "/?{searchTerms}=value", "/?q={searchTerms}#{searchTerms}",
+  ]) {
+    expect(searchTemplate(value, base)).toBeNull();
+  }
+});
+
+test("search queries stay within the configured parameters", () => {
+  const template = "https://example.com/?q={searchTerms}&lang=ja&again={searchTerms}#results";
+  const query = "花 &+=/#?%{searchTerms}";
+  const destination = new URL(searchUrl(template, " " + query + " "));
+  expect(destination.origin).toBe("https://example.com");
+  expect([...destination.searchParams]).toEqual([
+    ["q", query], ["lang", "ja"], ["again", query],
+  ]);
+  expect(destination.hash).toBe("#results");
+  expect(searchUrl(template, " 	 ")).toBeNull();
+});
+
+test("search follows the same item order and replacement rules", () => {
+  const node = { getAttribute: (key) => key === "data-item" ? "search" : null };
+  expect(compose({ include: "search privacy" }, [node])).toEqual([
+    { id: "search", node, group: "information" },
+    { id: "privacy", node: undefined, group: "information" },
+  ]);
+  expect(compose({ include: "copy" }, [node]).map((entry) => entry.id)).toEqual(["copy"]);
+});
+
 test("Google local host exclusion", () => {
   expect(googleUrl("localhost")).toBeNull();
   expect(googleUrl("127.0.0.1")).toBeNull();
@@ -37,6 +79,7 @@ test("composition respects explicit selection, order and replacement", () => {
     "contact",
     "privacy",
     "terms",
+    "search",
   ]);
 });
 test("profile paths and host boundaries", () => {
@@ -70,6 +113,7 @@ test("items are grouped by user purpose", () => {
     "follow",
     "settings",
     "settings",
+    "information",
     "information",
     "information",
     "information",

@@ -311,7 +311,7 @@ import { loadConfig, mergeSettings } from "./config.js";
       const config = attributes.config
         ? await loadConfig(attributes.config, document.baseURI, document)
         : null;
-      settings = mergeSettings(attributes, config);
+      settings = mergeSettings(attributes, config, document.baseURI);
       place();
     } finally {
       delete document[lock];

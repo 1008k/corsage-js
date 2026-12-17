@@ -20,6 +20,8 @@ const english = {
   外観切替: "Appearance",
   プライバシー: "Privacy",
   利用規約: "Terms of service",
+  検索: "Search",
+  "検索遷移はプレビューでは行いません。": "Search navigation is disabled in preview.",
   "プレビューを読み込み中…": "Loading preview…",
   "プレビューを読み込めませんでした。再読み込みしてください。":
     "Could not load preview. Reload the page.",
@@ -260,6 +262,8 @@ let editedHead = null;
 const integration = document.querySelector("#integration-fields");
 const placement = document.querySelector("#placement");
 const themeMode = document.querySelector("#theme-mode");
+const useSearch = document.querySelector("#use-search");
+const searchInput = document.querySelector("#search-url");
 const useItems = document.querySelector("#use-items");
 const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
@@ -279,7 +283,7 @@ const groups = [
   [t("フォロー"), ["google", "feed", "social"]],
   [t("設定"), ["language", "color-mode"]],
   [t("独自項目"), ["help"]],
-  [t("サイト情報"), ["contact", "privacy", "terms"]],
+  [t("サイト情報"), ["contact", "privacy", "terms", "search"]],
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();
@@ -311,6 +315,10 @@ function settings(includeConfig = true) {
   if (themeMode.value !== "inherit" && (themeMode.value || configEnabled.checked)) {
     attributes["data-theme-color-mode"] = themeMode.value;
     params.set("theme-color-mode", themeMode.value);
+  }
+  if (useSearch.checked) {
+    attributes["data-search"] = searchInput.value.trim();
+    params.set("search", attributes["data-search"]);
   }
   if (useItems.checked) {
     attributes["data-include"] = [
@@ -370,6 +378,7 @@ function syncItemControls() {
   themeMode.querySelector('option[value=""]').textContent = ja
     ? (configEnabled.checked ? "なし" : "なし（標準）")
     : (configEnabled.checked ? "None" : "None (default)");
+  document.querySelector("#search-fields").hidden = !useSearch.checked;
   itemOptions.hidden = !useItems.checked;
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
@@ -414,6 +423,7 @@ const labels = {
   contact: t("お問い合わせ"),
   privacy: t("プライバシー"),
   terms: t("利用規約"),
+  search: t("検索"),
   help: t("独自項目"),
 };
 function visibleRows(list) {
@@ -727,6 +737,17 @@ function applyMetadata(doc) {
 
 function guardPreviewNavigation(doc) {
   const root = doc.querySelector("#corsage-js")?.shadowRoot;
+  root?.addEventListener(
+    "submit",
+    (event) => {
+      if (!event.target.matches('[part~="item-search"]')) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.target.querySelector("input").value.trim())
+        previewStatus.textContent = t("検索遷移はプレビューでは行いません。");
+    },
+    true,
+  );
   root?.addEventListener(
     "change",
     (event) => {

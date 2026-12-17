@@ -48,6 +48,7 @@ try {
     ),
     "24px",
   );
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-search]") === null'), true);
   // The title-free panel must keep its accessible name and avoid overlapping the first group.
   assert.equal(
     await view.evaluate(`(() => {
@@ -900,6 +901,20 @@ try {
     return Boolean(node && previewNode && JSON.parse(node.textContent).contact === "</script>" &&
       JSON.parse(previewNode.textContent).contact === "</script>");
   })()`);
+  await view.evaluate(`(() => {
+    document.querySelector("#reset-integration").click();
+    document.querySelector("#use-search").click();
+  })()`);
+  await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.has("search") && !document.querySelector("#open-preview").disabled');
+  assert.equal(await view.evaluate(`document.querySelector("#integration-code").value.includes('data-search="/?s={searchTerms}"')`), true);
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until(sharedHost + '?.shadowRoot?.querySelector("[part~=item-search]") !== null && Boolean(' + sharedHost + '?.shadowRoot?.querySelector("[part~=item-search]"))');
+  await view.evaluate(`(() => {
+    const form = ${sharedHost}.shadowRoot.querySelector("[part~=item-search]");
+    form.querySelector("input").value = "preview";
+    form.requestSubmit();
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#preview-status").textContent.includes("検索遷移")'), true);
   await view.navigate(new URL("/demo/preview.html?config", server.url).href);
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
@@ -909,6 +924,7 @@ try {
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
   assert.equal(await view.evaluate(root + '.querySelector("[part~=item-terms]") === null'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=item-search]")?.tagName'), "FORM");
   assert.equal(await view.evaluate(root + '.querySelector("[part~=item-x]") === null'), true);
   assert.equal(await view.evaluate(root + '.querySelector("[part~=item-contact]").href'), new URL("/demo/preview.html#contact", server.url).href);
   await view.evaluate(root + '.querySelector("dialog").close()');
@@ -936,6 +952,28 @@ try {
   await until(root + '?.querySelector("button") != null');
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").filter(e => e.name.endsWith("/demo/config.json")).length'), 1);
+  const searchPreview = new URL("/demo/preview.html", server.url);
+  searchPreview.searchParams.set("search", "./privacy.html?q={searchTerms}&lang=ja");
+  searchPreview.searchParams.set("include", "privacy terms search");
+  await view.navigate(searchPreview.href);
+  await until(root + '?.querySelector("button") != null');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("dialog")?.open === true');
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=information] .row-list").lastElementChild.matches("form[part~=item-search]")'), true);
+  await view.evaluate(`(() => {
+    const form = ${root}.querySelector("[part~=item-search]");
+    form.querySelector("input").value = "   ";
+    form.requestSubmit();
+  })()`);
+  assert.equal(await view.evaluate("location.href"), searchPreview.href);
+  await view.evaluate(`(() => {
+    const form = ${root}.querySelector("[part~=item-search]");
+    form.querySelector("input").value = " 花 & # ";
+    form.querySelector("button").click();
+  })()`);
+  await until('location.pathname === "/demo/privacy.html"');
+  assert.equal(await view.evaluate('new URL(location.href).searchParams.get("q")'), "花 & #");
+  assert.equal(await view.evaluate('new URL(location.href).searchParams.get("lang")'), "ja");
   console.log("Browser smoke test passed");
 } finally {
   view?.close();

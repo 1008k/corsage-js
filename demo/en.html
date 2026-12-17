@@ -75,6 +75,13 @@
               <option value="color-scheme">color-scheme</option>
             </select>
           </label>
+          <label class="field"><span><input id="use-search" type="checkbox"> Set search URL (data-search)</span></label>
+          <div id="search-fields" hidden>
+            <label class="field">Search URL template
+              <input id="search-url" type="text" value="/?s={searchTerms}" spellcheck="false">
+            </label>
+            <p class="hint">Use <code>{searchTerms}</code> for the query value. Leave it empty to override JSON and disable search. Preview does not navigate on search.</p>
+          </div>
           <fieldset>
             <legend>Menu items (data-include)</legend>
             <label><input id="use-items" type="checkbox"> Choose menu items</label>

@@ -44,12 +44,20 @@
 [part~="close"]:hover {
   background: color-mix(in srgb, Canvas 90%, CanvasText);
 }
-[part~="select"] {
+[part~="select"],
+[part~="search-input"],
+[part~="search-submit"] {
   color: inherit;
   background-color: var(--corsage-background, Canvas);
   border: 1px solid var(--corsage-border-color, GrayText);
   border-radius: var(--corsage-border-radius, 0.75rem);
   padding: 0.5rem 0.75rem;
+}
+[part~="search-submit"] {
+  padding: 0.5rem;
+}
+[part~="search-submit"]:hover {
+  background: color-mix(in srgb, Canvas 90%, CanvasText);
 }
 [part~="theme-option"] {
   background: transparent;

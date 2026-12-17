@@ -39,6 +39,13 @@ if (params.has("config-revision")) {
         for (const key of ["contact", "privacy", "terms"]) {
           if (Object.hasOwn(shared, key)) shared[key] = absolute(shared[key]);
         }
+        if (Object.hasOwn(shared, "search")) {
+          const value = shared.search;
+          const resolved = absolute(value);
+          shared.search = typeof value === "string" && typeof resolved === "string" &&
+            value.split("{searchTerms}").length === resolved.split("{searchTerms}").length
+            ? resolved : null;
+        }
         if (Array.isArray(shared.social)) shared.social = shared.social.map(absolute);
       }
     }
@@ -89,6 +96,7 @@ if (params.has("custom") || shared.custom === "#site-utilities") {
   document.body.append(source);
   if (params.has("custom")) script.dataset.custom = "#site-utilities";
 }
+if (params.has("search")) script.dataset.search = params.get("search");
 if (params.has("include")) script.dataset.include = params.get("include");
 // Keep the preview on its sample page rather than navigating away from the editor.
 document.addEventListener(

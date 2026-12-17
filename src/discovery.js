@@ -11,6 +11,38 @@ export function httpUrl(value, base) {
     return null;
   }
 }
+const searchTerms = "{searchTerms}";
+
+export function searchTemplate(value, base) {
+  const url = httpUrl(value, base);
+  if (!url || !value.includes(searchTerms)) return null;
+  // Restrict substitutions to query values so input cannot change the destination.
+  const count = (text) => text.split(searchTerms).length - 1;
+  const query = value.split("#", 1)[0];
+  const start = query.indexOf("?");
+  if (start < 0 || count(query.slice(start + 1)) !== count(value)) return null;
+  const values = url.search
+    .slice(1)
+    .split("&")
+    .map((param) => {
+      const separator = param.indexOf("=");
+      return separator < 0 ? "" : param.slice(separator + 1);
+    });
+  if (
+    values.reduce((n, value) => n + count(value), 0) !== count(value) ||
+    count(url.href) !== count(value)
+  )
+    return null;
+  return url.href;
+}
+
+export function searchUrl(template, value) {
+  const query = value.trim();
+  if (!query) return null;
+  const encoded = new URLSearchParams({ q: query }).toString().slice(2);
+  return template.replaceAll(searchTerms, encoded);
+}
+
 export function links(doc, rel) {
   return [...doc.head.querySelectorAll(`link[rel~="${rel}" i]`)];
 }
@@ -50,6 +82,7 @@ export const groups = {
   contact: "information",
   privacy: "information",
   terms: "information",
+  search: "information",
 };
 export function compose(options, children) {
   const entry = (id, node) => ({

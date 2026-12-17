@@ -52,6 +52,7 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 | Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
 | Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
 | Information | 利用規約 | `terms` | `item-terms` | `link` / `a` の `rel="terms-of-service"` |
+| Information | 検索 | `search` | `item-search` | `data-search` またはJSONの `search` |
 
 グループ順はShare → Follow → Settings → Custom → Information。Customは `data-custom` で追加した独自HTMLの領域で、標準IDを置き換える項目は元のグループを継承する（`slot="actions"` の指定を優先）。独自HTML自体は通常のCSSで調整できる。
 
@@ -243,6 +244,16 @@ CorsageJS本体は引き続きdeferで読み込む。ほかの切替方式を使
 
 headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する。該当する情報がなければその項目を表示しない。ポリシーページの推測や同意管理は行わない。
 
+### 検索（オプション）
+
+既存の検索結果ページを持つサイトでは、検索URLを指定するとサイト情報の末尾に検索フォームを表示する。
+
+```html
+<script src="/corsage.js" data-search="/?s={searchTerms}" defer></script>
+```
+
+`{searchTerms}` はクエリパラメーターの値に指定する（例: WordPressの `/?s={searchTerms}`）。入力をURLエンコードして同じタブで検索結果ページを開く。検索結果の生成はサイト側で行う。未指定・空・不正な値では表示しない。JSONの `search` も利用でき、HTML属性が優先される。空の `data-search` でJSONの検索設定を無効にできる。HTTP(S)のみ、認証情報を含むURLは不可。相対URLはHTML属性ではページのbase URI、JSONでは他のURL設定と同じ基準で解決する。
+
 ## 設定ファイル・インラインJSON
 
 `data-config` で設定ファイルのURLまたはインラインJSONのIDを指定できる。設定ファイルは複数サイトでの共通管理にも利用できる。
@@ -254,11 +265,12 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 ```json
 {
   "placement": "bottom-right",
-  "include": "share copy feed social language color-mode contact privacy terms",
+  "include": "share copy feed social language color-mode contact privacy terms search",
   "social": ["https://github.com/example", "https://mastodon.social/@example"],
   "contact": "/contact/",
   "privacy": "/privacy/",
-  "terms": "/terms/"
+  "terms": "/terms/",
+  "search": "/?s={searchTerms}"
 }
 ```
 
@@ -278,7 +290,7 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
 <script src="/corsage.js" data-config="#corsage-config" defer></script>
 ```
 
-HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・termsのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・searchのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLは設定ファイルの最終取得URLまたはインラインJSONを置いたページのbase URIを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。設定ファイルは初期化前に一度取得する（最大5秒）。設定データは64KiB以下とする。外部ファイルの取得時は入口の表示と外観設定の復元が遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#設定ファイルインラインjson)を参照。
 
@@ -290,6 +302,7 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 | `data-placement-target` | script | inline・trigger時の対象要素を指定 |
 | `data-config` | script | 設定ファイルのURLまたはインラインJSONのID |
 | `data-include` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
+| `data-search` | script | 検索URLテンプレート（未指定時は非表示） |
 | `data-theme-color-mode` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |
 | `data-item` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
