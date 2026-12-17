@@ -1,5 +1,5 @@
 {
-  "include": "copy social contact privacy terms",
+  "include": "copy social contact privacy terms search",
   "placement": "top-left",
   "social": [
     "https://github.com/github",
@@ -7,5 +7,6 @@
   ],
   "contact": "./preview.html#contact",
   "privacy": "./privacy.html",
-  "terms": null
+  "terms": null,
+  "search": "./preview.html?q={searchTerms}"
 }

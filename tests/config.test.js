@@ -99,6 +99,25 @@ test("HTML attributes override shared defaults, including explicit empty values"
   expect(mergeSettings({}, { base: config.base, data: { include: [], "theme-color-mode": false } })).toEqual({});
 });
 
+test("search is opt-in and HTML overrides JSON even when empty or invalid", () => {
+  const base = "https://example.com/pages/article";
+  const config = {
+    base: "https://example.com/settings/config.json",
+    data: { search: "./find?q={searchTerms}" },
+  };
+  expect(mergeSettings({}, null, base)).toEqual({});
+  expect(mergeSettings({}, config, base).search).toBe(
+    "https://example.com/settings/find?q={searchTerms}",
+  );
+  expect(mergeSettings({ search: "./search?s={searchTerms}" }, config, base).search).toBe(
+    "https://example.com/pages/search?s={searchTerms}",
+  );
+  for (const search of ["", " ", "/?q=missing", "javascript:alert(1)?q={searchTerms}"]) {
+    expect(mergeSettings({ search }, config, base)).toEqual({});
+  }
+  expect(mergeSettings({}, { base, data: { search: null } }, base)).toEqual({});
+});
+
 test("inline configuration uses an exact script ID and the page base", async () => {
   const node = {
     localName: "script",

@@ -45,6 +45,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | --- | --- | --- |
 | `data-config` | script | 設定ファイルのURLまたはインラインJSONのID |
 | `data-include` | script | 表示対象とグループ内の順序を空白区切りで指定 |
+| `data-search` | script | 検索URLテンプレート（未指定時は非表示） |
 | `data-placement-target` | script | inline・trigger時の対象要素をCSS selectorで指定 |
 | `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
 | `data-theme-color-mode` | script | サイト全体の外観切替方式を指定 |
@@ -102,11 +103,12 @@ scriptの `data-config` に設定ファイルのURLまたはインラインJSON�
 ```json
 {
   "placement": "bottom-right",
-  "include": "share copy feed social language color-mode contact privacy terms",
+  "include": "share copy feed social language color-mode contact privacy terms search",
   "social": ["https://github.com/example"],
   "contact": "/contact/",
   "privacy": "/privacy/",
-  "terms": "/terms/"
+  "terms": "/terms/",
+  "search": "/?s={searchTerms}"
 }
 ```
 
@@ -124,7 +126,7 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
 <script src="/corsage.js" data-config="#corsage-config" defer></script>
 ```
 
-HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・termsのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・searchのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
 
 運営者情報は独自項目による置換、JSON、自動検出の順に優先する。data-includeによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、設定ファイル内の相対URLはレスポンスの最終URL、インラインJSON内の相対URLはページのbase URIを基準に解決する。
 
@@ -160,6 +162,7 @@ data-customは最初に一致する専用のhiddenコンテナを指定する。
 | contact | お問い合わせ | 運営主体のJSON-LD contactPoint.url | サイト情報 |
 | privacy | プライバシーポリシー | rel=privacy-policy | サイト情報 |
 | terms | 利用規約 | rel=terms-of-service | サイト情報 |
+| search | 検索 | data-searchまたはJSONのsearch | サイト情報 |
 
 ### 共有とコピー
 
@@ -199,6 +202,12 @@ SNSと同じ運営主体の判定を使い、埋め込みContactPoint（単体�
 ### ポリシーリンク
 
 headのlink要素とbodyのa要素に明示されたrel=privacy-policy / terms-of-serviceを検出する。headを優先し、各最初の有効なHTTP(S)リンクを表示する。ポリシーページの推測や同意管理は行わない。
+
+### 検索
+
+`data-search="/?s={searchTerms}"` またはJSONの `search` で検索URLテンプレートを指定する。未指定・空・不正値では標準フォームを表示しない。HTML属性の明示指定（空・不正値を含む）はJSONより優先する。相対URLはHTML属性・インラインJSONではページのbase URI、外部JSONでは最終取得URLを基準に解決する。
+
+HTTP(S) URLのみを許可し、認証情報を含むURLを拒否する。`{searchTerms}` はクエリパラメーターの値の中に少なくとも一つ指定し、URLの他の部分には含めない。入力語の前後の空白を除き、クエリ値としてURLエンコードして置換する。空白のみの検索は行わない。検索フォームはサイト情報の末尾に配置し、検索ボタンまたはEnterで同じタブ内の検索結果ページへ遷移する。検索結果・インデックスはサイト側で管理し、検索前に追加通信は行わない。data-includeと独自項目による置換は他の標準項目と同じ扱いとする。
 
 ### 閲覧設定
 

@@ -8,6 +8,7 @@ import {
   compose,
   feedItem,
   languageItems,
+  searchUrl,
 } from "./discovery.js";
 import { icon } from "./icons.js";
 import {
@@ -233,6 +234,30 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     dialog.addEventListener("close", () => clearTimeout(timer), { once: true });
     return b;
   }
+  function searchForm(template) {
+    const name = t("検索", "Search");
+    const form = el("form", "item item-search");
+    form.className = "search-form";
+    form.setAttribute("role", "search");
+    form.setAttribute("aria-label", name);
+    const input = el("input", "search-input");
+    input.type = "search";
+    input.required = true;
+    input.placeholder = name;
+    input.setAttribute("aria-label", t("検索キーワード", "Search keywords"));
+    const submit = el("button", "search-submit");
+    submit.type = "submit";
+    submit.setAttribute("aria-label", name);
+    submit.title = name;
+    submit.append(icon("search"));
+    form.append(input, submit);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const url = searchUrl(template, input.value);
+      if (url) location.assign(url);
+    });
+    return form;
+  }
   const builders = {
     share: () => {
       if (!canShare(document, navigator)) return null;
@@ -414,6 +439,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       ),
     terms: () =>
       policy("terms-of-service", t("利用規約", "Terms of service"), "terms"),
+    search: () => options.search ? searchForm(options.search) : null,
   };
   function policy(rel, name, id) {
     const value = options[id];

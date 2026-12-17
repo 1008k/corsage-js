@@ -11,6 +11,32 @@ export function httpUrl(value, base) {
     return null;
   }
 }
+const searchTerms = "{searchTerms}";
+
+export function searchTemplate(value, base) {
+  const url = httpUrl(value, base);
+  if (!url || !value.includes(searchTerms)) return null;
+  // Restrict substitutions to query values so input cannot change the destination.
+  const count = (text) => text.split(searchTerms).length - 1;
+  const total = count(value);
+  const query = value.split("#", 1)[0];
+  const start = query.indexOf("?");
+  if (start < 0 || count(query.slice(start + 1)) !== total) return null;
+  let inValues = 0;
+  for (const param of url.search.slice(1).split("&")) {
+    const separator = param.indexOf("=");
+    if (separator >= 0) inValues += count(param.slice(separator + 1));
+  }
+  return inValues === total && count(url.href) === total ? url.href : null;
+}
+
+export function searchUrl(template, value) {
+  const query = value.trim();
+  if (!query) return null;
+  const encoded = new URLSearchParams({ q: query }).toString().slice(2);
+  return template.replaceAll(searchTerms, encoded);
+}
+
 export function links(doc, rel) {
   return [...doc.head.querySelectorAll(`link[rel~="${rel}" i]`)];
 }
@@ -50,6 +76,7 @@ export const groups = {
   contact: "information",
   privacy: "information",
   terms: "information",
+  search: "information",
 };
 export function compose(options, children) {
   const entry = (id, node) => ({
