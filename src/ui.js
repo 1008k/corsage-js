@@ -1,5 +1,5 @@
-import structureCSS from "./styles/dialog-structure.css";
-import defaultsCSS from "./styles/dialog-default.css";
+import structureCSS from "./styles/ui-structure.css";
+import defaultsCSS from "./styles/ui-default.css";
 import {
   httpUrl,
   links,
