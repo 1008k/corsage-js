@@ -8,7 +8,7 @@ import {
   feedItem,
   languageItems,
 } from "../src/discovery.js";
-import { classify, discoverSocial, publisherProfiles, discoverContact } from "../src/social.js";
+import { classify, discoverSocial, publisherProfiles, discoverContact } from "../src/metadata.js";
 test("URL safety", () => {
   expect(httpUrl("javascript:alert(1)", "https://example.com")).toBeNull();
   expect(httpUrl("https://a:b@example.com")).toBeNull();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.1
+
+- Add direct placement of standard utilities through data-corsage.
+- Support disabling the dialog trigger with data-placement="none".
+- Rename internal distribution modules to ui.js and metadata.js without changing loading conditions or public settings.
+
 ## 0.5.0
 
 - Add an opt-in search form that navigates to an existing search results page using a configured URL template.

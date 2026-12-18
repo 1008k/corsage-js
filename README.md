@@ -12,7 +12,7 @@
 
 ## Lightweight by Design
 
-必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。ダイアログは初回操作時、SNS・お問い合わせは有効な項目に候補メタデータまたは外部設定がある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産と明示的に指定した外部設定の取得以外に表示・検出のための外部通信を行わない。
+必要なものだけを、必要なときに。**scriptタグ1つ・ランタイム依存ゼロ・遅延ロード・本体にトラッキングなし。** CMSやフレームワークを問わず、既存メタデータを再利用する。表示用モジュールは直接配置がある場合は起動時、それ以外は初回操作時、SNS・お問い合わせは有効な項目に候補メタデータまたは外部設定がある場合、標準外観連携は有効時に読み込む。外部SDKは使わず、配布資産と明示的に指定した外部設定の取得以外に表示・検出のための外部通信を行わない。
 
 | 配布ファイル（0.5.0） | gzip |
 | --- | ---: |
@@ -174,7 +174,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 | `class:dark` | htmlのdarkクラスの有無で切り替え |
 | `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
-利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。`data-theme-color-mode` の未指定・不正値、`data-include` によるcolor-modeの除外、独自color-mode項目による置換では、標準の外観連携と保存値の復元を無効にする。保存値は削除しない。
+利用者の選択は同一originのlocalStorageに保存し、切替方式が一致する場合に復元する。保存できない環境でも現在のページの切替は可能。`data-theme-color-mode` の未指定・不正値の場合、またはダイアログ・直接配置のどちらでも標準color-modeが有効でない場合は、標準の外観連携と保存値の復元を無効にする。保存値は削除しない。
 
 既存のテーマ管理と競合する場合は指定せず、必要なら独自項目から既存処理を利用する。CorsageJSがサイト全体のCSSを自動変換するわけではない。
 
@@ -298,13 +298,14 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 
 | 属性 | 指定先 | 用途 |
 | --- | --- | --- |
-| `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger |
+| `data-placement` | script | 配置方式。bottom-right（既定）、bottom-left、top-right、top-left、inline、trigger、none |
 | `data-placement-target` | script | inline・trigger時の対象要素を指定 |
 | `data-config` | script | 設定ファイルのURLまたはインラインJSONのID |
 | `data-include` | script | 空白区切りの機能IDで表示項目・グループ内順序を指定 |
 | `data-search` | script | 検索URLテンプレート（未指定時は非表示） |
 | `data-theme-color-mode` | script | サイト全体の外観切替方式 |
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |
+| `data-corsage` | 配置先のHTML要素 | 直接配置する標準項目ID（空白区切り） |
 | `data-item` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
 
 表示項目と固定位置を指定する例:
@@ -332,9 +333,27 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 
 **0.4.0への移行:** `data-position` → `data-placement`、`data-target` → `data-placement-target`、`data-items` → `data-include`、`data-key` → `data-item`、`data-theme` → `data-theme-color-mode`。従来のdata-target単独指定には `data-placement="inline"` を追加し、data-triggerは `data-placement="trigger" data-placement-target="..."` に変更する。項目IDと対応するShadow Partのrss・themeはfeed・color-modeに変更する。サイト側の属性（例: `attribute:data-theme`）と保存キーは変更しない。
 
+### 標準項目の直接配置（1.0.0-beta以降）
+
+1.0では内部配布モジュールの `dialog.js` を `ui.js`、`social.js` を `metadata.js` に改名する。入口の指定や公開設定は変更しない。自己ホストでは同じバージョンの配布資産一式を更新する。
+
+```html
+<header data-corsage="language color-mode"></header>
+<div data-corsage="share copy"></div>
+<footer data-corsage="social feed"></footer>
+<script src="/corsage.js" defer data-placement="none"
+  data-theme-color-mode="attribute:data-theme"></script>
+```
+
+各領域に必要な標準項目だけを表示する。外観切替方式はサイトのCSSに合わせる。既存のダイアログも利用する場合はnoneを省略するか、通常の配置方式を指定する。data-includeとdata-customはダイアログに限り適用され、直接配置はdata-corsageで選択する。noneはHTML属性またはインラインJSONで指定する。
+
+配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-direct::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。[直接配置のデモ](https://1008k.github.io/corsage-js/demo/inline.html) · [仕様](docs/project-spec.md#標準項目の直接配置)。
+
+betaを試す場合は公開済みのpre-releaseを固定指定する。上記の通常のCDN導入例は安定版のままとする。
+
 ### 独自項目の追加
 
-`data-custom` で取得元を指定すると、標準項目に独自項目を追加できる。どの配置方法とも組み合わせられる。
+`data-custom` で取得元を指定すると、標準項目に独自項目を追加できる。ダイアログを利用するどの配置方法とも組み合わせられる。
 
 ```html
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
@@ -382,7 +401,7 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 
 ## 外観のカスタマイズ
 
-CSS変数とShadow Partsで、自動生成される `#corsage-js` の外観を調整できる。
+CSS変数とShadow Partsで、自動生成される `#corsage-js` や `corsage-direct` の外観を調整できる。
 
 ```css
 #corsage-js {
@@ -517,9 +536,9 @@ GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を�
 
 ## リリース
 
-`package.json` のversionと `CHANGELOG.md` の対応する見出し（`## 0.1.0` 形式）をmainに反映し、Actionsの「Release」をmainから手動実行する。テスト・ビルド・ブラウザスモーク成功後、生成物を含む配布用コミットにバージョンタグを付け、GitHub ReleasesにZIPと変更内容を公開する。mainには生成物を追加しない。公開済みタグは上書きしない。
+`package.json` のversionと `CHANGELOG.md` の対応する見出し（`## 0.1.0` または `## 1.0.0-beta.1` 形式）をmainに反映し、Actionsの「Release」をmainから手動実行する。テスト・ビルド・ブラウザスモーク成功後、生成物を含む配布用コミットにバージョンタグを付け、GitHub ReleasesにZIPと変更内容を公開する。mainには生成物を追加しない。公開済みタグは上書きしない。betaは `x.y.z-beta.N`（Nは1以上）を指定するとpre-releaseとして公開する。
 
-タグ作成前に失敗した場合は原因を修正して再実行する。タグ作成後にRelease登録だけ失敗した場合は、既存タグの `dist/` と `LICENSE` からZIPを作り、対応するChangelogを添えて同じタグのReleaseを手動作成する。タグを移動しない。すでにReleaseが存在する場合は登録状態と添付ZIPを確認し、不足している資産だけを追加する。異なる内容のタグ・資産を上書きしない。公開後はCDNの入口と各モジュールが取得できること、CORS・MIME type、実サイトでの初回操作を確認する。
+タグ作成前に失敗した場合は原因を修正して再実行する。タグ作成後にRelease登録だけ失敗した場合は、既存タグの `dist/` と `LICENSE` からZIPを作り、対応するChangelogを添えて同じタグのReleaseを手動作成する。betaの場合はpre-releaseを指定する。タグを移動しない。すでにReleaseが存在する場合は登録状態と添付ZIPを確認し、不足している資産だけを追加する。異なる内容のタグ・資産を上書きしない。公開後はCDNの入口と各モジュールが取得できること、CORS・MIME type、実サイトでの初回操作を確認する。
 
 ## ライセンス
 

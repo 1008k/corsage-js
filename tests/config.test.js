@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { configValue, loadConfig, mergeSettings } from "../src/config.js";
-import { discoverSocial } from "../src/social.js";
+import { discoverSocial } from "../src/metadata.js";
 
 test("configuration resolves URLs and distinguishes missing, invalid and disabled values", () => {
   const config = {
@@ -172,3 +172,11 @@ test("slow configuration falls back when the request is aborted", async () => {
     server.stop(true);
   }
 }, 10000);
+
+test("direct-only placement is restricted to trusted local settings", () => {
+  const config = { data: { placement: "none", include: "copy" }, base: "https://example.com/" };
+  expect(mergeSettings({}, config)).toEqual({ include: "copy" });
+  expect(mergeSettings({}, { ...config, inline: true }).placement).toBe("none");
+  expect(mergeSettings({ placement: "none" }, config).placement).toBe("none");
+  expect(mergeSettings({ placement: "bottom-left" }, { ...config, inline: true }).placement).toBe("bottom-left");
+});

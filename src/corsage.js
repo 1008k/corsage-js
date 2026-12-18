@@ -1,6 +1,7 @@
 import sheetCSS from "./styles/trigger-structure.css";
 import defaultsCSS from "./styles/trigger-default.css";
 import { loadConfig, mergeSettings } from "./config.js";
+import { groups, tokens } from "./discovery.js";
 (() => {
   const script = document.currentScript;
   if (
@@ -15,12 +16,13 @@ import { loadConfig, mergeSettings } from "./config.js";
     !CSS.supports("color", "color-mix(in srgb, black, white)")
   )
     return;
+  const initialized = Symbol.for("corsage-js:initialized");
   const attributes = { ...script.dataset };
   let settings;
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => (ja() ? jp : en);
-  const menuLabel = () => label("便利機能", "Utilities");
+  const triggerLabel = () => label("便利機能", "Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {
@@ -63,7 +65,7 @@ import { loadConfig, mergeSettings } from "./config.js";
       button.type = "button";
       button.setAttribute("part", "trigger");
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", menuLabel());
+      button.setAttribute("aria-label", triggerLabel());
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
@@ -147,17 +149,17 @@ import { loadConfig, mergeSettings } from "./config.js";
       status.classList.add("visually-hidden");
       status.textContent = label("読み込み中…", "Loading…");
       try {
-        const module = await bounded(load("dialog"));
+        const module = await bounded(load("ui"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
           return;
         const options = settings;
-        const dialog = module.createDialog(
+        const dialog = module.createUI(
           this,
           options,
           theme,
-          () => bounded(load("social")),
+          () => bounded(load("metadata")),
           label,
-          menuLabel(),
+          triggerLabel(),
         );
         if (!this.isConnected || id !== this.#sequence) {
           dialog.remove();
@@ -210,7 +212,8 @@ import { loadConfig, mergeSettings } from "./config.js";
   }
   function place() {
     if (customElements.get("corsage-js")) return;
-    if (document.getElementById("corsage-js")) {
+    const directOnly = settings.placement === "none";
+    if (!directOnly && document.getElementById("corsage-js")) {
       console.warn("CorsageJS: ID corsage-js is already in use");
       return;
     }
@@ -240,7 +243,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         console.warn("CorsageJS: inline placement requires a valid data-placement-target");
         return;
       }
-    } else {
+    } else if (!directOnly) {
       position = [
         "bottom-right",
         "bottom-left",
@@ -250,8 +253,8 @@ import { loadConfig, mergeSettings } from "./config.js";
         ? settings.placement
         : "bottom-right";
     }
-    if (settings.custom !== undefined) {
-      let source;
+    let source;
+    if (!directOnly && settings.custom !== undefined) {
       try {
         source = document.querySelector(settings.custom);
       } catch {}
@@ -266,6 +269,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         console.warn(
           "CorsageJS: invalid data-custom (use a separate hidden container)",
         );
+        source = undefined;
       } else {
         customNodes = [...source.children].filter(
           (node) =>
@@ -274,12 +278,26 @@ import { loadConfig, mergeSettings } from "./config.js";
         );
       }
     }
+    const regions = new Map();
+    if (!customElements.get("corsage-direct")) {
+      for (const region of document.body.querySelectorAll("[data-corsage]")) {
+        if (
+          !region.matches("div, section, article, header, footer, aside, nav, main, li, td, th, figure, figcaption") ||
+          region.closest("a, button, label, select, textarea, form, [contenteditable]:not([contenteditable=false])") ||
+          source?.contains(region) ||
+          buttons?.some((button) => button.contains(region))
+        ) continue;
+        const ids = tokens(region.dataset.corsage).filter((id) => Object.hasOwn(groups, id));
+        if (ids.length) regions.set(region, ids);
+      }
+    } else if (document.body.querySelector("[data-corsage]")) {
+      console.warn("CorsageJS: custom element corsage-direct is already in use");
+    }
     const themeSelected =
-      (settings.include === undefined ||
-        settings.include.trim().split(/\s+/).includes("color-mode")) &&
-      !customNodes?.some(
-        (node) => node.getAttribute("data-item")?.trim() === "color-mode",
-      );
+      (!directOnly &&
+        (settings.include === undefined || tokens(settings.include).includes("color-mode")) &&
+        !customNodes?.some((node) => node.getAttribute("data-item")?.trim() === "color-mode")) ||
+      [...regions.values()].some((ids) => ids.includes("color-mode"));
     const themeValid =
       themeSelected &&
       /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
@@ -293,19 +311,64 @@ import { loadConfig, mergeSettings } from "./config.js";
             return null;
           })
       : null;
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
-    customElements.define("corsage-js", Corsage);
-    const element = document.createElement("corsage-js");
-    element.id = "corsage-js";
-    if (position) element.setAttribute("data-corsage-js-position", position);
-    if (customNodes) element.append(...customNodes);
-    if (buttons) element.bindTriggers(buttons);
-    target.append(element);
+    document[initialized] = true;
+    if (!directOnly) {
+      sheet = new CSSStyleSheet();
+      sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
+      customElements.define("corsage-js", Corsage);
+      const element = document.createElement("corsage-js");
+      element.id = "corsage-js";
+      if (position) element.setAttribute("data-corsage-js-position", position);
+      if (customNodes) element.append(...customNodes);
+      if (buttons) element.bindTriggers(buttons);
+      target.append(element);
+    }
+    if (regions.size) {
+      void bounded(load("ui")).then((module) => {
+        if (customElements.get("corsage-direct")) throw new Error("Direct element name is already in use");
+        class Direct extends HTMLElement {
+          items;
+          connectedCallback() {
+            if (!this.items) return;
+            const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
+            const content = module.createUI(
+              this, { ...settings, include: this.items.join(" ") }, theme,
+              () => bounded(load("metadata")), label, triggerLabel(), true,
+            );
+            root.replaceChildren(content);
+            theme?.then((controller) => {
+              if (content.isConnected) controller?.sync(this);
+            });
+            module.populateDeferred(content);
+          }
+          disconnectedCallback() {
+            this.shadowRoot?.replaceChildren();
+          }
+        }
+        customElements.define("corsage-direct", Direct);
+        for (const [region, ids] of regions) {
+          if (!region.isConnected) continue;
+          const host = document.createElement("corsage-direct");
+          host.items = ids;
+          region.append(host);
+        }
+        regions.clear();
+      }).catch((error) => {
+        console.warn("CorsageJS: direct placement could not load", error);
+        for (const region of regions.keys()) {
+          if (!region.isConnected) continue;
+          const status = document.createElement("span");
+          status.setAttribute("role", "status");
+          status.textContent = label("読み込めませんでした。再読み込みしてください。", "Could not load. Reload the page.");
+          region.append(status);
+        }
+        regions.clear();
+      });
+    }
   }
   async function initialize() {
     const lock = Symbol.for("corsage-js:initializing");
-    if (customElements.get("corsage-js") || document[lock]) return;
+    if (customElements.get("corsage-js") || document[initialized] || document[lock]) return;
     document[lock] = true;
     try {
       const config = attributes.config

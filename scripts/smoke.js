@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { startServer } from "./serve.js";
 
-const server = startServer(0);
+const server = startServer(0, true);
 let view;
 async function until(expression) {
   for (let i = 0; i < 100; i++) {
@@ -65,13 +65,13 @@ try {
   assert.equal(await view.evaluate("document.adoptedStyleSheets.length"), 0);
   assert.equal(
     await view.evaluate(
-      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))',
+      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/ui.js"))',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))',
+      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js") || e.name.endsWith("/modules/theme.js"))',
     ),
     false,
   );
@@ -919,7 +919,7 @@ try {
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "top-left");
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js") || e.name.endsWith("/modules/social.js"))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/ui.js") || e.name.endsWith("/modules/metadata.js"))'), false);
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
@@ -938,7 +938,7 @@ try {
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
   assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js"))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js"))'), false);
   await view.navigate(new URL("/demo/privacy.html", server.url).href);
   await view.evaluate(`(() => {
     for (const placement of ["top-left", "bottom-left"]) {
@@ -974,6 +974,93 @@ try {
   await until('location.pathname === "/demo/privacy.html"');
   assert.equal(await view.evaluate('new URL(location.href).searchParams.get("q")'), "花 & #");
   assert.equal(await view.evaluate('new URL(location.href).searchParams.get("lang")'), "ja");
+  // Direct placement reuses the same theme controller across independent hosts.
+  await view.navigate(new URL("/demo/inline.html", server.url).href);
+  const directRoot = (id) => `document.querySelector("#${id} corsage-direct")?.shadowRoot`;
+  const primary = directRoot("preferences"), secondary = directRoot("appearance");
+  const selected = (host) => host + '.querySelector("[part~=theme-selected]")?.getAttribute("aria-label")';
+  await until("Boolean(" + primary + '?.querySelector("[part~=theme-selected]") && ' + secondary + '?.querySelector("[part~=theme-selected]"))');
+  assert.equal(await view.evaluate(directRoot("share") + '.querySelectorAll("[part~=item-copy]").length'), 1);
+  assert.equal(await view.evaluate(directRoot("search") + '.querySelector("[part~=item-search]").tagName'), "FORM");
+  await until(directRoot("follow") + '?.querySelector("[part~=item-github]") != null');
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
+  await view.evaluate(primary + '.querySelector("button[aria-label=ダーク]").click()');
+  assert.equal(await view.evaluate(selected(secondary)), "ダーク");
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("[part~=theme-selected]") != null');
+  assert.equal(await view.evaluate(selected(root)), "ダーク");
+  await view.evaluate(root + '.querySelector("button[aria-label=ライト]").click()');
+  assert.equal(await view.evaluate(selected(primary)), "ライト");
+  await view.evaluate(root + '.querySelector("dialog").close()');
+  await until("!" + root + '?.querySelector("dialog")');
+  await view.evaluate(`(() => {
+    const host = document.querySelector("#appearance corsage-direct");
+    host.remove();
+    ${primary}.querySelector("button[aria-label=自動]").click();
+    document.querySelector("#appearance").append(host);
+  })()`);
+  await until(selected(secondary) + ' === "自動"');
+  assert.equal(await view.evaluate(`(() => {
+    const host = document.querySelector("#share corsage-direct");
+    const content = host.shadowRoot.querySelector("[part~=direct]");
+    const style = getComputedStyle(content);
+    return style.borderTopWidth === "0px" && style.boxShadow === "none" &&
+      getComputedStyle(host.shadowRoot.querySelector(".visually-hidden")).position === "absolute";
+  })()`), true);
+
+  // A direct-only installation ignores menu include/custom, preserves existing HTML,
+  // and does not create empty regions or attach controls inside interactive elements.
+  await view.evaluate(`new Promise((resolve,reject) => {
+    const frame = document.createElement("iframe");
+    frame.id = "direct-test";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><head><link rel="canonical" href="https://example.com/"></head><body><div id="copy" data-corsage="copy"><span>Keep</span></div><div id="empty" data-corsage="unknown"></div><div id="blank" data-corsage=""></div><div id="unavailable" data-corsage="language"></div><button id="invalid" data-corsage="copy">Keep</button><p id="paragraph" data-corsage="copy"></p><form><div id="nested-form" data-corsage="search"></div></form><div id="theme" data-corsage="color-mode" hidden></div></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/corsage.js", location.href).href;
+    script.dataset.placement = "none";
+    script.dataset.include = "";
+    script.dataset.custom = "body";
+    script.dataset.themeColorMode = "attribute:data-theme";
+    script.onload = resolve;
+    script.onerror = reject;
+    doc.head.append(script);
+  })`);
+  const directDoc = 'document.querySelector("#direct-test").contentDocument';
+  await until(directDoc + '.querySelector("#copy corsage-direct")?.shadowRoot?.querySelector("[part~=item-copy]") != null');
+  await until(directDoc + '.querySelector("#theme corsage-direct")?.shadowRoot?.querySelector("[part~=theme-selected]") != null');
+  assert.equal(await view.evaluate(`(() => {
+    const doc = ${directDoc};
+    return !doc.querySelector("#corsage-js, #empty corsage-direct, #blank corsage-direct, #invalid corsage-direct, #paragraph corsage-direct, #nested-form corsage-direct") &&
+      !doc.defaultView.customElements.get("corsage-js") &&
+      doc.querySelector("#copy > span").textContent === "Keep" &&
+      doc.querySelector("#unavailable corsage-direct").hidden &&
+      doc.querySelector("#theme").hidden;
+  })()`), true);
+  await view.evaluate(directDoc + '.querySelector("#theme").hidden = false');
+  await view.evaluate(directDoc + '.querySelector("#theme corsage-direct").shadowRoot.querySelector("button[aria-label=Dark]").click()');
+  assert.equal(await view.evaluate(directDoc + '.documentElement.dataset.theme'), "dark");
+  // A missing module must preserve the site's content and offer recovery.
+  await view.evaluate(`new Promise((resolve,reject) => {
+    const frame = document.createElement("iframe");
+    frame.id = "failure-test";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><body><div data-corsage="copy"><span>Keep</span></div></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/failure/corsage.js", location.href).href;
+    script.dataset.placement = "none";
+    script.onload = resolve;
+    script.onerror = reject;
+    doc.head.append(script);
+  })`);
+  const failureDoc = 'document.querySelector("#failure-test").contentDocument';
+  await until(failureDoc + '.querySelector("[role=status]")?.textContent.includes("Reload the page")');
+  assert.equal(await view.evaluate(failureDoc + '.querySelector("[data-corsage] > span").textContent'), "Keep");
   console.log("Browser smoke test passed");
 } finally {
   view?.close();

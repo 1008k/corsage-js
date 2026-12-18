@@ -1,5 +1,5 @@
-import structureCSS from "./styles/dialog-structure.css";
-import defaultsCSS from "./styles/dialog-default.css";
+import structureCSS from "./styles/ui-structure.css";
+import defaultsCSS from "./styles/ui-default.css";
 import {
   httpUrl,
   links,
@@ -28,21 +28,22 @@ const el = (tag, part, text) => {
   return n;
 };
 const deferred = new WeakMap();
-export function populateDeferred(dialog) {
-  deferred.get(dialog)?.();
-  deferred.delete(dialog);
+export function populateDeferred(view) {
+  deferred.get(view)?.();
+  deferred.delete(view);
 }
-export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
+export function createUI(host, options, theme, loadMetadataModule, t, triggerLabel, direct = false) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure))
     host.shadowRoot.adoptedStyleSheets = [
       ...host.shadowRoot.adoptedStyleSheets,
       structure,
     ];
-  const dialog = el("dialog", "dialog");
+  const view = direct ? el("div", "direct") : el("dialog", "dialog");
+  const active = () => view.isConnected && (direct || view.open);
   // Backdrop events target the dialog itself; its padding is not the backdrop.
   const outside = (event) => {
-    if (event.target !== dialog) return false;
-    const rect = dialog.getBoundingClientRect();
+    if (event.target !== view) return false;
+    const rect = view.getBoundingClientRect();
     return (
       event.clientX < rect.left ||
       event.clientX >= rect.right ||
@@ -51,22 +52,22 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     );
   };
   let backdropPress = false;
-  dialog.addEventListener("pointerdown", (event) => {
+  if (!direct) view.addEventListener("pointerdown", (event) => {
     backdropPress = event.isPrimary && event.button === 0 && outside(event);
   });
-  dialog.addEventListener("pointercancel", () => {
+  if (!direct) view.addEventListener("pointercancel", () => {
     backdropPress = false;
   });
-  dialog.addEventListener("click", (event) => {
-    if (backdropPress && outside(event)) dialog.close();
+  if (!direct) view.addEventListener("click", (event) => {
+    if (backdropPress && outside(event)) view.close();
     backdropPress = false;
   });
-  dialog.setAttribute("aria-label", menuLabel);
+  if (!direct) view.setAttribute("aria-label", triggerLabel);
   const close = el("button", "close");
   close.type = "button";
   close.setAttribute("aria-label", t("閉じる", "Close"));
   close.append(icon("close"));
-  close.addEventListener("click", () => dialog.close());
+  close.addEventListener("click", () => view.close());
   const groups = new Map();
   for (const [id, name, icons] of [
     ["actions", t("共有", "Share"), true],
@@ -89,7 +90,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   announcement.className = "visually-hidden";
   announcement.setAttribute("role", "status");
   const notify = (text) => {
-    if (dialog.open && dialog.isConnected) status.textContent = text;
+    if (active()) status.textContent = text;
   };
   const row = (name, id) => {
     const n = el("div", "item item-" + id);
@@ -124,7 +125,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     b.addEventListener("click", fn);
     return b;
   }
-  const entries = compose(options, host.children);
+  const entries = compose(options, direct ? [] : host.children);
   const enabled = (id) => entries.some((e) => e.id === id && !e.node);
   const jobs = [];
   const assignments = [];
@@ -135,7 +136,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     );
   const contactCandidate = enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
   let metadata;
-  const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
+  const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
     enabled("feed") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
@@ -171,7 +172,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return placeholder;
   }
   function showCopyResult(result) {
-    if (!dialog.open || !dialog.isConnected) return;
+    if (!active()) return;
     if (result.status === "manual") {
       const input = el("input");
       input.readOnly = true;
@@ -201,8 +202,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         if (
           !result ||
           current !== request ||
-          !dialog.open ||
-          !dialog.isConnected
+          !active()
         )
           return;
         clearTimeout(timer);
@@ -231,7 +231,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       if (check.parentNode === b) check.replaceWith(original);
       label.classList.remove("copied");
     }
-    dialog.addEventListener("close", () => clearTimeout(timer), { once: true });
+    view.addEventListener("close", () => clearTimeout(timer), { once: true });
     return b;
   }
   function searchForm(template) {
@@ -311,7 +311,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
             (await shareData(data, navigator)) !== "failed"
           )
             return;
-          if (dialog.open && dialog.isConnected)
+          if (active())
             return copyUrl(item.url, navigator);
         },
         "Feed",
@@ -325,7 +325,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.replaceWith(
             ...module
               .discoverSocial(document, publishers, value)
@@ -344,7 +344,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           );
         } catch (error) {
           console.warn("CorsageJS: social links could not load", error);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.remove();
         }
         refreshGroups();
@@ -362,7 +362,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "color-mode");
       jobs.push(async () => {
         const controller = await theme;
-        if (!dialog.isConnected || !dialog.open) return;
+        if (!active()) return;
         if (!controller) {
           placeholder.remove();
           refreshGroups();
@@ -396,12 +396,15 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           buttons.push([b, value]);
           choices.append(b);
         }
-        host.addEventListener("corsage-js-theme-change", update);
-        dialog.addEventListener(
-          "close",
-          () => host.removeEventListener("corsage-js-theme-change", update),
-          { once: true },
-        );
+        const eventTarget = direct ? view : host;
+        eventTarget.addEventListener("corsage-js-theme-change", update);
+        if (!direct) {
+          view.addEventListener(
+            "close",
+            () => host.removeEventListener("corsage-js-theme-change", update),
+            { once: true },
+          );
+        }
         update();
         n.append(choices);
         placeholder.replaceWith(n);
@@ -419,12 +422,12 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         try {
           const { module, publishers } = await loadMetadata();
           const url = module.discoverContact(document, publishers);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
           console.warn("CorsageJS: contact link could not load", error);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.remove();
         }
         refreshGroups();
@@ -463,7 +466,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     const nodes = builders[entry.id]?.();
     if (nodes) group.append(...[nodes].flat());
   }
-  dialog.append(close);
+  if (!direct) view.append(close);
   const empty = el(
     "p",
     null,
@@ -476,18 +479,19 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       section.part.toggle("separated", previous && !section.hidden);
       if (!section.hidden) previous = true;
     }
-    empty.hidden = previous;
+    empty.hidden = direct || previous;
+    if (direct) host.hidden = !previous;
   }
-  dialog.append(
+  view.append(
     ...[...groups.values()].map((g) => g.section),
     empty,
     status,
     announcement,
   );
   refreshGroups();
-  deferred.set(dialog, () => {
+  deferred.set(view, () => {
     for (const job of jobs) void job();
   });
   for (const [slot, node] of assignments) slot.assign(node);
-  return dialog;
+  return view;
 }
