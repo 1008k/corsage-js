@@ -1,4 +1,4 @@
-:is(dialog, [part~="inline"]) {
+dialog {
   box-sizing: border-box;
   width: 26rem;
   max-width: calc(100% - 2rem);
@@ -9,18 +9,20 @@
     background: var(--corsage-backdrop, #0005);
   }
 
-  &[part~="inline"] {
-    width: auto;
-    max-width: none;
-    max-height: none;
-    overflow: visible;
-  }
-
   > [part~="close"] {
     float: inline-end;
     min-width: 44px;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    &[open],
+    &[open]::backdrop {
+      animation: corsage-js-fade-in var(--corsage-animation-duration, 150ms) ease-out;
+    }
+  }
+}
+
+:where(dialog, [part~="inline"]) {
   > [role="group"],
   > p {
     display: flow-root;
@@ -179,11 +181,6 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    &[open],
-    &[open]::backdrop {
-      animation: corsage-js-fade-in var(--corsage-animation-duration, 150ms)
-        ease-out;
-    }
     .deferred::before {
       animation: corsage-spin 0.8s linear infinite;
     }

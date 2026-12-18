@@ -69,7 +69,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
   data-theme-color-mode="attribute:data-theme"></script>
 ```
 
-初期化時に各配置先の末尾へ標準項目を表示する。配置先はdiv、span、section、article、header、footer、aside、nav、main、li、td、th、p、figure、figcaptionとし、リンク・ボタン・編集可能な領域・外部トリガー・独自項目取得元の内部には配置しない。複数の配置先で同じ項目を指定できる。空・未知IDは無視し、重複IDは最初だけ採用する。グループ順はダイアログと同じとし、各グループ内では指定順を使用する。利用できる項目がなければ表示しない。
+初期化時に各配置先の末尾へ標準項目を表示する。配置先はdiv、section、article、header、footer、aside、nav、main、li、td、th、figure、figcaptionとし、リンク・ボタン・フォーム・編集可能な領域・外部トリガー・独自項目取得元の内部には配置しない。複数の配置先で同じ項目を指定できる。空・未知IDは無視し、重複IDは最初だけ採用する。グループ順はダイアログと同じとし、各グループ内では指定順を使用する。利用できる項目がなければ表示しない。
 
 `data-placement` はダイアログの入口だけを制御する。既存のinlineは入口の配置であり、個別項目の直接配置とは異なる。noneでは入口・ダイアログを生成せず、data-placement-target・data-include・data-customはダイアログに限る設定として無視する。標準項目の直接配置ではdata-includeや独自項目による置換を適用せず、各data-corsageで項目を選択する。運営者情報・検索・外観連携の共通設定は双方で利用する。noneの指定はHTML属性またはインラインJSONに限る。
 

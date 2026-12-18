@@ -16,6 +16,7 @@ import { groups, tokens } from "./discovery.js";
     !CSS.supports("color", "color-mix(in srgb, black, white)")
   )
     return;
+  const initialized = Symbol.for("corsage-js:initialized");
   const attributes = { ...script.dataset };
   let settings;
   const base = new URL("modules/", script.src);
@@ -281,8 +282,8 @@ import { groups, tokens } from "./discovery.js";
     if (!customElements.get("corsage-inline")) {
       for (const region of document.body.querySelectorAll("[data-corsage]")) {
         if (
-          !region.matches("div, span, section, article, header, footer, aside, nav, main, li, td, th, p, figure, figcaption") ||
-          region.closest("a, button, label, select, textarea, [contenteditable]:not([contenteditable=false])") ||
+          !region.matches("div, section, article, header, footer, aside, nav, main, li, td, th, figure, figcaption") ||
+          region.closest("a, button, label, select, textarea, form, [contenteditable]:not([contenteditable=false])") ||
           source?.contains(region) ||
           buttons?.some((button) => button.contains(region))
         ) continue;
@@ -310,10 +311,11 @@ import { groups, tokens } from "./discovery.js";
             return null;
           })
       : null;
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
-    customElements.define("corsage-js", Corsage);
+    document[initialized] = true;
     if (!directOnly) {
+      sheet = new CSSStyleSheet();
+      sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
+      customElements.define("corsage-js", Corsage);
       const element = document.createElement("corsage-js");
       element.id = "corsage-js";
       if (position) element.setAttribute("data-corsage-js-position", position);
@@ -366,7 +368,7 @@ import { groups, tokens } from "./discovery.js";
   }
   async function initialize() {
     const lock = Symbol.for("corsage-js:initializing");
-    if (customElements.get("corsage-js") || document[lock]) return;
+    if (customElements.get("corsage-js") || document[initialized] || document[lock]) return;
     document[lock] = true;
     try {
       const config = attributes.config

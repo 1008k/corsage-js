@@ -1,11 +1,13 @@
 import { resolve, sep } from "node:path";
 const root = resolve(".");
-export function startServer(port = 4173) {
+export function startServer(port = 4173, smoke = false) {
   return Bun.serve({
     port,
     hostname: "127.0.0.1",
     fetch(request) {
       const url = new URL(request.url);
+      if (smoke && url.pathname === "/dist/failure/corsage.js")
+        return new Response(Bun.file(resolve(root, "dist/corsage.js")));
       if (url.pathname === "/")
         return Response.redirect(new URL("/demo/index.html", url), 302);
       let path;

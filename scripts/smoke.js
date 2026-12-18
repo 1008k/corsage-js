@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { startServer } from "./serve.js";
 
-const server = startServer(0);
+const server = startServer(0, true);
 let view;
 async function until(expression) {
   for (let i = 0; i < 100; i++) {
@@ -1016,7 +1016,7 @@ try {
     document.body.append(frame);
     const doc = frame.contentDocument;
     doc.open();
-    doc.write('<!doctype html><html lang="en"><head><link rel="canonical" href="https://example.com/"></head><body><div id="copy" data-corsage="copy"><span>Keep</span></div><div id="empty" data-corsage="unknown"></div><div id="blank" data-corsage=""></div><div id="unavailable" data-corsage="language"></div><button id="invalid" data-corsage="copy">Keep</button><div id="theme" data-corsage="color-mode" hidden></div></body></html>');
+    doc.write('<!doctype html><html lang="en"><head><link rel="canonical" href="https://example.com/"></head><body><div id="copy" data-corsage="copy"><span>Keep</span></div><div id="empty" data-corsage="unknown"></div><div id="blank" data-corsage=""></div><div id="unavailable" data-corsage="language"></div><button id="invalid" data-corsage="copy">Keep</button><p id="paragraph" data-corsage="copy"></p><form><div id="nested-form" data-corsage="search"></div></form><div id="theme" data-corsage="color-mode" hidden></div></body></html>');
     doc.close();
     const script = doc.createElement("script");
     script.src = new URL("/dist/corsage.js", location.href).href;
@@ -1033,7 +1033,8 @@ try {
   await until(directDoc + '.querySelector("#theme corsage-inline")?.shadowRoot?.querySelector("[part~=theme-selected]") != null');
   assert.equal(await view.evaluate(`(() => {
     const doc = ${directDoc};
-    return !doc.querySelector("#corsage-js, #empty corsage-inline, #blank corsage-inline, #invalid corsage-inline") &&
+    return !doc.querySelector("#corsage-js, #empty corsage-inline, #blank corsage-inline, #invalid corsage-inline, #paragraph corsage-inline, #nested-form corsage-inline") &&
+      !doc.defaultView.customElements.get("corsage-js") &&
       doc.querySelector("#copy > span").textContent === "Keep" &&
       doc.querySelector("#unavailable corsage-inline").hidden &&
       doc.querySelector("#theme").hidden;
@@ -1041,6 +1042,25 @@ try {
   await view.evaluate(directDoc + '.querySelector("#theme").hidden = false');
   await view.evaluate(directDoc + '.querySelector("#theme corsage-inline").shadowRoot.querySelector("button[aria-label=Dark]").click()');
   assert.equal(await view.evaluate(directDoc + '.documentElement.dataset.theme'), "dark");
+  // A missing module must preserve the site's content and offer recovery.
+  await view.evaluate(`new Promise((resolve,reject) => {
+    const frame = document.createElement("iframe");
+    frame.id = "failure-test";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><body><div data-corsage="copy"><span>Keep</span></div></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/failure/corsage.js", location.href).href;
+    script.dataset.placement = "none";
+    script.onload = resolve;
+    script.onerror = reject;
+    doc.head.append(script);
+  })`);
+  const failureDoc = 'document.querySelector("#failure-test").contentDocument';
+  await until(failureDoc + '.querySelector("[role=status]")?.textContent.includes("Reload the page")');
+  assert.equal(await view.evaluate(failureDoc + '.querySelector("[data-corsage] > span").textContent'), "Keep");
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
