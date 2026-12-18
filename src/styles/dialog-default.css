@@ -74,4 +74,8 @@
   color: var(--corsage-color, inherit);
 }
 [part~="inline"] > [part~="actions"] { padding-block-end: 0; }
-[part~="inline"] > [part~="separated"] { border: 0; }
+[part~="inline"] > [part~="separated"] {
+  border: 0;
+  padding: 0;
+  margin-block-start: var(--corsage-spacing, 0.75rem);
+}

@@ -4,10 +4,18 @@ export function createTheme(implementation) {
   const [kind, key] = implementation.split(":");
   const media =
     kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
+  const sync = (host) => {
+    host.style.colorScheme = mode === "auto" ? "light dark" : mode;
+    const target = host.localName === "corsage-inline"
+      ? host.shadowRoot?.querySelector('[part~="inline"]')
+      : host;
+    target?.dispatchEvent(new Event("corsage-js-theme-change"));
+  };
   const paint = () => {
-    for (const host of document.querySelectorAll("corsage-js, corsage-inline")) {
-      host.style.colorScheme = mode === "auto" ? "light dark" : mode;
-      host.dispatchEvent(new Event("corsage-js-theme-change"));
+    const host = document.getElementById("corsage-js");
+    if (host?.localName === "corsage-js") sync(host);
+    for (const inline of document.querySelectorAll("corsage-inline")) {
+      if (inline.shadowRoot?.querySelector('[part~="inline"]')) sync(inline);
     }
   };
   let mode;
@@ -47,9 +55,7 @@ export function createTheme(implementation) {
     get mode() {
       return mode;
     },
-    sync(host) {
-      host.style.colorScheme = mode === "auto" ? "light dark" : mode;
-    },
+    sync,
     set(next) {
       if (!modes.includes(next)) return;
       apply(next);

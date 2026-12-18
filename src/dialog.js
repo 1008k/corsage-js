@@ -396,12 +396,15 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel, inl
           buttons.push([b, value]);
           choices.append(b);
         }
-        host.addEventListener("corsage-js-theme-change", update);
-        dialog.addEventListener(
-          "close",
-          () => host.removeEventListener("corsage-js-theme-change", update),
-          { once: true },
-        );
+        const eventTarget = inline ? dialog : host;
+        eventTarget.addEventListener("corsage-js-theme-change", update);
+        if (!inline) {
+          dialog.addEventListener(
+            "close",
+            () => host.removeEventListener("corsage-js-theme-change", update),
+            { once: true },
+          );
+        }
         update();
         n.append(choices);
         placeholder.replaceWith(n);
@@ -477,6 +480,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel, inl
       if (!section.hidden) previous = true;
     }
     empty.hidden = inline || previous;
+    if (inline) host.hidden = !previous;
   }
   dialog.append(
     ...[...groups.values()].map((g) => g.section),
