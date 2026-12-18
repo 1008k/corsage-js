@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s dist/corsage.js
-          for module in dialog theme social; do test -s "dist/modules/$module.js"; done
+          for module in ui theme metadata; do test -s "dist/modules/$module.js"; done
           zip -r "$RUNNER_TEMP/corsage-js-$TAG.zip" dist LICENSE
       - name: Publish versioned distribution
         env:

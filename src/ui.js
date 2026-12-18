@@ -32,7 +32,7 @@ export function populateDeferred(dialog) {
   deferred.get(dialog)?.();
   deferred.delete(dialog);
 }
-export function createDialog(host, options, theme, loadSocial, t, menuLabel, inline = false) {
+export function createUI(host, options, theme, loadMetadataModule, t, menuLabel, inline = false) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure))
     host.shadowRoot.adoptedStyleSheets = [
       ...host.shadowRoot.adoptedStyleSheets,
@@ -136,7 +136,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel, inl
     );
   const contactCandidate = enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
   let metadata;
-  const loadMetadata = () => (metadata ??= loadSocial().then((module) => ({ module, publishers: module.publisherNodes(document) })));
+  const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
     enabled("feed") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {

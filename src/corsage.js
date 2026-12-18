@@ -149,15 +149,15 @@ import { groups, tokens } from "./discovery.js";
       status.classList.add("visually-hidden");
       status.textContent = label("読み込み中…", "Loading…");
       try {
-        const module = await bounded(load("dialog"));
+        const module = await bounded(load("ui"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
           return;
         const options = settings;
-        const dialog = module.createDialog(
+        const dialog = module.createUI(
           this,
           options,
           theme,
-          () => bounded(load("social")),
+          () => bounded(load("metadata")),
           label,
           menuLabel(),
         );
@@ -324,16 +324,16 @@ import { groups, tokens } from "./discovery.js";
       target.append(element);
     }
     if (regions.size) {
-      void bounded(load("dialog")).then((module) => {
+      void bounded(load("ui")).then((module) => {
         if (customElements.get("corsage-inline")) throw new Error("Inline element name is already in use");
         class Inline extends HTMLElement {
           items;
           connectedCallback() {
             if (!this.items) return;
             const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
-            const content = module.createDialog(
+            const content = module.createUI(
               this, { ...settings, include: this.items.join(" ") }, theme,
-              () => bounded(load("social")), label, menuLabel(), true,
+              () => bounded(load("metadata")), label, menuLabel(), true,
             );
             root.replaceChildren(content);
             theme?.then((controller) => {

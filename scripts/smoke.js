@@ -65,13 +65,13 @@ try {
   assert.equal(await view.evaluate("document.adoptedStyleSheets.length"), 0);
   assert.equal(
     await view.evaluate(
-      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js"))',
+      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/ui.js"))',
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
-      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js") || e.name.endsWith("/modules/theme.js"))',
+      'performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js") || e.name.endsWith("/modules/theme.js"))',
     ),
     false,
   );
@@ -919,7 +919,7 @@ try {
   await until(root + '?.querySelector("button") !== null && Boolean(' + root + ")");
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/demo/config.json"))'), true);
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "top-left");
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/dialog.js") || e.name.endsWith("/modules/social.js"))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/ui.js") || e.name.endsWith("/modules/metadata.js"))'), false);
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   await until(root + '?.querySelector("[part~=item-contact]")?.tagName === "A" && ' + root + '?.querySelectorAll("[part~=item-social]").length === 2 && !' + root + '?.querySelector("[part~=deferred]")');
@@ -938,7 +938,7 @@ try {
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
   assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
-  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/social.js"))'), false);
+  assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js"))'), false);
   await view.navigate(new URL("/demo/privacy.html", server.url).href);
   await view.evaluate(`(() => {
     for (const placement of ["top-left", "bottom-left"]) {

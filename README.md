@@ -335,6 +335,8 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 
 ### 標準項目の直接配置（1.0.0-beta以降）
 
+1.0では内部配布モジュールの `dialog.js` を `ui.js`、`social.js` を `metadata.js` に改名する。入口の指定や公開設定は変更しない。自己ホストでは同じバージョンの配布資産一式を更新する。
+
 ```html
 <header data-corsage="language color-mode"></header>
 <div data-corsage="share copy"></div>
