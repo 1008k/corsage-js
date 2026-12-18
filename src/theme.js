@@ -5,8 +5,7 @@ export function createTheme(implementation) {
   const media =
     kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
   const paint = () => {
-    const host = document.getElementById("corsage-js");
-    if (host?.localName === "corsage-js") {
+    for (const host of document.querySelectorAll("corsage-js, corsage-inline")) {
       host.style.colorScheme = mode === "auto" ? "light dark" : mode;
       host.dispatchEvent(new Event("corsage-js-theme-change"));
     }

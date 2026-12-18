@@ -214,6 +214,10 @@ import { loadConfig, mergeSettings } from "./config.js";
       console.warn("CorsageJS: ID corsage-js is already in use");
       return;
     }
+    const regions = [...document.querySelectorAll('[data-corsage]')].filter(
+      (node) => node instanceof HTMLElement && !document.head.contains(node) && node !== document.documentElement && node !== document.body,
+    );
+    const directOnly = settings.placement === 'none';
     let target = document.body;
     let buttons, position, customNodes;
     if (settings.placement === "trigger") {
@@ -240,7 +244,7 @@ import { loadConfig, mergeSettings } from "./config.js";
         console.warn("CorsageJS: inline placement requires a valid data-placement-target");
         return;
       }
-    } else {
+    } else if (!directOnly) {
       position = [
         "bottom-right",
         "bottom-left",
@@ -275,11 +279,11 @@ import { loadConfig, mergeSettings } from "./config.js";
       }
     }
     const themeSelected =
-      (settings.include === undefined ||
-        settings.include.trim().split(/\s+/).includes("color-mode")) &&
+      ((!directOnly && (settings.include === undefined ||
+        settings.include.trim().split(/\s+/).includes("color-mode"))) &&
       !customNodes?.some(
         (node) => node.getAttribute("data-item")?.trim() === "color-mode",
-      );
+      )) || regions.some((node) => node.dataset.corsage.trim().split(/\s+/).includes("color-mode"));
     const themeValid =
       themeSelected &&
       /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
@@ -296,12 +300,31 @@ import { loadConfig, mergeSettings } from "./config.js";
     sheet = new CSSStyleSheet();
     sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
     customElements.define("corsage-js", Corsage);
+    if (!directOnly) {
     const element = document.createElement("corsage-js");
     element.id = "corsage-js";
     if (position) element.setAttribute("data-corsage-js-position", position);
     if (customNodes) element.append(...customNodes);
     if (buttons) element.bindTriggers(buttons);
     target.append(element);
+    }
+    if (regions.length) {
+      void bounded(load("dialog")).then((module) => {
+        if (!customElements.get("corsage-inline")) {
+          customElements.define("corsage-inline", class extends HTMLElement {});
+        }
+        for (const region of regions) {
+          if (!region.isConnected || region.closest("[hidden]")) continue;
+          const host = document.createElement("corsage-inline");
+          host.attachShadow({ mode: "open" });
+          const content = module.createDialog(host, { ...settings, include: region.dataset.corsage }, theme, () => bounded(load("social")), label, menuLabel(), true);
+          host.shadowRoot.append(content);
+          region.append(host);
+          theme?.then((controller) => controller?.sync(host));
+          module.populateDeferred(content);
+        }
+      }).catch((error) => console.warn("CorsageJS: inline placement could not load", error));
+    }
   }
   async function initialize() {
     const lock = Symbol.for("corsage-js:initializing");

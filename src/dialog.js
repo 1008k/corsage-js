@@ -32,13 +32,14 @@ export function populateDeferred(dialog) {
   deferred.get(dialog)?.();
   deferred.delete(dialog);
 }
-export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
+export function createDialog(host, options, theme, loadSocial, t, menuLabel, inline = false) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure))
     host.shadowRoot.adoptedStyleSheets = [
       ...host.shadowRoot.adoptedStyleSheets,
       structure,
     ];
-  const dialog = el("dialog", "dialog");
+  const dialog = inline ? el("div", "inline") : el("dialog", "dialog");
+  const active = () => dialog.isConnected && (inline || dialog.open);
   // Backdrop events target the dialog itself; its padding is not the backdrop.
   const outside = (event) => {
     if (event.target !== dialog) return false;
@@ -51,17 +52,17 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     );
   };
   let backdropPress = false;
-  dialog.addEventListener("pointerdown", (event) => {
+  if (!inline) dialog.addEventListener("pointerdown", (event) => {
     backdropPress = event.isPrimary && event.button === 0 && outside(event);
   });
-  dialog.addEventListener("pointercancel", () => {
+  if (!inline) dialog.addEventListener("pointercancel", () => {
     backdropPress = false;
   });
-  dialog.addEventListener("click", (event) => {
+  if (!inline) dialog.addEventListener("click", (event) => {
     if (backdropPress && outside(event)) dialog.close();
     backdropPress = false;
   });
-  dialog.setAttribute("aria-label", menuLabel);
+  if (!inline) dialog.setAttribute("aria-label", menuLabel);
   const close = el("button", "close");
   close.type = "button";
   close.setAttribute("aria-label", t("閉じる", "Close"));
@@ -89,7 +90,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
   announcement.className = "visually-hidden";
   announcement.setAttribute("role", "status");
   const notify = (text) => {
-    if (dialog.open && dialog.isConnected) status.textContent = text;
+    if (active()) status.textContent = text;
   };
   const row = (name, id) => {
     const n = el("div", "item item-" + id);
@@ -124,7 +125,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     b.addEventListener("click", fn);
     return b;
   }
-  const entries = compose(options, host.children);
+  const entries = compose(options, inline ? [] : host.children);
   const enabled = (id) => entries.some((e) => e.id === id && !e.node);
   const jobs = [];
   const assignments = [];
@@ -171,7 +172,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     return placeholder;
   }
   function showCopyResult(result) {
-    if (!dialog.open || !dialog.isConnected) return;
+    if (!active()) return;
     if (result.status === "manual") {
       const input = el("input");
       input.readOnly = true;
@@ -201,8 +202,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         if (
           !result ||
           current !== request ||
-          !dialog.open ||
-          !dialog.isConnected
+          !active()
         )
           return;
         clearTimeout(timer);
@@ -311,7 +311,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
             (await shareData(data, navigator)) !== "failed"
           )
             return;
-          if (dialog.open && dialog.isConnected)
+          if (active())
             return copyUrl(item.url, navigator);
         },
         "Feed",
@@ -325,7 +325,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.replaceWith(
             ...module
               .discoverSocial(document, publishers, value)
@@ -344,7 +344,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
           );
         } catch (error) {
           console.warn("CorsageJS: social links could not load", error);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.remove();
         }
         refreshGroups();
@@ -362,7 +362,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "color-mode");
       jobs.push(async () => {
         const controller = await theme;
-        if (!dialog.isConnected || !dialog.open) return;
+        if (!active()) return;
         if (!controller) {
           placeholder.remove();
           refreshGroups();
@@ -419,12 +419,12 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
         try {
           const { module, publishers } = await loadMetadata();
           const url = module.discoverContact(document, publishers);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
           console.warn("CorsageJS: contact link could not load", error);
-          if (!dialog.isConnected || !dialog.open) return;
+          if (!active()) return;
           placeholder.remove();
         }
         refreshGroups();
@@ -463,7 +463,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
     const nodes = builders[entry.id]?.();
     if (nodes) group.append(...[nodes].flat());
   }
-  dialog.append(close);
+  if (!inline) dialog.append(close);
   const empty = el(
     "p",
     null,
@@ -476,7 +476,7 @@ export function createDialog(host, options, theme, loadSocial, t, menuLabel) {
       section.part.toggle("separated", previous && !section.hidden);
       if (!section.hidden) previous = true;
     }
-    empty.hidden = previous;
+    empty.hidden = inline || previous;
   }
   dialog.append(
     ...[...groups.values()].map((g) => g.section),

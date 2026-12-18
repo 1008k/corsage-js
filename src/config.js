@@ -85,7 +85,7 @@ export function mergeSettings(attributes, config, base) {
     if (!value && (key === "placement-target" || key === "custom")) continue;
     if (key === "placement" && !config?.inline &&
         !Object.hasOwn(attributes, attribute) &&
-        (value === "inline" || value === "trigger")) continue;
+        (value === "inline" || value === "trigger" || value === "none")) continue;
     settings[key] = value;
   }
   if (config) {

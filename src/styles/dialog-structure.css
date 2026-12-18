@@ -1,4 +1,4 @@
-dialog {
+:is(dialog, [part~="inline"]) {
   box-sizing: border-box;
   width: 26rem;
   max-width: calc(100% - 2rem);
@@ -7,6 +7,13 @@ dialog {
 
   &::backdrop {
     background: var(--corsage-backdrop, #0005);
+  }
+
+  &[part~="inline"] {
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
   }
 
   > [part~="close"] {

@@ -69,3 +69,9 @@
   border-color: var(--corsage-accent, currentColor);
   background: color-mix(in srgb, Canvas 85%, CanvasText);
 }
+
+[part~="inline"] {
+  color: var(--corsage-color, inherit);
+}
+[part~="inline"] > [part~="actions"] { padding-block-end: 0; }
+[part~="inline"] > [part~="separated"] { border: 0; }
