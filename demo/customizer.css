@@ -130,7 +130,9 @@ select {
   min-height: 44px;
   width: 100%;
 }
-fieldset {
+fieldset,
+.metadata-editor,
+.css-editor {
   min-width: 0;
   border: 1px solid GrayText;
   border-radius: 0.4rem;
@@ -173,6 +175,10 @@ fieldset {
 }
 details {
   margin-bottom: 1.5rem;
+}
+.metadata-editor[open] > summary,
+.css-editor[open] > summary {
+  margin-bottom: 0.75rem;
 }
 summary {
   cursor: pointer;
