@@ -28,22 +28,22 @@ const el = (tag, part, text) => {
   return n;
 };
 const deferred = new WeakMap();
-export function populateDeferred(dialog) {
-  deferred.get(dialog)?.();
-  deferred.delete(dialog);
+export function populateDeferred(view) {
+  deferred.get(view)?.();
+  deferred.delete(view);
 }
-export function createUI(host, options, theme, loadMetadataModule, t, menuLabel, inline = false) {
+export function createUI(host, options, theme, loadMetadataModule, t, triggerLabel, direct = false) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure))
     host.shadowRoot.adoptedStyleSheets = [
       ...host.shadowRoot.adoptedStyleSheets,
       structure,
     ];
-  const dialog = inline ? el("div", "inline") : el("dialog", "dialog");
-  const active = () => dialog.isConnected && (inline || dialog.open);
+  const view = direct ? el("div", "direct") : el("dialog", "dialog");
+  const active = () => view.isConnected && (direct || view.open);
   // Backdrop events target the dialog itself; its padding is not the backdrop.
   const outside = (event) => {
-    if (event.target !== dialog) return false;
-    const rect = dialog.getBoundingClientRect();
+    if (event.target !== view) return false;
+    const rect = view.getBoundingClientRect();
     return (
       event.clientX < rect.left ||
       event.clientX >= rect.right ||
@@ -52,22 +52,22 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
     );
   };
   let backdropPress = false;
-  if (!inline) dialog.addEventListener("pointerdown", (event) => {
+  if (!direct) view.addEventListener("pointerdown", (event) => {
     backdropPress = event.isPrimary && event.button === 0 && outside(event);
   });
-  if (!inline) dialog.addEventListener("pointercancel", () => {
+  if (!direct) view.addEventListener("pointercancel", () => {
     backdropPress = false;
   });
-  if (!inline) dialog.addEventListener("click", (event) => {
-    if (backdropPress && outside(event)) dialog.close();
+  if (!direct) view.addEventListener("click", (event) => {
+    if (backdropPress && outside(event)) view.close();
     backdropPress = false;
   });
-  if (!inline) dialog.setAttribute("aria-label", menuLabel);
+  if (!direct) view.setAttribute("aria-label", triggerLabel);
   const close = el("button", "close");
   close.type = "button";
   close.setAttribute("aria-label", t("閉じる", "Close"));
   close.append(icon("close"));
-  close.addEventListener("click", () => dialog.close());
+  close.addEventListener("click", () => view.close());
   const groups = new Map();
   for (const [id, name, icons] of [
     ["actions", t("共有", "Share"), true],
@@ -125,7 +125,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
     b.addEventListener("click", fn);
     return b;
   }
-  const entries = compose(options, inline ? [] : host.children);
+  const entries = compose(options, direct ? [] : host.children);
   const enabled = (id) => entries.some((e) => e.id === id && !e.node);
   const jobs = [];
   const assignments = [];
@@ -231,7 +231,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
       if (check.parentNode === b) check.replaceWith(original);
       label.classList.remove("copied");
     }
-    dialog.addEventListener("close", () => clearTimeout(timer), { once: true });
+    view.addEventListener("close", () => clearTimeout(timer), { once: true });
     return b;
   }
   function searchForm(template) {
@@ -396,10 +396,10 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
           buttons.push([b, value]);
           choices.append(b);
         }
-        const eventTarget = inline ? dialog : host;
+        const eventTarget = direct ? view : host;
         eventTarget.addEventListener("corsage-js-theme-change", update);
-        if (!inline) {
-          dialog.addEventListener(
+        if (!direct) {
+          view.addEventListener(
             "close",
             () => host.removeEventListener("corsage-js-theme-change", update),
             { once: true },
@@ -466,7 +466,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
     const nodes = builders[entry.id]?.();
     if (nodes) group.append(...[nodes].flat());
   }
-  if (!inline) dialog.append(close);
+  if (!direct) view.append(close);
   const empty = el(
     "p",
     null,
@@ -479,19 +479,19 @@ export function createUI(host, options, theme, loadMetadataModule, t, menuLabel,
       section.part.toggle("separated", previous && !section.hidden);
       if (!section.hidden) previous = true;
     }
-    empty.hidden = inline || previous;
-    if (inline) host.hidden = !previous;
+    empty.hidden = direct || previous;
+    if (direct) host.hidden = !previous;
   }
-  dialog.append(
+  view.append(
     ...[...groups.values()].map((g) => g.section),
     empty,
     status,
     announcement,
   );
   refreshGroups();
-  deferred.set(dialog, () => {
+  deferred.set(view, () => {
     for (const job of jobs) void job();
   });
   for (const [slot, node] of assignments) slot.assign(node);
-  return dialog;
+  return view;
 }

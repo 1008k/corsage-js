@@ -22,7 +22,7 @@ import { groups, tokens } from "./discovery.js";
   const base = new URL("modules/", script.src);
   const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
   const label = (jp, en) => (ja() ? jp : en);
-  const menuLabel = () => label("便利機能", "Utilities");
+  const triggerLabel = () => label("便利機能", "Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {
@@ -65,7 +65,7 @@ import { groups, tokens } from "./discovery.js";
       button.type = "button";
       button.setAttribute("part", "trigger");
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", menuLabel());
+      button.setAttribute("aria-label", triggerLabel());
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
@@ -159,7 +159,7 @@ import { groups, tokens } from "./discovery.js";
           theme,
           () => bounded(load("metadata")),
           label,
-          menuLabel(),
+          triggerLabel(),
         );
         if (!this.isConnected || id !== this.#sequence) {
           dialog.remove();
@@ -279,7 +279,7 @@ import { groups, tokens } from "./discovery.js";
       }
     }
     const regions = new Map();
-    if (!customElements.get("corsage-inline")) {
+    if (!customElements.get("corsage-direct")) {
       for (const region of document.body.querySelectorAll("[data-corsage]")) {
         if (
           !region.matches("div, section, article, header, footer, aside, nav, main, li, td, th, figure, figcaption") ||
@@ -291,7 +291,7 @@ import { groups, tokens } from "./discovery.js";
         if (ids.length) regions.set(region, ids);
       }
     } else if (document.body.querySelector("[data-corsage]")) {
-      console.warn("CorsageJS: custom element corsage-inline is already in use");
+      console.warn("CorsageJS: custom element corsage-direct is already in use");
     }
     const themeSelected =
       (!directOnly &&
@@ -325,15 +325,15 @@ import { groups, tokens } from "./discovery.js";
     }
     if (regions.size) {
       void bounded(load("ui")).then((module) => {
-        if (customElements.get("corsage-inline")) throw new Error("Inline element name is already in use");
-        class Inline extends HTMLElement {
+        if (customElements.get("corsage-direct")) throw new Error("Direct element name is already in use");
+        class Direct extends HTMLElement {
           items;
           connectedCallback() {
             if (!this.items) return;
             const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
             const content = module.createUI(
               this, { ...settings, include: this.items.join(" ") }, theme,
-              () => bounded(load("metadata")), label, menuLabel(), true,
+              () => bounded(load("metadata")), label, triggerLabel(), true,
             );
             root.replaceChildren(content);
             theme?.then((controller) => {
@@ -345,16 +345,16 @@ import { groups, tokens } from "./discovery.js";
             this.shadowRoot?.replaceChildren();
           }
         }
-        customElements.define("corsage-inline", Inline);
+        customElements.define("corsage-direct", Direct);
         for (const [region, ids] of regions) {
           if (!region.isConnected) continue;
-          const host = document.createElement("corsage-inline");
+          const host = document.createElement("corsage-direct");
           host.items = ids;
           region.append(host);
         }
         regions.clear();
       }).catch((error) => {
-        console.warn("CorsageJS: inline placement could not load", error);
+        console.warn("CorsageJS: direct placement could not load", error);
         for (const region of regions.keys()) {
           if (!region.isConnected) continue;
           const status = document.createElement("span");

@@ -6,16 +6,16 @@ export function createTheme(implementation) {
     kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
   const sync = (host) => {
     host.style.colorScheme = mode === "auto" ? "light dark" : mode;
-    const target = host.localName === "corsage-inline"
-      ? host.shadowRoot?.querySelector('[part~="inline"]')
+    const target = host.localName === "corsage-direct"
+      ? host.shadowRoot?.querySelector('[part~="direct"]')
       : host;
     target?.dispatchEvent(new Event("corsage-js-theme-change"));
   };
   const paint = () => {
     const host = document.getElementById("corsage-js");
     if (host?.localName === "corsage-js") sync(host);
-    for (const inline of document.querySelectorAll("corsage-inline")) {
-      if (inline.shadowRoot?.querySelector('[part~="inline"]')) sync(inline);
+    for (const direct of document.querySelectorAll("corsage-direct")) {
+      if (direct.shadowRoot?.querySelector('[part~="direct"]')) sync(direct);
     }
   };
   let mode;

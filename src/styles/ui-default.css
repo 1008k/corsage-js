@@ -70,11 +70,11 @@
   background: color-mix(in srgb, Canvas 85%, CanvasText);
 }
 
-[part~="inline"] {
+[part~="direct"] {
   color: var(--corsage-color, inherit);
 }
-[part~="inline"] > [part~="actions"] { padding-block-end: 0; }
-[part~="inline"] > [part~="separated"] {
+[part~="direct"] > [part~="actions"] { padding-block-end: 0; }
+[part~="direct"] > [part~="separated"] {
   border: 0;
   padding: 0;
   margin-block-start: var(--corsage-spacing, 0.75rem);

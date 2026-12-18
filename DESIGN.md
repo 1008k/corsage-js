@@ -34,7 +34,7 @@
 
 ## スタイルの公開インターフェース
 
-公開CSSセレクターはダイアログの `#corsage-js` と直接配置の `corsage-inline` とする。Shadow Partsは `#corsage-js::part(...)` または `corsage-inline::part(...)` で指定する。CSS変数の接頭辞は記述性を優先して `--corsage-` とし、`#corsage-js` またはその祖先に指定できる。サイトの既存デザイントークンを参照する使い方を想定する。公開インターフェースは次のとおり。
+公開CSSセレクターはダイアログの `#corsage-js` と直接配置の `corsage-direct` とする。Shadow Partsは `#corsage-js::part(...)` または `corsage-direct::part(...)` で指定する。CSS変数の接頭辞は記述性を優先して `--corsage-` とし、`#corsage-js` またはその祖先に指定できる。サイトの既存デザイントークンを参照する使い方を想定する。公開インターフェースは次のとおり。
 
 | CSS変数 | 用途 |
 | --- | --- |
@@ -56,7 +56,7 @@
 | trigger-status | 入口の状態通知 |
 | trigger-busy | 読み込み中の入口 |
 | dialog | ダイアログ |
-| inline | 直接配置の内容 |
+| direct | 直接配置の内容 |
 | close | 閉じるボタン |
 | actions | 共有グループ |
 | follow | フォローグループ |

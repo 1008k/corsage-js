@@ -22,7 +22,7 @@ dialog {
   }
 }
 
-:where(dialog, [part~="inline"]) {
+:where(dialog, [part~="direct"]) {
   > [role="group"],
   > p {
     display: flow-root;
@@ -203,11 +203,11 @@ dialog {
   max-width: 100%;
 }
 
-:host(corsage-inline) {
+:host(corsage-direct) {
   display: block;
   min-width: 0;
 }
-:host(corsage-inline[hidden]) {
+:host(corsage-direct[hidden]) {
   display: none;
 }
 .visually-hidden {

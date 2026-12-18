@@ -347,7 +347,7 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 
 各領域に必要な標準項目だけを表示する。外観切替方式はサイトのCSSに合わせる。既存のダイアログも利用する場合はnoneを省略するか、通常の配置方式を指定する。data-includeとdata-customはダイアログに限り適用され、直接配置はdata-corsageで選択する。noneはHTML属性またはインラインJSONで指定する。
 
-配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-inline::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。[直接配置のデモ](https://1008k.github.io/corsage-js/demo/inline.html) · [仕様](docs/project-spec.md#標準項目の直接配置)。
+配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-direct::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。[直接配置のデモ](https://1008k.github.io/corsage-js/demo/inline.html) · [仕様](docs/project-spec.md#標準項目の直接配置)。
 
 betaを試す場合は公開済みのpre-releaseを固定指定する。上記の通常のCDN導入例は安定版のままとする。
 
@@ -401,7 +401,7 @@ betaを試す場合は公開済みのpre-releaseを固定指定する。上記�
 
 ## 外観のカスタマイズ
 
-CSS変数とShadow Partsで、自動生成される `#corsage-js` や `corsage-inline` の外観を調整できる。
+CSS変数とShadow Partsで、自動生成される `#corsage-js` や `corsage-direct` の外観を調整できる。
 
 ```css
 #corsage-js {
