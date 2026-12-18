@@ -1,6 +1,6 @@
 import { test, expect } from "bun:test";
 import { configValue, loadConfig, mergeSettings } from "../src/config.js";
-import { discoverSocial } from "../src/social.js";
+import { discoverSocial } from "../src/metadata.js";
 
 test("configuration resolves URLs and distinguishes missing, invalid and disabled values", () => {
   const config = {
