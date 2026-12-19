@@ -40,10 +40,14 @@ h2 {
 .preview-panel {
   position: sticky;
   top: 1rem;
+  margin-bottom: 0;
   min-width: 0;
   background: color-mix(in srgb, Canvas 95%, CanvasText);
   border-radius: 0.75rem;
   padding: 1rem;
+}
+.preview-panel[open] > summary {
+  margin-bottom: 0.75rem;
 }
 iframe {
   background: Canvas;
@@ -173,7 +177,7 @@ fieldset,
   opacity: 0.45;
   cursor: default;
 }
-details {
+details:not(.preview-panel) {
   margin-bottom: 1.5rem;
 }
 .metadata-editor[open] > summary,
