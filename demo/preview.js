@@ -24,31 +24,6 @@ if (params.has("config-revision")) {
   const snapshot = window.frameElement?.corsageConfig;
   if (snapshot?.revision === params.get("config-revision")) {
     shared = JSON.parse(snapshot.text);
-    // Simulate file settings with the same inline reader, retaining the file's narrower authority and URL base.
-    if (snapshot.source !== "#corsage-config") {
-      for (const key of ["placement-target", "custom", "theme-color-mode"]) delete shared[key];
-      if (["inline", "trigger"].includes(shared.placement)) delete shared.placement;
-      let published;
-      try { published = new URL(snapshot.source, document.baseURI); } catch {}
-      if (!published || !["http:", "https:"].includes(published.protocol) || published.username || published.password || snapshot.source.startsWith("#")) shared = {};
-      else {
-        const absolute = (value) => {
-          if (typeof value !== "string" || !value.trim()) return value;
-          try { return new URL(value, published).href; } catch { return value; }
-        };
-        for (const key of ["contact", "privacy", "terms"]) {
-          if (Object.hasOwn(shared, key)) shared[key] = absolute(shared[key]);
-        }
-        if (Object.hasOwn(shared, "search")) {
-          const value = shared.search;
-          const resolved = absolute(value);
-          shared.search = typeof value === "string" && typeof resolved === "string" &&
-            value.split("{searchTerms}").length === resolved.split("{searchTerms}").length
-            ? resolved : null;
-        }
-        if (Array.isArray(shared.social)) shared.social = shared.social.map(absolute);
-      }
-    }
     const node = document.createElement("script");
     node.type = "application/json";
     node.id = "corsage-config";
