@@ -271,10 +271,8 @@ const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const configEnabled = document.querySelector("#use-config");
 const configFields = document.querySelector("#config-fields");
-const configURL = document.querySelector("#config-url");
 const configInput = document.querySelector("#config-json");
 const configStatus = document.querySelector("#config-status");
-const configSource = document.querySelector("#config-source");
 let appliedConfig = "{}";
 let configRevision = 0;
 let previousConfig = "";
@@ -334,7 +332,7 @@ function settings(includeConfig = true) {
     params.set("custom", "1");
   }
   if (includeConfig && configEnabled.checked) {
-    attributes["data-config"] = configSource.value === "inline" ? "#corsage-config" : configURL.value.trim() || "/corsage.json";
+    attributes["data-config"] = "#corsage-config";
   }
   return { attributes, params };
 }
@@ -351,7 +349,7 @@ function renderIntegration() {
       "</a>\n</div>"
     : "";
   integrationCode.value =
-    (configEnabled.checked && configSource.value === "inline"
+    (configEnabled.checked
       ? '<script type="application/json" id="corsage-config">\n' + JSON.stringify(JSON.parse(appliedConfig), null, 2).replaceAll("<", "\\u003c") + "\n</script>\n"
       : "") + script +
     element +
@@ -365,7 +363,6 @@ function hasCustomItem() {
 
 function syncItemControls() {
   configFields.hidden = !configEnabled.checked;
-  document.querySelector("#config-url-row").hidden = configSource.value === "inline";
   for (const [select, fallback] of [[placement, "bottom-right"], [themeMode, ""]]) {
     const inherited = select.querySelector('option[value="inherit"]');
     inherited.hidden = !configEnabled.checked;
@@ -392,14 +389,14 @@ function changeSettings() {
   // Reload only the preview, because the library reads script attributes at startup.
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
-    const { params, attributes } = settings();
-    const snapshot = configEnabled.checked ? JSON.stringify([appliedConfig, attributes["data-config"]]) : "";
+    const { params } = settings();
+    const snapshot = configEnabled.checked ? appliedConfig : "";
     if (snapshot !== previousConfig) {
       previousConfig = snapshot;
       configRevision++;
     }
     if (snapshot) {
-      preview.corsageConfig = { revision: String(configRevision), text: appliedConfig, source: attributes["data-config"] };
+      preview.corsageConfig = { revision: String(configRevision), text: appliedConfig };
       params.set("config-revision", String(configRevision));
     } else delete preview.corsageConfig;
     const url = new URL("./preview.html", location.href);
@@ -544,7 +541,6 @@ document.querySelector("#generate-config").addEventListener("click", () => {
   for (const key of ["placement", "placement-target", "include", "theme-color-mode", "custom"]) delete data[key];
   for (const [key, value] of Object.entries(attributes)) {
     const id = key.slice(5);
-    if (configSource.value !== "inline" && (["placement-target", "custom", "theme-color-mode"].includes(id) || (id === "placement" && ["inline", "trigger"].includes(value)))) continue;
     data[id] = value;
   }
   configInput.value = JSON.stringify(data, null, 2);
@@ -553,6 +549,16 @@ document.querySelector("#generate-config").addEventListener("click", () => {
 document.querySelector("#copy-config").addEventListener("click", () =>
   applyConfig() && copyCode(configInput, configStatus, "JSON"),
 );
+
+document.querySelector("#download-config").addEventListener("click", () => {
+  if (!applyConfig()) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(JSON.parse(appliedConfig), null, 2) + "\n"], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "corsage.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
 
 function applyStyles() {
   const doc = getPreviewDocument();
