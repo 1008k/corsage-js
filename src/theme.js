@@ -1,5 +1,5 @@
 const modes = ["light", "dark", "auto"];
-export function createTheme(implementation) {
+export function createTheme(implementation, hasDirect = false) {
   const html = document.documentElement;
   const [kind, key] = implementation.split(":");
   const media =
@@ -14,6 +14,7 @@ export function createTheme(implementation) {
   const paint = () => {
     const host = document.getElementById("corsage-js");
     if (host?.localName === "corsage-js") sync(host);
+    if (!hasDirect) return;
     for (const direct of document.querySelectorAll("corsage-direct")) {
       if (direct.shadowRoot?.querySelector('[part~="direct"]')) sync(direct);
     }
