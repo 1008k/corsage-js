@@ -89,27 +89,19 @@
             <p class="hint">By default, all available features are detected automatically. In custom mode, choose items and use the up arrow to move an item one position higher within its group.</p>
           </fieldset>
           <fieldset>
-            <legend>Configuration file / inline JSON (data-config)</legend>
+            <legend>Configuration JSON (data-config)</legend>
             <label><input id="use-config" type="checkbox"> Use configuration</label>
             <div id="config-fields" hidden>
-              <label class="field">Configuration source
-                <select id="config-source">
-                  <option value="file">Configuration file</option>
-                  <option value="inline">Inline JSON</option>
-                </select>
-              </label>
-              <label class="field" id="config-url-row">Configuration file URL
-                <input id="config-url" type="text" value="/corsage.json" placeholder="https://example.com/corsage.json">
-              </label>
               <label for="config-json">JSON</label>
               <textarea id="config-json" rows="8" spellcheck="false">{}</textarea>
               <div class="panel-header">
                 <button id="generate-config" type="button">Generate from settings</button>
                 <button id="apply-config" type="button">Apply to preview</button>
                 <button id="copy-config" type="button">Copy</button>
+                <button id="download-config" type="button">Download</button>
               </div>
               <p id="config-status" role="status" class="hint"></p>
-              <p class="hint">Publish the configuration file at the specified URL. Inline JSON is included in the integration code. Preview uses the entered JSON without requesting the URL. HTML attributes take precedence. External files cannot specify DOM targets, custom items or appearance integration.</p>
+              <p class="hint">JSON is included in the integration code. HTML attributes take precedence. To use an external file, download and publish it, then set its URL in data-config. External files cannot specify DOM targets, custom items or appearance integration.</p>
               <p class="hint"><a href="./config.json" target="_blank" rel="noopener">Sample JSON</a></p>
             </div>
           </fieldset>

@@ -89,27 +89,19 @@
             <p class="hint">標準では利用可能な機能をすべて自動検出します。個別指定ではチェックした機能だけを表示し、上矢印ボタンで項目を一つ上に移動できます。</p>
           </fieldset>
           <fieldset>
-            <legend>設定ファイル・インラインJSON（data-config）</legend>
+            <legend>設定JSON（data-config）</legend>
             <label><input id="use-config" type="checkbox"> 設定を利用する</label>
             <div id="config-fields" hidden>
-              <label class="field">設定形式
-                <select id="config-source">
-                  <option value="file">設定ファイル</option>
-                  <option value="inline">インラインJSON</option>
-                </select>
-              </label>
-              <label class="field" id="config-url-row">設定ファイルのURL
-                <input id="config-url" type="text" value="/corsage.json" placeholder="https://example.com/corsage.json">
-              </label>
               <label for="config-json">JSON</label>
               <textarea id="config-json" rows="8" spellcheck="false">{}</textarea>
               <div class="panel-header">
                 <button id="generate-config" type="button">現在の設定から生成</button>
                 <button id="apply-config" type="button">プレビューに反映</button>
                 <button id="copy-config" type="button">コピー</button>
+                <button id="download-config" type="button">ダウンロード</button>
               </div>
               <p id="config-status" role="status" class="hint"></p>
-              <p class="hint">設定ファイルは指定URLに保存してください。インラインJSONは導入コードに含まれます。プレビューは入力JSONを使い、配信先に通信しません。HTML属性が優先されます。外部ファイルではDOMの配置先・独自項目・外観連携は指定できません。</p>
+              <p class="hint">JSONは導入コードに含まれます。HTML属性が優先されます。外部ファイルとして使う場合はダウンロードして配置し、data-configにURLを指定してください。外部ファイルではDOMの配置先・独自項目・外観連携は指定できません。</p>
               <p class="hint"><a href="./config.json" target="_blank" rel="noopener">JSONサンプル</a></p>
             </div>
           </fieldset>

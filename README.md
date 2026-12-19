@@ -274,7 +274,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの設定欄では、現在の設定からJSONを生成・編集・コピーし、HTML属性による上書きを確認できる。プレビューは入力したJSONを使うため、配信先のCORSや取得可否は実サイトで確認する。
+[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの設定欄では、現在の設定からJSONを生成・編集・コピー・ダウンロードし、HTML属性による上書きを確認できる。導入コードにはインラインJSONを含める。外部ファイルとして利用する場合はダウンロードしたJSONを配置し、配信先のCORSや取得可否を実サイトで確認する。
 
 HTML内に設定を置く場合は、次のように `script[type="application/json"]` のIDを参照する。追加通信は発生しない。
 
