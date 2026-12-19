@@ -552,7 +552,7 @@ document.querySelector("#copy-config").addEventListener("click", () =>
 
 document.querySelector("#download-config").addEventListener("click", () => {
   if (!applyConfig()) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(JSON.parse(appliedConfig), null, 2) + "\n"], { type: "application/json" }));
+  const url = URL.createObjectURL(new Blob([appliedConfig], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
   link.download = "corsage.json";
