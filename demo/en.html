@@ -29,9 +29,9 @@
     <h2>Integration customizer</h2>
     <p>Try placement, features and styles to generate your integration code. Defaults are used initially.</p>
     <div class="customizer">
-      <section class="preview-panel" aria-label="Preview">
+      <details class="preview-panel" open>
+        <summary>Preview</summary>
         <div class="panel-header">
-          <h3>Preview</h3>
           <button id="open-preview" type="button" disabled>Open menu</button>
         </div>
         <iframe id="preview" src="./preview.html?lang=en" allow="web-share; clipboard-write" title="Live CorsageJS preview"></iframe>
@@ -46,7 +46,7 @@
         <p class="hint">Self-hosted example. Deploy all distribution assets and adjust src. Match the placement and theme integration to your site's HTML and CSS.</p>
         <p id="integration-status" role="status" class="hint"></p>
         </div>
-      </section>
+      </details>
       <section aria-label="Integration settings">
         <div class="panel-header">
           <h3>Integration settings</h3>
