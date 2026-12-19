@@ -495,3 +495,33 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
   for (const [slot, node] of assignments) slot.assign(node);
   return view;
 }
+
+export function mountDirect(regions, settings, theme, loadMetadataModule, label, triggerLabel) {
+  if (customElements.get("corsage-direct")) throw new Error("Direct element name is already in use");
+  class Direct extends HTMLElement {
+    items;
+    connectedCallback() {
+      if (!this.items) return;
+      const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
+      const content = createUI(
+        this, { ...settings, include: this.items.join(" ") }, theme,
+        loadMetadataModule, label, triggerLabel, true,
+      );
+      root.replaceChildren(content);
+      theme?.then((controller) => {
+        if (content.isConnected) controller?.sync(this);
+      });
+      populateDeferred(content);
+    }
+    disconnectedCallback() {
+      this.shadowRoot?.replaceChildren();
+    }
+  }
+  customElements.define("corsage-direct", Direct);
+  for (const [region, ids] of regions) {
+    if (!region.isConnected) continue;
+    const host = document.createElement("corsage-direct");
+    host.items = ids;
+    region.append(host);
+  }
+}
