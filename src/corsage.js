@@ -278,7 +278,7 @@ import { groups, tokens } from "./discovery.js";
         );
       }
     }
-    const regions = new Map();
+    let regions;
     if (!customElements.get("corsage-direct")) {
       for (const region of document.body.querySelectorAll("[data-corsage]")) {
         if (
@@ -288,7 +288,7 @@ import { groups, tokens } from "./discovery.js";
           buttons?.some((button) => button.contains(region))
         ) continue;
         const ids = tokens(region.dataset.corsage).filter((id) => Object.hasOwn(groups, id));
-        if (ids.length) regions.set(region, ids);
+        if (ids.length) (regions ??= new Map()).set(region, ids);
       }
     } else if (document.body.querySelector("[data-corsage]")) {
       console.warn("CorsageJS: custom element corsage-direct is already in use");
@@ -297,7 +297,7 @@ import { groups, tokens } from "./discovery.js";
       (!directOnly &&
         (settings.include === undefined || tokens(settings.include).includes("color-mode")) &&
         !customNodes?.some((node) => node.getAttribute("data-item")?.trim() === "color-mode")) ||
-      [...regions.values()].some((ids) => ids.includes("color-mode"));
+      (regions && [...regions.values()].some((ids) => ids.includes("color-mode")));
     const themeValid =
       themeSelected &&
       /^(?:color-scheme|attribute:data-[a-z][a-z0-9-]*|class:[a-zA-Z_][\w-]*)$/.test(
@@ -305,7 +305,7 @@ import { groups, tokens } from "./discovery.js";
       );
     theme = themeValid
       ? bounded(load("theme"))
-          .then((m) => m.createTheme(settings["theme-color-mode"]))
+          .then((m) => m.createTheme(settings["theme-color-mode"], !!regions))
           .catch((error) => {
             console.warn("CorsageJS: appearance could not load", error);
             return null;
@@ -323,35 +323,9 @@ import { groups, tokens } from "./discovery.js";
       if (buttons) element.bindTriggers(buttons);
       target.append(element);
     }
-    if (regions.size) {
+    if (regions) {
       void bounded(load("ui")).then((module) => {
-        if (customElements.get("corsage-direct")) throw new Error("Direct element name is already in use");
-        class Direct extends HTMLElement {
-          items;
-          connectedCallback() {
-            if (!this.items) return;
-            const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
-            const content = module.createUI(
-              this, { ...settings, include: this.items.join(" ") }, theme,
-              () => bounded(load("metadata")), label, triggerLabel(), true,
-            );
-            root.replaceChildren(content);
-            theme?.then((controller) => {
-              if (content.isConnected) controller?.sync(this);
-            });
-            module.populateDeferred(content);
-          }
-          disconnectedCallback() {
-            this.shadowRoot?.replaceChildren();
-          }
-        }
-        customElements.define("corsage-direct", Direct);
-        for (const [region, ids] of regions) {
-          if (!region.isConnected) continue;
-          const host = document.createElement("corsage-direct");
-          host.items = ids;
-          region.append(host);
-        }
+        module.mountDirect(regions, settings, theme, () => bounded(load("metadata")), label, triggerLabel());
         regions.clear();
       }).catch((error) => {
         console.warn("CorsageJS: direct placement could not load", error);
