@@ -855,9 +855,6 @@ try {
   await view.evaluate(`(() => {
     document.querySelector("#reset-integration").click();
     document.querySelector("#use-config").click();
-    const url = document.querySelector("#config-url");
-    url.value = "https://example.com/settings/corsage.json";
-    url.dispatchEvent(new Event("change", { bubbles: true }));
     document.querySelector("#config-json").value = JSON.stringify({
       placement: "top-left", include: "copy contact", contact: "./contact"
     });
@@ -865,9 +862,9 @@ try {
   })()`);
   const sharedHost = 'document.querySelector("#preview").contentDocument.querySelector("#corsage-js")';
   await until(sharedHost + '?.getAttribute("data-corsage-js-position") === "top-left" && !document.querySelector("#open-preview").disabled');
-  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="https://example.com/settings/corsage.json"\')'), true);
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-config="#corsage-config"\')'), true);
   await view.evaluate('document.querySelector("#open-preview").click()');
-  await until(sharedHost + '?.shadowRoot?.querySelector("[part~=item-contact]")?.href === "https://example.com/settings/contact"');
+  await until(sharedHost + '?.shadowRoot?.querySelector("[part~=item-contact]")?.href === new URL("./contact", document.querySelector("#preview").contentDocument.baseURI).href');
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
     placement.value = "bottom-right";
@@ -883,9 +880,6 @@ try {
   })()`);
   assert.equal(await view.evaluate('document.querySelector("#config-status").textContent.length > 0'), true);
   await view.evaluate(`(() => {
-    const source = document.querySelector("#config-source");
-    source.value = "inline";
-    source.dispatchEvent(new Event("change", { bubbles: true }));
     const input = document.querySelector("#config-json");
     input.value = JSON.stringify({ include: "copy", contact: "</script>" });
     input.dispatchEvent(new Event("input", { bubbles: true }));
