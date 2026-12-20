@@ -139,30 +139,26 @@ dialog {
 
   .search-form {
     display: flex;
-    flex-wrap: nowrap;
-    align-items: stretch;
 
     input {
       flex: 1;
       min-width: 0;
       min-height: 44px;
     }
+  }
 
+  .theme-choices {
+    display: flex;
+    max-width: 100%;
+  }
+
+  :is(.search-form, .theme-choices) {
     button {
       min-width: 44px;
     }
 
     :focus-visible {
       z-index: 1;
-    }
-  }
-
-  .theme-choices {
-    display: flex;
-    gap: 0.25rem;
-
-    button {
-      min-width: 44px;
     }
   }
 
