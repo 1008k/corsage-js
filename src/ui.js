@@ -63,11 +63,14 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     backdropPress = false;
   });
   if (!direct) view.setAttribute("aria-label", triggerLabel);
-  const close = el("button", "close");
-  close.type = "button";
-  close.setAttribute("aria-label", t("閉じる", "Close"));
-  close.append(icon("close"));
-  close.addEventListener("click", () => view.close());
+  if (!direct) {
+    const close = el("button", "close");
+    close.type = "button";
+    close.setAttribute("aria-label", t("閉じる", "Close"));
+    close.append(icon("close"));
+    close.addEventListener("click", () => view.close());
+    view.append(close);
+  }
   const groups = new Map();
   for (const [id, name, icons] of [
     ["actions", t("共有", "Share"), true],
@@ -76,6 +79,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     ["custom", t("独自項目", "Custom items"), false],
     ["information", t("サイト情報", "Site information"), false],
   ]) {
+    if (direct && id === "custom") continue;
     const section = el("div", id);
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);
@@ -130,11 +134,11 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
   const jobs = [];
   const assignments = [];
   const socialCandidate =
-    enabled("social") &&
+    options.social === undefined && enabled("social") &&
     document.querySelector(
       'head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]',
     );
-  const contactCandidate = enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
+  const contactCandidate = options.contact === undefined && enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
   let metadata;
   const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   const alternates =
@@ -466,8 +470,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     const nodes = builders[entry.id]?.();
     if (nodes) group.append(...[nodes].flat());
   }
-  if (!direct) view.append(close);
-  const empty = el(
+  const empty = direct ? null : el(
     "p",
     null,
     t("利用できる機能はありません。", "No utilities available."),
@@ -479,12 +482,12 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
       section.part.toggle("separated", previous && !section.hidden);
       if (!section.hidden) previous = true;
     }
-    empty.hidden = direct || previous;
+    if (empty) empty.hidden = previous;
     if (direct) host.hidden = !previous;
   }
   view.append(
     ...[...groups.values()].map((g) => g.section),
-    empty,
+    ...(empty ? [empty] : []),
     status,
     announcement,
   );
@@ -508,9 +511,6 @@ export function mountDirect(regions, settings, theme, loadMetadataModule, label,
         loadMetadataModule, label, triggerLabel, true,
       );
       root.replaceChildren(content);
-      theme?.then((controller) => {
-        if (content.isConnected) controller?.sync(this);
-      });
       populateDeferred(content);
     }
     disconnectedCallback() {
