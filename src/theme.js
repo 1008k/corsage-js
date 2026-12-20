@@ -55,7 +55,6 @@ export function createTheme(implementation, hasDirect = false) {
     get mode() {
       return mode;
     },
-    sync,
     set(next) {
       if (!modes.includes(next)) return;
       apply(next);
