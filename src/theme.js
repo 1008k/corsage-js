@@ -5,7 +5,6 @@ export function createTheme(implementation, hasDirect = false) {
   const media =
     kind === "class" ? matchMedia("(prefers-color-scheme: dark)") : null;
   const sync = (host) => {
-    host.style.colorScheme = mode === "auto" ? "light dark" : mode;
     const target = host.localName === "corsage-direct"
       ? host.shadowRoot?.querySelector('[part~="direct"]')
       : host;
@@ -56,7 +55,6 @@ export function createTheme(implementation, hasDirect = false) {
     get mode() {
       return mode;
     },
-    sync,
     set(next) {
       if (!modes.includes(next)) return;
       apply(next);

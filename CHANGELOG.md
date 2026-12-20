@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.2
+
+- Inherit the site's CSS color-scheme instead of setting it on CorsageJS components.
+- Remove built-in Japanese translations and use English for standard UI labels and messages. Language names and language-specific feed selection remain unchanged.
+- Reduce unnecessary initialization, metadata candidate queries, and DOM creation for direct placement.
+- Simplify the customizer with a collapsible preview and downloadable JSON configuration.
+
+**Migration:** For attribute- or class-based appearance integration, ensure the site's CSS also sets color-scheme. Standard UI labels are now English on all pages.
+
 ## 1.0.0-beta.1
 
 - Add direct placement of standard utilities through data-corsage.
