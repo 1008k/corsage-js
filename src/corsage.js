@@ -89,11 +89,6 @@ import { groups, tokens } from "./discovery.js";
         this.#cancel(event, button),
       );
     }
-    connectedCallback() {
-      theme?.then((controller) => {
-        if (this.isConnected) controller?.sync(this);
-      });
-    }
     bindTriggers(buttons) {
       this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
       this.setAttribute("data-corsage-js-external", "");
