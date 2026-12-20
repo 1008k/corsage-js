@@ -9,32 +9,64 @@
   <link rel="alternate" type="application/rss+xml" href="./feed.xml">
   <link rel="me" href="https://github.com/1008k">
   <link rel="privacy-policy" href="./privacy.html">
-  <script src="../dist/corsage.js" defer data-theme-color-mode="attribute:data-theme" data-search="./privacy.html?q={searchTerms}"></script>
+  <script src="../dist/corsage.js" defer data-placement="none" data-theme-color-mode="attribute:data-theme" data-search="./privacy.html?q={searchTerms}"></script>
   <style>
     html { color-scheme: light dark; }
     html[data-theme="light"] { color-scheme: light; }
     html[data-theme="dark"] { color-scheme: dark; }
     body { font: 1rem/1.6 system-ui; max-width: 36rem; margin: 2rem auto; padding-inline: 1rem; }
-    header, footer { display: grid; gap: .75rem; }
-    main { margin-block: 2rem; }
+    section { margin-block: 2rem; }
+    pre { padding: .75rem; background: color-mix(in srgb, Canvas 94%, CanvasText); border-radius: .5rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
     [data-corsage] { min-width: 0; }
   </style>
 </head>
 <body>
-  <header>
-    <a href="./index.html">CorsageJS</a>
-    <div id="preferences" data-corsage="language color-mode"></div>
-    <div id="search" data-corsage="search"></div>
-  </header>
+  <header><a href="./index.html">CorsageJS</a></header>
   <main>
     <h1>標準項目の直接配置</h1>
-    <p>必要な機能をサイトの好きな場所に配置できます。右下のダイアログも併用できます。</p>
-    <div id="share" data-corsage="share copy copy"></div>
+    <p>必要な機能をサイトの好きな場所に配置できます。</p>
+    <h2>導入コード</h2>
+    <p>ダイアログを使わない場合は、scriptタグに <code>data-placement="none"</code> を指定します。</p>
+    <pre><code>&lt;script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.2/dist/corsage.js" defer data-placement="none"&gt;&lt;/script&gt;</code></pre>
+    <p>このデモは開発中のビルドを使用しています。併用する場合は <code>data-placement="none"</code> を省略します。</p>
+    <p>以下のHTMLを表示したい場所に追加します。複数の項目は空白区切りで指定できます。言語・SNS・フィード・プライバシーポリシーはサイトのメタデータを利用します。</p>
+    <section>
+      <h2>言語・外観切替</h2>
+      <div id="preferences" data-corsage="language color-mode"></div>
+      <pre><code>&lt;div data-corsage="language color-mode"&gt;&lt;/div&gt;</code></pre>
+      <p>scriptタグに外観切替方式を指定します。</p>
+      <pre><code>data-theme-color-mode="attribute:data-theme"</code></pre>
+      <pre><code>html { color-scheme: light dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }</code></pre>
+    </section>
+    <section>
+      <h2>検索</h2>
+      <div id="search" data-corsage="search"></div>
+      <pre><code>&lt;div data-corsage="search"&gt;&lt;/div&gt;</code></pre>
+      <p>scriptタグに検索URLを指定します。</p>
+      <pre><code>data-search="/?q={searchTerms}"</code></pre>
+    </section>
+    <section>
+      <h2>共有・URLコピー</h2>
+      <div id="share" data-corsage="share copy"></div>
+      <pre><code>&lt;div data-corsage="share copy"&gt;&lt;/div&gt;</code></pre>
+    </section>
+    <section>
+      <h2>SNS・フィード</h2>
+      <div id="follow" data-corsage="social feed"></div>
+      <pre><code>&lt;div data-corsage="social feed"&gt;&lt;/div&gt;</code></pre>
+    </section>
+    <section>
+      <h2>外観切替</h2>
+      <div id="appearance" data-corsage="color-mode"></div>
+      <pre><code>&lt;div data-corsage="color-mode"&gt;&lt;/div&gt;</code></pre>
+    </section>
+    <section>
+      <h2>プライバシーポリシー</h2>
+      <div data-corsage="privacy"></div>
+      <pre><code>&lt;div data-corsage="privacy"&gt;&lt;/div&gt;</code></pre>
+    </section>
   </main>
-  <footer>
-    <div id="follow" data-corsage="social feed"></div>
-    <div id="appearance" data-corsage="color-mode"></div>
-    <div data-corsage="privacy"></div>
-  </footer>
 </body>
 </html>
