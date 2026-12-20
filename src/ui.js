@@ -32,7 +32,7 @@ export function populateDeferred(view) {
   deferred.get(view)?.();
   deferred.delete(view);
 }
-export function createUI(host, options, theme, loadMetadataModule, t, triggerLabel, direct = false) {
+export function createUI(host, options, theme, loadMetadataModule, direct = false) {
   if (!host.shadowRoot.adoptedStyleSheets.includes(structure))
     host.shadowRoot.adoptedStyleSheets = [
       ...host.shadowRoot.adoptedStyleSheets,
@@ -62,22 +62,22 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     if (backdropPress && outside(event)) view.close();
     backdropPress = false;
   });
-  if (!direct) view.setAttribute("aria-label", triggerLabel);
+  if (!direct) view.setAttribute("aria-label", "Utilities");
   if (!direct) {
     const close = el("button", "close");
     close.type = "button";
-    close.setAttribute("aria-label", t("閉じる", "Close"));
+    close.setAttribute("aria-label", "Close");
     close.append(icon("close"));
     close.addEventListener("click", () => view.close());
     view.append(close);
   }
   const groups = new Map();
   for (const [id, name, icons] of [
-    ["actions", t("共有", "Share"), true],
-    ["follow", t("フォロー", "Follow"), true],
-    ["settings", t("設定", "Settings"), false],
-    ["custom", t("独自項目", "Custom items"), false],
-    ["information", t("サイト情報", "Site information"), false],
+    ["actions", "Share", true],
+    ["follow", "Follow", true],
+    ["settings", "Settings", false],
+    ["custom", "Custom items", false],
+    ["information", "Site information", false],
   ]) {
     if (direct && id === "custom") continue;
     const section = el("div", id);
@@ -148,7 +148,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
       select = el("select", "select");
     select.setAttribute("aria-label", name);
     if (!items.some((item) => item.current)) {
-      const placeholder = el("option", null, t("選択", "Select"));
+      const placeholder = el("option", null, "Select");
       placeholder.value = "";
       placeholder.disabled = true;
       placeholder.selected = true;
@@ -181,17 +181,17 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
       const input = el("input");
       input.readOnly = true;
       input.value = result.url;
-      input.setAttribute("aria-label", t("コピーするURL", "URL to copy"));
+      input.setAttribute("aria-label", "URL to copy");
       status.replaceChildren(
         document.createTextNode(
-          t("手動でコピーしてください。", "Copy manually."),
+          "Copy manually.",
         ),
         input,
       );
       input.focus();
       input.select();
     } else {
-      notify(t("URLを取得できませんでした。", "URL unavailable."));
+      notify("URL unavailable.");
     }
   }
   function copyAction(name, id, action, visible) {
@@ -216,7 +216,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
           return;
         }
         status.textContent = "";
-        announcement.textContent = t("コピーしました", "Copied");
+        announcement.textContent = "Copied";
         original.replaceWith(check);
         label.classList.add("copied");
         timer = setTimeout(reset, 2000);
@@ -229,7 +229,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     label.className = "copy-label";
     label.replaceChildren(
       el("span", null, visible),
-      el("span", null, t("コピー済", "Copied")),
+      el("span", null, "Copied"),
     );
     function reset() {
       if (check.parentNode === b) check.replaceWith(original);
@@ -239,7 +239,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     return b;
   }
   function searchForm(template) {
-    const name = t("検索", "Search");
+    const name = "Search";
     const form = el("form", "item item-search");
     form.className = "search-form";
     form.setAttribute("role", "search");
@@ -248,7 +248,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     input.type = "search";
     input.required = true;
     input.placeholder = name;
-    input.setAttribute("aria-label", t("検索キーワード", "Search keywords"));
+    input.setAttribute("aria-label", "Search keywords");
     const submit = el("button", "search-submit");
     submit.type = "submit";
     submit.setAttribute("aria-label", name);
@@ -265,15 +265,12 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
   const builders = {
     share: () => {
       if (!canShare(document, navigator)) return null;
-      return button(t("共有", "Share"), "share", async () => {
+      return button("Share", "share", async () => {
         if ((await sharePage(document, navigator)) === "failed") {
           notify(
             enabled("copy")
-              ? t(
-                  "共有できません。URLコピーをお試しください。",
-                  "Share failed. Try copying the URL.",
-                )
-              : t("共有できませんでした。", "Share failed."),
+              ? "Share failed. Try copying the URL."
+              : "Share failed.",
           );
         }
       });
@@ -281,17 +278,17 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     copy: () => {
       if (!canonical(document)) return null;
       return copyAction(
-        t("URLコピー", "Copy URL"),
+        "Copy URL",
         "copy",
         () => copyPage(document, navigator),
-        t("コピー", "Copy"),
+        "Copy",
       );
     },
     google: () => {
       const url = googleUrl(location.hostname);
       return url
         ? link(
-            t("Googleのお気に入り", "Google Favorites"),
+            "Google Favorites",
             url,
             "google",
             "action",
@@ -304,8 +301,8 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
       if (!item) return null;
       const data = { url: item.url };
       const name = canShareData(data, navigator)
-        ? t("フィードURLを共有", "Share feed URL")
-        : t("フィードURLをコピー", "Copy feed URL");
+        ? "Share feed URL"
+        : "Copy feed URL";
       return copyAction(
         name,
         "feed",
@@ -325,7 +322,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
       const value = options.social;
       if (value === null || (Array.isArray(value) && !value.length) ||
           (value === undefined && !socialCandidate)) return null;
-      const placeholder = loading(t("SNS読み込み中…", "Loading social links…"), "social");
+      const placeholder = loading("Loading social links…", "social");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
@@ -358,12 +355,12 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     language: () => {
       const items = languageItems(document, alternates);
       return items.length
-        ? selectList(t("言語", "Language"), "language", items)
+        ? selectList("Language", "language", items)
         : null;
     },
     "color-mode": () => {
       if (!theme) return null;
-      const placeholder = loading(t("外観読み込み中…", "Loading appearance…"), "color-mode");
+      const placeholder = loading("Loading appearance…", "color-mode");
       jobs.push(async () => {
         const controller = await theme;
         if (!active()) return;
@@ -372,11 +369,11 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
           refreshGroups();
           return;
         }
-        const n = row(t("外観", "Appearance"), "color-mode"),
+        const n = row("Appearance", "color-mode"),
           choices = el("div");
         choices.className = "theme-choices";
         choices.setAttribute("role", "group");
-        choices.setAttribute("aria-label", t("外観", "Appearance"));
+        choices.setAttribute("aria-label", "Appearance");
         const buttons = [];
         const update = () =>
           buttons.forEach(([b, value]) => {
@@ -385,9 +382,9 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
             b.part.toggle("theme-selected", selected);
           });
         for (const [value, name] of [
-          ["auto", t("自動", "Auto")],
-          ["light", t("ライト", "Light")],
-          ["dark", t("ダーク", "Dark")],
+          ["auto", "Auto"],
+          ["light", "Light"],
+          ["dark", "Dark"],
         ]) {
           const b = el("button", "theme-option");
           b.type = "button";
@@ -419,15 +416,15 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     contact: () => {
       const value = options.contact;
       if (value !== undefined)
-        return value ? link(t("お問い合わせ", "Contact"), value, "contact", "item") : null;
+        return value ? link("Contact", value, "contact", "item") : null;
       if (!contactCandidate) return null;
-      const placeholder = loading(t("お問い合わせ読み込み中…", "Loading contact link…"), "contact");
+      const placeholder = loading("Loading contact link…", "contact");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
           const url = module.discoverContact(document, publishers);
           if (!active()) return;
-          if (url) placeholder.replaceWith(link(t("お問い合わせ", "Contact"), url, "contact", "item"));
+          if (url) placeholder.replaceWith(link("Contact", url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
           console.warn("CorsageJS: contact link could not load", error);
@@ -441,11 +438,11 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
     privacy: () =>
       policy(
         "privacy-policy",
-        t("プライバシーポリシー", "Privacy policy"),
+        "Privacy policy",
         "privacy",
       ),
     terms: () =>
-      policy("terms-of-service", t("利用規約", "Terms of service"), "terms"),
+      policy("terms-of-service", "Terms of service", "terms"),
     search: () => options.search ? searchForm(options.search) : null,
   };
   function policy(rel, name, id) {
@@ -473,7 +470,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
   const empty = direct ? null : el(
     "p",
     null,
-    t("利用できる機能はありません。", "No utilities available."),
+    "No utilities available.",
   );
   function refreshGroups() {
     let previous = false;
@@ -499,7 +496,7 @@ export function createUI(host, options, theme, loadMetadataModule, t, triggerLab
   return view;
 }
 
-export function mountDirect(regions, settings, theme, loadMetadataModule, label, triggerLabel) {
+export function mountDirect(regions, settings, theme, loadMetadataModule) {
   if (customElements.get("corsage-direct")) throw new Error("Direct element name is already in use");
   class Direct extends HTMLElement {
     items;
@@ -508,7 +505,7 @@ export function mountDirect(regions, settings, theme, loadMetadataModule, label,
       const root = this.shadowRoot ?? this.attachShadow({ mode: "open" });
       const content = createUI(
         this, { ...settings, include: this.items.join(" ") }, theme,
-        loadMetadataModule, label, triggerLabel, true,
+        loadMetadataModule, true,
       );
       root.replaceChildren(content);
       populateDeferred(content);
