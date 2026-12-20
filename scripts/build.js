@@ -1,6 +1,9 @@
 import { mkdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 
+const { version, license } = await Bun.file("package.json").json();
+const banner = `/*! CorsageJS v${version} | ${license} | https://github.com/1008k/corsage-js */`;
+
 const cssFiles = new Bun.Glob("src/styles/*.css");
 const styles = new Map();
 for await (const path of cssFiles.scan(".")) {
@@ -50,6 +53,7 @@ for (const [entry, outdir, format] of [
     target: "browser",
     plugins: [inlineCSS],
     minify: true,
+    banner,
   });
   if (!result.success) throw new Error(result.logs.map(String).join("\n"));
   for (const file of result.outputs) {
