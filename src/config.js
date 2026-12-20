@@ -70,7 +70,7 @@ export async function loadConfig(value, base, doc) {
 const record = (value) => value && typeof value === "object" && !Array.isArray(value);
 
 function localizedConfig(config, lang) {
-  if (!config) return config;
+  if (!config || (!record(config.data.labels) && !record(config.data.locales))) return config;
   const data = { ...config.data };
   const labels = Object.create(null);
   const addLabels = (source) => {
@@ -128,7 +128,7 @@ export function mergeSettings(attributes, config, base, lang) {
     ? searchTemplate(attributes.search, base)
     : searchTemplate(config?.data.search, config?.base);
   if (search) settings.search = search;
-  if (config && Object.keys(config.data.labels).length) settings.labels = config.data.labels;
+  if (record(config?.data.labels) && Object.keys(config.data.labels).length) settings.labels = config.data.labels;
   return settings;
 }
 
