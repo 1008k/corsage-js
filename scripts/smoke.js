@@ -1066,6 +1066,28 @@ try {
   const failureDoc = 'document.querySelector("#failure-test").contentDocument';
   await until(failureDoc + '.querySelector("[role=status]")?.textContent.includes("Reload the page")');
   assert.equal(await view.evaluate(failureDoc + '.querySelector("[data-corsage] > span").textContent'), "Keep");
+  await view.navigate(new URL("/demo/privacy.html", server.url).href);
+  await view.evaluate(`(() => {
+    document.documentElement.lang = "ja-JP";
+    const config = document.createElement("script");
+    config.type = "application/json";
+    config.id = "locale-test";
+    config.textContent = JSON.stringify({ labels: { copy: "Copy" }, locales: { ja: { labels: { copy: "コピー", copyUrl: "URLコピー", utilities: "便利機能" } } } });
+    document.head.append(config);
+    const region = document.createElement("div");
+    region.dataset.corsage = "copy";
+    document.body.append(region);
+    const script = document.createElement("script");
+    script.src = "../dist/corsage.js";
+    script.dataset.config = "#locale-test";
+    script.dataset.include = "copy";
+    document.head.append(script);
+  })()`);
+  await until(root + '?.querySelector("button")?.getAttribute("aria-label") === "便利機能"');
+  await until('document.querySelector("corsage-direct")?.shadowRoot?.querySelector("[part~=item-copy]")?.getAttribute("aria-label") === "URLコピー"');
+  await view.evaluate(root + '.querySelector("button").click()');
+  await until(root + '?.querySelector("[part~=item-copy]")?.getAttribute("aria-label") === "URLコピー"');
+  assert.equal(await view.evaluate(root + '.querySelector("[part~=close]").getAttribute("aria-label")'), "Close");
   console.log("Browser smoke test passed");
 } finally {
   view?.close();
