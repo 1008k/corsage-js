@@ -151,7 +151,7 @@ body内の既存プロフィールリンクに `rel="me"` を追加する方法�
 
 ### 言語切替
 
-標準UIのラベル・メッセージは英語で表示する。
+標準UIのラベル・メッセージは既定で英語で表示する。
 
 headのalternateリンクに指定された言語とURLを選択欄に表示し、選んだ言語のページに遷移する。
 
@@ -292,9 +292,28 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
 <script src="/corsage.js" data-config="#corsage-config" defer></script>
 ```
 
-HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・searchのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・search・labels・localesのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLは設定ファイルの最終取得URLまたはインラインJSONを置いたページのbase URIを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。設定ファイルは初期化前に一度取得する（最大5秒）。設定データは64KiB以下とする。外部ファイルの取得時は入口の表示と外観設定の復元が遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](docs/project-spec.md#設定ファイルインラインjson)を参照。
+
+
+### 言語別設定
+
+共通JSONの `locales` に言語別の差分を指定できる。初期化時のhtml langを大文字・小文字を区別せず照合し、共通設定、基本言語、完全一致の順で上書きする。対象はcontact、privacy、terms、social、search、labels。URL・配列は項目単位で置き換え、既存の検証・相対URL解決・HTML属性の優先順位を維持する。無効なURLは既存の自動検出または非表示の規則に従う。配置・DOM操作・外観連携は対象外。labelsはキー単位で上書きし、空白のみ・非文字列は無視する。未指定は英語。追加通信や動的な言語監視は行わない。
+
+```json
+{
+  "contact": "/contact/",
+  "locales": {
+    "ja": {
+      "contact": "/ja/contact/",
+      "labels": { "share": "共有", "copy": "コピー", "copyUrl": "URLコピー" }
+    }
+  }
+}
+```
+
+[日本語ラベルの設定サンプル](demo/config.ja.json)に全ラベルキーを掲載する。
 
 ## 配置・表示項目の設定
 

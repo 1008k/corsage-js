@@ -19,6 +19,7 @@ import { groups, tokens } from "./discovery.js";
   const initialized = Symbol.for("corsage-js:initialized");
   const attributes = { ...script.dataset };
   let settings;
+  const textLabel = (key, fallback) => settings?.labels?.[key] ?? fallback;
   const base = new URL("modules/", script.src);
   const pending = new Map();
   function load(name) {
@@ -62,7 +63,7 @@ import { groups, tokens } from "./discovery.js";
       button.type = "button";
       button.setAttribute("part", "trigger");
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", "Utilities");
+      button.setAttribute("aria-label", textLabel("utilities", "Utilities"));
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
@@ -139,7 +140,7 @@ import { groups, tokens } from "./discovery.js";
       this.#busy = true;
       this.#setBusy(button);
       status.classList.add("visually-hidden");
-      status.textContent = "Loading…";
+      status.textContent = textLabel("loading", "Loading…");
       try {
         const module = await bounded(load("ui"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
@@ -178,7 +179,7 @@ import { groups, tokens } from "./discovery.js";
           this.#dialog?.remove();
           this.#dialog = undefined;
           status.classList.remove("visually-hidden");
-          status.textContent = "Could not load. Try again or reload.";
+          status.textContent = textLabel("loadError", "Could not load. Try again or reload.");
         }
       } finally {
         if (id === this.#sequence) {
@@ -320,7 +321,7 @@ import { groups, tokens } from "./discovery.js";
           if (!region.isConnected) continue;
           const status = document.createElement("span");
           status.setAttribute("role", "status");
-          status.textContent = "Could not load. Reload the page.";
+          status.textContent = textLabel("directLoadError", "Could not load. Reload the page.");
           region.append(status);
         }
         regions.clear();
@@ -335,7 +336,7 @@ import { groups, tokens } from "./discovery.js";
       const config = attributes.config
         ? await loadConfig(attributes.config, document.baseURI, document)
         : null;
-      settings = mergeSettings(attributes, config, document.baseURI);
+      settings = mergeSettings(attributes, config, document.baseURI, document.documentElement.lang);
       place();
     } finally {
       delete document[lock];

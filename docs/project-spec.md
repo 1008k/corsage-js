@@ -143,10 +143,13 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
 <script src="/corsage.js" data-config="#corsage-config" defer></script>
 ```
 
-HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・searchのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
+HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・search・labels・localesのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
 
 運営者情報は独自項目による置換、JSON、自動検出の順に優先する。data-includeによる選択・順序指定は維持する。未指定・不正な値は自動検出に戻し、nullおよびsocialの空配列は非表示とする。SNSは有効な候補の一覧で置き換え、合算しない。不正候補は除外し、非空配列に有効候補がない場合は自動検出に戻す。未知キーは無視する。SNSは明示的なrel=meと同様に扱う。URLはHTTP(S)のみ、設定ファイル内の相対URLはレスポンスの最終URL、インラインJSON内の相対URLはページのbase URIを基準に解決する。
 
+
+
+共通JSONの `locales` に言語別の差分を指定できる。初期化時のhtml langを大文字・小文字を区別せず照合し、共通設定、基本言語、完全一致の順で上書きする。対象はcontact、privacy、terms、social、search、labels。URL・配列は項目単位で置き換え、既存の検証・相対URL解決・HTML属性の優先順位を維持する。無効なURLは既存の自動検出または非表示の規則に従う。配置・DOM操作・外観連携は対象外。labelsはキー単位で上書きし、空白のみ・非文字列は無視する。未指定は英語。追加通信や動的な言語監視は行わない。
 data-configのURLはページのbase URIを基準に解決する。設定ファイルは指定時のみ初期化前に一度取得し、5秒で中断する。失敗時はHTMLの設定と自動検出で初期化し、同一ページでは再取得しない。入口の表示と外観設定の復元は取得完了まで遅れる。ダイアログ本体・SNSの遅延読み込みは維持する。HTTPキャッシュはブラウザに委ね、認証情報・Refererは送信しない。クロスオリジンの場合はCORSが必要。CSPを使用するサイトではconnect-srcによる取得許可も必要。インラインJSON・設定ファイルともにUTF-8で64KiBを上限とし、不正なJSONや超過時は設定なしで起動する。取得した情報でページのメタデータを書き換えない。外部JSONの配信元は信頼できる運営者管理下のものを使用する。
 
 ### 独自項目
@@ -262,7 +265,7 @@ data-theme-color-modeはページ全体の設定であり、scriptにのみ指�
 - 外部リンク、フィード、共有先への通信はユーザーの操作時に限る。第三者favicon・フォント・外部画像は自動取得しない。
 - 不正JSON-LD、非対応API、操作失敗は他の機能に波及させない。
 - 対応ブラウザは次節で定義する。JavaScript無効時や必須機能がない場合も元のサイトを妨げない。
-- 標準UIの文言は英語とする。言語切替先の自称名とフィードの言語選択はページのメタデータに従う。
+- 標準UIの文言は既定で英語とする。言語切替先の自称名とフィードの言語選択はページのメタデータに従う。
 - WCAG準拠を保証するものではない。
 
 ### 対応ブラウザ

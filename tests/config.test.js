@@ -180,3 +180,23 @@ test("direct-only placement is restricted to trusted local settings", () => {
   expect(mergeSettings({ placement: "none" }, config).placement).toBe("none");
   expect(mergeSettings({ placement: "bottom-left" }, { ...config, inline: true }).placement).toBe("bottom-left");
 });
+
+
+test("locale overrides preserve attribute priority and external restrictions", () => {
+  const base = "https://example.com/config/profile.json";
+  const config = { base, data: {
+    contact: "./contact", social: ["https://github.com/example"],
+    labels: { copy: "Copy", share: "Share" },
+    locales: {
+      ja: { contact: "./ja/contact", social: [], labels: { copy: "コピー", share: "共有" }, placement: "none" },
+      "ja-JP": { contact: null, labels: { copy: "URLコピー", share: 42 }, search: "./find?q={searchTerms}" },
+    },
+  } };
+  expect(mergeSettings({}, config, base, "JA-jp")).toEqual({
+    contact: null, social: [], search: "https://example.com/config/find?q={searchTerms}",
+    labels: { copy: "URLコピー", share: "共有" },
+  });
+  expect(mergeSettings({ search: "" }, config, base, "ja-JP").search).toBeUndefined();
+  expect(mergeSettings({}, config, base, "ja").contact).toBe("https://example.com/config/ja/contact");
+  expect(mergeSettings({}, config, base, "fr").contact).toBe("https://example.com/config/contact");
+});

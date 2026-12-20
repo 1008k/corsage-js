@@ -67,7 +67,37 @@ export async function loadConfig(value, base, doc) {
   }
 }
 
-export function mergeSettings(attributes, config, base) {
+const record = (value) => value && typeof value === "object" && !Array.isArray(value);
+
+function localizedConfig(config, lang) {
+  if (!config || (!record(config.data.labels) && !record(config.data.locales))) return config;
+  const data = { ...config.data };
+  const labels = Object.create(null);
+  const addLabels = (source) => {
+    if (!record(source)) return;
+    for (const [key, value] of Object.entries(source)) {
+      if (typeof value === "string" && value.trim()) labels[key] = value;
+    }
+  };
+  addLabels(data.labels);
+  const tag = typeof lang === "string" ? lang.trim().toLowerCase() : "";
+  if (record(data.locales) && /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/.test(tag)) {
+    const locales = Object.entries(data.locales);
+    for (const match of new Set([tag.split("-")[0], tag])) {
+      const entry = locales.find(([key]) => key.toLowerCase() === match)?.[1];
+      if (!record(entry)) continue;
+      for (const key of ["contact", "privacy", "terms", "social", "search"]) {
+        if (Object.hasOwn(entry, key)) data[key] = entry[key];
+      }
+      addLabels(entry.labels);
+    }
+  }
+  data.labels = labels;
+  return { ...config, data };
+}
+
+export function mergeSettings(attributes, config, base, lang) {
+  config = localizedConfig(config, lang);
   const settings = {};
   for (const [key, attribute] of [
     ["include", "include"],
@@ -98,6 +128,7 @@ export function mergeSettings(attributes, config, base) {
     ? searchTemplate(attributes.search, base)
     : searchTemplate(config?.data.search, config?.base);
   if (search) settings.search = search;
+  if (record(config?.data.labels) && Object.keys(config.data.labels).length) settings.labels = config.data.labels;
   return settings;
 }
 
