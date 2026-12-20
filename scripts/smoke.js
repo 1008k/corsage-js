@@ -983,6 +983,17 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("[part~=theme-selected]") != null');
   assert.equal(await view.evaluate(selected(root)), "ダーク");
+  const inheritedScheme = (scheme) => view.evaluate(`(() => {
+    const hosts = document.querySelectorAll("corsage-js, corsage-direct");
+    return [...hosts].every(host =>
+      !host.style.colorScheme && getComputedStyle(host).colorScheme === "${scheme}"
+    ) && getComputedStyle(document.querySelector("corsage-js").shadowRoot.querySelector("dialog")).colorScheme === "${scheme}";
+  })()`);
+  assert.equal(await inheritedScheme("dark"), true);
+  await view.evaluate('document.documentElement.style.colorScheme = "light"');
+  assert.equal(await inheritedScheme("light"), true);
+  await view.evaluate('document.documentElement.style.removeProperty("color-scheme")');
+  assert.equal(await inheritedScheme("dark"), true);
   await view.evaluate(root + '.querySelector("button[aria-label=ライト]").click()');
   assert.equal(await view.evaluate(selected(primary)), "ライト");
   await view.evaluate(root + '.querySelector("dialog").close()');
