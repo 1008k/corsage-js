@@ -38,6 +38,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       ...host.shadowRoot.adoptedStyleSheets,
       structure,
     ];
+  const textLabel = (key, fallback) => options.labels?.[key] ?? fallback;
   const view = direct ? el("div", "direct") : el("dialog", "dialog");
   const active = () => view.isConnected && (direct || view.open);
   // Backdrop events target the dialog itself; its padding is not the backdrop.
@@ -62,22 +63,22 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     if (backdropPress && outside(event)) view.close();
     backdropPress = false;
   });
-  if (!direct) view.setAttribute("aria-label", "Utilities");
+  if (!direct) view.setAttribute("aria-label", textLabel("utilities", "Utilities"));
   if (!direct) {
     const close = el("button", "close");
     close.type = "button";
-    close.setAttribute("aria-label", "Close");
+    close.setAttribute("aria-label", textLabel("close", "Close"));
     close.append(icon("close"));
     close.addEventListener("click", () => view.close());
     view.append(close);
   }
   const groups = new Map();
   for (const [id, name, icons] of [
-    ["actions", "Share", true],
-    ["follow", "Follow", true],
-    ["settings", "Settings", false],
-    ["custom", "Custom items", false],
-    ["information", "Site information", false],
+    ["actions", textLabel("share", "Share"), true],
+    ["follow", textLabel("follow", "Follow"), true],
+    ["settings", textLabel("settings", "Settings"), false],
+    ["custom", textLabel("customItems", "Custom items"), false],
+    ["information", textLabel("siteInformation", "Site information"), false],
   ]) {
     if (direct && id === "custom") continue;
     const section = el("div", id);
@@ -148,7 +149,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       select = el("select", "select");
     select.setAttribute("aria-label", name);
     if (!items.some((item) => item.current)) {
-      const placeholder = el("option", null, "Select");
+      const placeholder = el("option", null, textLabel("select", "Select"));
       placeholder.value = "";
       placeholder.disabled = true;
       placeholder.selected = true;
@@ -181,17 +182,17 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       const input = el("input");
       input.readOnly = true;
       input.value = result.url;
-      input.setAttribute("aria-label", "URL to copy");
+      input.setAttribute("aria-label", textLabel("urlToCopy", "URL to copy"));
       status.replaceChildren(
         document.createTextNode(
-          "Copy manually.",
+          textLabel("copyManually", "Copy manually."),
         ),
         input,
       );
       input.focus();
       input.select();
     } else {
-      notify("URL unavailable.");
+      notify(textLabel("urlUnavailable", "URL unavailable."));
     }
   }
   function copyAction(name, id, action, visible) {
@@ -216,7 +217,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           return;
         }
         status.textContent = "";
-        announcement.textContent = "Copied";
+        announcement.textContent = textLabel("copied", "Copied");
         original.replaceWith(check);
         label.classList.add("copied");
         timer = setTimeout(reset, 2000);
@@ -229,7 +230,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     label.className = "copy-label";
     label.replaceChildren(
       el("span", null, visible),
-      el("span", null, "Copied"),
+      el("span", null, textLabel("copied", "Copied")),
     );
     function reset() {
       if (check.parentNode === b) check.replaceWith(original);
@@ -239,7 +240,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     return b;
   }
   function searchForm(template) {
-    const name = "Search";
+    const name = textLabel("search", "Search");
     const form = el("form", "item item-search");
     form.className = "search-form";
     form.setAttribute("role", "search");
@@ -248,7 +249,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     input.type = "search";
     input.required = true;
     input.placeholder = name;
-    input.setAttribute("aria-label", "Search keywords");
+    input.setAttribute("aria-label", textLabel("searchKeywords", "Search keywords"));
     const submit = el("button", "search-submit");
     submit.type = "submit";
     submit.setAttribute("aria-label", name);
@@ -265,12 +266,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const builders = {
     share: () => {
       if (!canShare(document, navigator)) return null;
-      return button("Share", "share", async () => {
+      return button(textLabel("share", "Share"), "share", async () => {
         if ((await sharePage(document, navigator)) === "failed") {
           notify(
             enabled("copy")
-              ? "Share failed. Try copying the URL."
-              : "Share failed.",
+              ? textLabel("shareFailedCopy", "Share failed. Try copying the URL.")
+              : textLabel("shareFailed", "Share failed."),
           );
         }
       });
@@ -278,17 +279,17 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     copy: () => {
       if (!canonical(document)) return null;
       return copyAction(
-        "Copy URL",
+        textLabel("copyUrl", "Copy URL"),
         "copy",
         () => copyPage(document, navigator),
-        "Copy",
+        textLabel("copy", "Copy"),
       );
     },
     google: () => {
       const url = googleUrl(location.hostname);
       return url
         ? link(
-            "Google Favorites",
+            textLabel("googleFavorites", "Google Favorites"),
             url,
             "google",
             "action",
@@ -301,8 +302,8 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       if (!item) return null;
       const data = { url: item.url };
       const name = canShareData(data, navigator)
-        ? "Share feed URL"
-        : "Copy feed URL";
+        ? textLabel("shareFeedUrl", "Share feed URL")
+        : textLabel("copyFeedUrl", "Copy feed URL");
       return copyAction(
         name,
         "feed",
@@ -315,14 +316,14 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           if (active())
             return copyUrl(item.url, navigator);
         },
-        "Feed",
+        textLabel("feed", "Feed"),
       );
     },
     social: () => {
       const value = options.social;
       if (value === null || (Array.isArray(value) && !value.length) ||
           (value === undefined && !socialCandidate)) return null;
-      const placeholder = loading("Loading social links…", "social");
+      const placeholder = loading(textLabel("loadingSocial", "Loading social links…"), "social");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
@@ -355,12 +356,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     language: () => {
       const items = languageItems(document, alternates);
       return items.length
-        ? selectList("Language", "language", items)
+        ? selectList(textLabel("language", "Language"), "language", items)
         : null;
     },
     "color-mode": () => {
       if (!theme) return null;
-      const placeholder = loading("Loading appearance…", "color-mode");
+      const placeholder = loading(textLabel("loadingAppearance", "Loading appearance…"), "color-mode");
       jobs.push(async () => {
         const controller = await theme;
         if (!active()) return;
@@ -369,11 +370,11 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           refreshGroups();
           return;
         }
-        const n = row("Appearance", "color-mode"),
+        const n = row(textLabel("appearance", "Appearance"), "color-mode"),
           choices = el("div");
         choices.className = "theme-choices";
         choices.setAttribute("role", "group");
-        choices.setAttribute("aria-label", "Appearance");
+        choices.setAttribute("aria-label", textLabel("appearance", "Appearance"));
         const buttons = [];
         const update = () =>
           buttons.forEach(([b, value]) => {
@@ -382,9 +383,9 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
             b.part.toggle("theme-selected", selected);
           });
         for (const [value, name] of [
-          ["auto", "Auto"],
-          ["light", "Light"],
-          ["dark", "Dark"],
+          ["auto", textLabel("auto", "Auto")],
+          ["light", textLabel("light", "Light")],
+          ["dark", textLabel("dark", "Dark")],
         ]) {
           const b = el("button", "theme-option");
           b.type = "button";
@@ -416,15 +417,15 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     contact: () => {
       const value = options.contact;
       if (value !== undefined)
-        return value ? link("Contact", value, "contact", "item") : null;
+        return value ? link(textLabel("contact", "Contact"), value, "contact", "item") : null;
       if (!contactCandidate) return null;
-      const placeholder = loading("Loading contact link…", "contact");
+      const placeholder = loading(textLabel("loadingContact", "Loading contact link…"), "contact");
       jobs.push(async () => {
         try {
           const { module, publishers } = await loadMetadata();
           const url = module.discoverContact(document, publishers);
           if (!active()) return;
-          if (url) placeholder.replaceWith(link("Contact", url, "contact", "item"));
+          if (url) placeholder.replaceWith(link(textLabel("contact", "Contact"), url, "contact", "item"));
           else placeholder.remove();
         } catch (error) {
           console.warn("CorsageJS: contact link could not load", error);
@@ -438,11 +439,11 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     privacy: () =>
       policy(
         "privacy-policy",
-        "Privacy policy",
+        textLabel("privacy", "Privacy policy"),
         "privacy",
       ),
     terms: () =>
-      policy("terms-of-service", "Terms of service", "terms"),
+      policy("terms-of-service", textLabel("terms", "Terms of service"), "terms"),
     search: () => options.search ? searchForm(options.search) : null,
   };
   function policy(rel, name, id) {
@@ -470,7 +471,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const empty = direct ? null : el(
     "p",
     null,
-    "No utilities available.",
+    textLabel("empty", "No utilities available."),
   );
   function refreshGroups() {
     let previous = false;
