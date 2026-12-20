@@ -140,8 +140,8 @@ dialog {
   .search-form {
     display: flex;
     flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.25rem;
+    align-items: stretch;
+    gap: 0;
 
     input {
       flex: 1;
@@ -151,6 +151,10 @@ dialog {
 
     button {
       min-width: 44px;
+    }
+
+    :focus-visible {
+      z-index: 1;
     }
   }
 
