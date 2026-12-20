@@ -20,9 +20,6 @@ import { groups, tokens } from "./discovery.js";
   const attributes = { ...script.dataset };
   let settings;
   const base = new URL("modules/", script.src);
-  const ja = () => /^ja(?:-|$)/i.test(document.documentElement.lang);
-  const label = (jp, en) => (ja() ? jp : en);
-  const triggerLabel = () => label("便利機能", "Utilities");
   const pending = new Map();
   function load(name) {
     if (!pending.has(name)) {
@@ -65,7 +62,7 @@ import { groups, tokens } from "./discovery.js";
       button.type = "button";
       button.setAttribute("part", "trigger");
       button.setAttribute("aria-haspopup", "dialog");
-      button.setAttribute("aria-label", triggerLabel());
+      button.setAttribute("aria-label", "Utilities");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
       svg.setAttribute("aria-hidden", "true");
@@ -142,7 +139,7 @@ import { groups, tokens } from "./discovery.js";
       this.#busy = true;
       this.#setBusy(button);
       status.classList.add("visually-hidden");
-      status.textContent = label("読み込み中…", "Loading…");
+      status.textContent = "Loading…";
       try {
         const module = await bounded(load("ui"));
         if (!this.isConnected || !button.isConnected || id !== this.#sequence)
@@ -153,8 +150,6 @@ import { groups, tokens } from "./discovery.js";
           options,
           theme,
           () => bounded(load("metadata")),
-          label,
-          triggerLabel(),
         );
         if (!this.isConnected || id !== this.#sequence) {
           dialog.remove();
@@ -183,10 +178,7 @@ import { groups, tokens } from "./discovery.js";
           this.#dialog?.remove();
           this.#dialog = undefined;
           status.classList.remove("visually-hidden");
-          status.textContent = label(
-            "読み込めませんでした。再試行してください。",
-            "Could not load. Try again or reload.",
-          );
+          status.textContent = "Could not load. Try again or reload.";
         }
       } finally {
         if (id === this.#sequence) {
@@ -320,7 +312,7 @@ import { groups, tokens } from "./discovery.js";
     }
     if (regions) {
       void bounded(load("ui")).then((module) => {
-        module.mountDirect(regions, settings, theme, () => bounded(load("metadata")), label, triggerLabel());
+        module.mountDirect(regions, settings, theme, () => bounded(load("metadata")));
         regions.clear();
       }).catch((error) => {
         console.warn("CorsageJS: direct placement could not load", error);
@@ -328,7 +320,7 @@ import { groups, tokens } from "./discovery.js";
           if (!region.isConnected) continue;
           const status = document.createElement("span");
           status.setAttribute("role", "status");
-          status.textContent = label("読み込めませんでした。再読み込みしてください。", "Could not load. Reload the page.");
+          status.textContent = "Could not load. Reload the page.";
           region.append(status);
         }
         regions.clear();
