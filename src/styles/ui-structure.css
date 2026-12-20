@@ -141,7 +141,6 @@ dialog {
     display: flex;
     flex-wrap: nowrap;
     align-items: stretch;
-    gap: 0;
 
     input {
       flex: 1;
