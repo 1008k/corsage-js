@@ -970,6 +970,32 @@ try {
   assert.equal(await view.evaluate('new URL(location.href).searchParams.get("lang")'), "ja");
   // Direct placement reuses the same theme controller across independent hosts.
   await view.navigate(new URL("/demo/inline.html", server.url).href);
+  await view.evaluate(`new Promise((resolve,reject) => {
+    const frame = document.createElement("iframe");
+    frame.id = "combined-test";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html lang="en"><body><div id="preferences" data-corsage="color-mode"></div><div id="appearance" data-corsage="color-mode"></div></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/corsage.js", location.href).href;
+    script.dataset.themeColorMode = "attribute:data-theme";
+    script.onload = resolve;
+    script.onerror = reject;
+    doc.head.append(script);
+  })`);
+  const combined = 'document.querySelector("#combined-test").contentDocument';
+  const combinedRoot = combined + '.querySelector("#corsage-js")?.shadowRoot';
+  const combinedPrimary = combined + '.querySelector("#preferences corsage-direct")?.shadowRoot';
+  await until(combinedPrimary + '?.querySelector("[part~=theme-selected]") != null');
+  await until(combinedRoot + '?.querySelector("button") != null');
+  await view.evaluate(combinedPrimary + '.querySelector("button[aria-label=Dark]").click()');
+  await view.evaluate(combinedRoot + '.querySelector("button").click()');
+  await until(combinedRoot + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"');
+  await view.evaluate(combinedRoot + '.querySelector("button[aria-label=Light]").click()');
+  assert.equal(await view.evaluate(combinedPrimary + '.querySelector("[part~=theme-selected]")?.getAttribute("aria-label")'), "Light");
+  await view.evaluate('document.querySelector("#combined-test").remove()');
   const directRoot = (id) => `document.querySelector("#${id} corsage-direct")?.shadowRoot`;
   const primary = directRoot("preferences"), secondary = directRoot("appearance");
   const selected = (host) => host + '.querySelector("[part~=theme-selected]")?.getAttribute("aria-label")';
@@ -977,27 +1003,22 @@ try {
   assert.equal(await view.evaluate(directRoot("share") + '.querySelectorAll("[part~=item-copy]").length'), 1);
   assert.equal(await view.evaluate(directRoot("search") + '.querySelector("[part~=item-search]").tagName'), "FORM");
   await until(directRoot("follow") + '?.querySelector("[part~=item-github]") != null');
-  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
+  assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 0);
   await view.evaluate(primary + '.querySelector("button[aria-label=Dark]").click()');
   assert.equal(await view.evaluate(selected(secondary)), "Dark");
-  await view.evaluate(root + '.querySelector("button").click()');
-  await until(root + '?.querySelector("[part~=theme-selected]") != null');
-  assert.equal(await view.evaluate(selected(root)), "Dark");
   const inheritedScheme = (scheme) => view.evaluate(`(() => {
     const hosts = document.querySelectorAll("corsage-js, corsage-direct");
     return [...hosts].every(host =>
       !host.style.colorScheme && getComputedStyle(host).colorScheme === "${scheme}"
-    ) && getComputedStyle(document.querySelector("corsage-js").shadowRoot.querySelector("dialog")).colorScheme === "${scheme}";
+    );
   })()`);
   assert.equal(await inheritedScheme("dark"), true);
   await view.evaluate('document.documentElement.style.colorScheme = "light"');
   assert.equal(await inheritedScheme("light"), true);
   await view.evaluate('document.documentElement.style.removeProperty("color-scheme")');
   assert.equal(await inheritedScheme("dark"), true);
-  await view.evaluate(root + '.querySelector("button[aria-label=Light]").click()');
+  await view.evaluate(secondary + '.querySelector("button[aria-label=Light]").click()');
   assert.equal(await view.evaluate(selected(primary)), "Light");
-  await view.evaluate(root + '.querySelector("dialog").close()');
-  await until("!" + root + '?.querySelector("dialog")');
   await view.evaluate(`(() => {
     const host = document.querySelector("#appearance corsage-direct");
     host.remove();
@@ -1021,7 +1042,7 @@ try {
     document.body.append(frame);
     const doc = frame.contentDocument;
     doc.open();
-    doc.write('<!doctype html><html lang="en"><head><link rel="canonical" href="https://example.com/"></head><body><div id="copy" data-corsage="copy"><span>Keep</span></div><div id="empty" data-corsage="unknown"></div><div id="blank" data-corsage=""></div><div id="unavailable" data-corsage="language"></div><button id="invalid" data-corsage="copy">Keep</button><p id="paragraph" data-corsage="copy"></p><form><div id="nested-form" data-corsage="search"></div></form><div id="theme" data-corsage="color-mode" hidden></div></body></html>');
+    doc.write('<!doctype html><html lang="en"><head><link rel="canonical" href="https://example.com/"></head><body><div id="copy" data-corsage="copy copy"><span>Keep</span></div><div id="empty" data-corsage="unknown"></div><div id="blank" data-corsage=""></div><div id="unavailable" data-corsage="language"></div><button id="invalid" data-corsage="copy">Keep</button><p id="paragraph" data-corsage="copy"></p><form><div id="nested-form" data-corsage="search"></div></form><div id="theme" data-corsage="color-mode" hidden></div></body></html>');
     doc.close();
     const script = doc.createElement("script");
     script.src = new URL("/dist/corsage.js", location.href).href;
@@ -1041,6 +1062,7 @@ try {
     return !doc.querySelector("#corsage-js, #empty corsage-direct, #blank corsage-direct, #invalid corsage-direct, #paragraph corsage-direct, #nested-form corsage-direct") &&
       !doc.defaultView.customElements.get("corsage-js") &&
       doc.querySelector("#copy > span").textContent === "Keep" &&
+      doc.querySelector("#copy corsage-direct").shadowRoot.querySelectorAll("[part~=item-copy]").length === 1 &&
       doc.querySelector("#unavailable corsage-direct").hidden &&
       doc.querySelector("#theme").hidden;
   })()`), true);
