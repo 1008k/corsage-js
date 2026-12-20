@@ -56,7 +56,7 @@ try {
     const close = dialog.querySelector('[part~="close"]');
     const group = dialog.querySelector('[role="group"]:not([hidden])');
     const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
-    return dialog.getAttribute("aria-label") === "便利機能" &&
+    return dialog.getAttribute("aria-label") === "Utilities" &&
       !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
       (b.right <= a.left || b.top >= a.bottom);
   })()`),
@@ -290,14 +290,14 @@ try {
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=information] a[aria-label=プライバシーポリシー]")?.href.endsWith("/demo/privacy.html")',
+            '.querySelector("[part~=information] a[part~=item-privacy]")?.href.endsWith("/demo/privacy.html")',
         ),
         true,
       );
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=information] a[aria-label=利用規約]")?.href.endsWith("#terms")',
+            '.querySelector("[part~=information] a[part~=item-terms]")?.href.endsWith("#terms")',
         ),
         true,
       );
@@ -368,14 +368,14 @@ try {
   assert.equal(
     await view.evaluate(
       root +
-        ".querySelector('select[aria-label=\"言語\"]').querySelector('option[value=\"\"]') === null",
+        ".querySelector('select[aria-label=\"Language\"]').querySelector('option[value=\"\"]') === null",
     ),
     true,
   );
   assert.equal(
     await view.evaluate(
       root +
-        ".querySelector('select[aria-label=\"言語\"]').value === location.href",
+        ".querySelector('select[aria-label=\"Language\"]').value === location.href",
     ),
     true,
   );
@@ -384,9 +384,9 @@ try {
     1,
   );
   const feedButton =
-    root + ".querySelector('button[aria-label^=\"フィードURL\"]')";
+    root + ".querySelector('button[part~=item-feed]')";
   const copyButton =
-    root + ".querySelector('button[aria-label=\"URLコピー\"]')";
+    root + ".querySelector('button[aria-label=\"Copy URL\"]')";
   // Exercise share, cancellation, clipboard fallback and manual copy without OS UI.
   await view.evaluate(`(() => {
     window.feedCalls=[];
@@ -472,7 +472,7 @@ try {
     "OK",
   );
   await view.evaluate(
-    root + '.querySelector("[part~=theme-option][aria-label=ダーク]").click()',
+    root + '.querySelector("[part~=theme-option][aria-label=Dark]").click()',
   );
   assert.equal(
     await view.evaluate('document.documentElement.getAttribute("data-theme")'),
@@ -483,14 +483,14 @@ try {
       root +
         '.querySelector("[part~=theme-selected]").getAttribute("aria-label")',
     ),
-    "ダーク",
+    "Dark",
   );
   await view.evaluate(root + '.querySelector("dialog").close()');
   await until("!" + root + '?.querySelector("dialog")');
   await view.evaluate(root + '.querySelector("button").click()');
   await until(
     root +
-      '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "ダーク"',
+      '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"',
   );
   assert.equal(
     await view.evaluate(
@@ -735,7 +735,7 @@ try {
     document.querySelector("#preview-css").value = "#corsage-js { --corsage-border-radius: 24px; }";
     document.querySelector("#apply-css").click();
     const doc = document.querySelector("#preview").contentDocument;
-    const select = doc.querySelector("#corsage-js").shadowRoot.querySelector('select[aria-label="言語"]');
+    const select = doc.querySelector("#corsage-js").shadowRoot.querySelector('select[aria-label="Language"]');
     select.value = [...select.options].find(option => option.value.includes("lang=en")).value;
     select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
   })()`);
@@ -978,11 +978,11 @@ try {
   assert.equal(await view.evaluate(directRoot("search") + '.querySelector("[part~=item-search]").tagName'), "FORM");
   await until(directRoot("follow") + '?.querySelector("[part~=item-github]") != null');
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 1);
-  await view.evaluate(primary + '.querySelector("button[aria-label=ダーク]").click()');
-  assert.equal(await view.evaluate(selected(secondary)), "ダーク");
+  await view.evaluate(primary + '.querySelector("button[aria-label=Dark]").click()');
+  assert.equal(await view.evaluate(selected(secondary)), "Dark");
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("[part~=theme-selected]") != null');
-  assert.equal(await view.evaluate(selected(root)), "ダーク");
+  assert.equal(await view.evaluate(selected(root)), "Dark");
   const inheritedScheme = (scheme) => view.evaluate(`(() => {
     const hosts = document.querySelectorAll("corsage-js, corsage-direct");
     return [...hosts].every(host =>
@@ -994,17 +994,17 @@ try {
   assert.equal(await inheritedScheme("light"), true);
   await view.evaluate('document.documentElement.style.removeProperty("color-scheme")');
   assert.equal(await inheritedScheme("dark"), true);
-  await view.evaluate(root + '.querySelector("button[aria-label=ライト]").click()');
-  assert.equal(await view.evaluate(selected(primary)), "ライト");
+  await view.evaluate(root + '.querySelector("button[aria-label=Light]").click()');
+  assert.equal(await view.evaluate(selected(primary)), "Light");
   await view.evaluate(root + '.querySelector("dialog").close()');
   await until("!" + root + '?.querySelector("dialog")');
   await view.evaluate(`(() => {
     const host = document.querySelector("#appearance corsage-direct");
     host.remove();
-    ${primary}.querySelector("button[aria-label=自動]").click();
+    ${primary}.querySelector("button[aria-label=Auto]").click();
     document.querySelector("#appearance").append(host);
   })()`);
-  await until(selected(secondary) + ' === "自動"');
+  await until(selected(secondary) + ' === "Auto"');
   assert.equal(await view.evaluate(`(() => {
     const host = document.querySelector("#share corsage-direct");
     const content = host.shadowRoot.querySelector("[part~=direct]");
