@@ -38,6 +38,6 @@ jobs:
     permissions:
       contents: read
       pages: read
-    uses: 1008k/starlight-kit/.github/workflows/pages.yml@8e64c511391a2fbd03a85682bfaf3be03c74851c
+    uses: 1008k/starlight-kit/.github/workflows/pages.yml@ab6119988f71876f89ff7259653e9aba1158c5d9
     with:
       content-artifact: corsage-website
