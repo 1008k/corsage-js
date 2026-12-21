@@ -1,0 +1,18 @@
+---
+title: Guide
+sidebar:
+  order: 1
+---
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+## Add CorsageJS to an existing site
+
+Add this tag to your shared HTML layout. This example pins stable v0.5.0; keep the URL pinned when using it on your site.
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+```
+
+Playground lets you change settings, inspect a live preview, and copy the generated install code.
+
+<a href={base + "en/reference/"}>Read the reference</a> · <a href={base + "demo/en.html"}>Try settings and generate install code</a>
