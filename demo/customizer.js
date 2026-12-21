@@ -285,7 +285,8 @@ const groups = [
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();
-let previewURL = new URL(preview.getAttribute("src"), location.href).href;
+const previewBaseURL = new URL(preview.getAttribute("src"), document.baseURI);
+let previewURL = previewBaseURL.href;
 let previewLanguage = ja ? "ja" : "en";
 let previewTimer;
 let loadTimer;
@@ -399,7 +400,7 @@ function changeSettings() {
       preview.corsageConfig = { revision: String(configRevision), text: appliedConfig };
       params.set("config-revision", String(configRevision));
     } else delete preview.corsageConfig;
-    const url = new URL("./preview.html", location.href);
+    const url = new URL(previewBaseURL);
     if (previewLanguage === "en") params.set("lang", "en");
     url.search = params.toString();
     if (url.href === previewURL) return;

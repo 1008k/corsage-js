@@ -1,18 +1,61 @@
 ---
-title: ガイド
+title: 導入ガイド
+description: CDNまたは自己ホストでCorsageJSを導入し、メタデータ、表示項目、配置を設定する。
 sidebar:
   order: 1
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## 既存のサイトに追加する
+## 1. scriptタグを追加する
 
-HTMLの共通レイアウトに次のタグを追加します。これは安定版v0.5.0の例です。自分のサイトに採用するバージョンは固定してください。
+HTMLの `<head>` など全ページ共通のレイアウトに、次のタグを入れます。下の例は安定版v0.5.0に固定しています。すでにタグを入れている場合は、重ねて追加せずに既存のタグを編集してください。
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
 ```
 
-Playgroundでは、設定を変更してプレビューを確認し、生成した導入コードをコピーできます。
+- **静的HTML・Astro:** 共通レイアウトの `<head>` に追加します。共通レイアウトがなければ、設置したいHTMLに追加します。
+- **WordPress:** テーマや既存のスクリプト管理機能から、対象ページに1回だけ読み込みます。CorsageJS専用プラグインは不要です。
+- **自己ホスト:** [GitHub Releases](https://github.com/1008k/corsage-js/releases)から選んだ版のZIPを取得し、`dist/` 一式を同じ構成で配置します。たとえば `/assets/corsage/` に配置したなら、上のタグの `src` を `/assets/corsage/corsage.js` に変更します。
 
-<a href={base + "reference/"}>仕様リファレンス</a> · <a href={base + "demo/index.html"}>設定を試して導入コードを作る</a>
+## 2. まずURLコピーを試す
+
+HTTP(S)で配信しているページを開き、右下の「…」を押します。URLコピーが使えれば、導入の確認は完了です。ページに有効なcanonical URLがあればそのURLを使い、なければ現在のURLを使います。
+
+ボタンが出なければ、開発者ツールのNetworkで `corsage.js` と関連ファイルが読み込めたか確認します。自己ホストで入口のJSだけを置くと、後から読み込むモジュールが見つかりません。
+
+## 3. 欲しい項目のためにメタデータを整える
+
+既に同じ用途のタグがあれば、それを使います。サイトに存在しない翻訳ページやフィードのURLは追加しないでください。
+
+```html
+<link rel="canonical" href="https://example.com/article/">
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="RSS">
+<link rel="alternate" hreflang="ja" href="https://example.com/article/">
+<link rel="alternate" hreflang="en" href="https://example.com/en/article/">
+```
+
+- フィードのリンクを置くと購読の入口が現れます。言語切替には、実在する別言語のページを指定します。
+- SNSプロフィールには `rel="me"` などを使えます。表示できる項目と条件は<a href={base + "reference/"}>リファレンス</a>で確認できます。
+- 共有ボタンはWeb Share APIが使える場合だけ表示されます。利用できる項目が端末ごとに違うのは正常です。
+
+## 4. 表示項目や置き場所を変える
+
+標準のままなら指定は不要です。例えば、コピー・フィード・言語切替だけに絞り、左下に配置するには、既存のscriptタグを以下に置き換えます。
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js"
+  defer
+  data-include="copy feed language"
+  data-placement="bottom-left">
+</script>
+```
+
+`data-include` に並べた項目でも、サイトやブラウザの条件を満たさなければ表示されません。ヘッダー内に標準ボタンを置くには `data-placement="inline"` と `data-placement-target="#site-header"` を指定し、対応する `id="site-header"` の要素を用意します。自分のボタンを入口にするなら `trigger` を使用します。
+
+検索を加えるには、サイトにすでにある検索ページを使います。WordPressの例なら `data-search="/?s={searchTerms}"` です。CorsageJS自体は検索ページを作りません。
+
+## さらに調整する
+
+<a href={base + "reference/"}>リファレンス</a>に、設定JSONの書き方、上書きの優先順位、CSSでの外観調整とベータ機能をまとめています。画面を見ながら設定したいときは<a href={base + "playground/"}>Playground</a>も使えます。

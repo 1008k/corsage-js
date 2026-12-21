@@ -1,0 +1,64 @@
+---
+import controls from './playground-markup.json';
+
+interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const demo = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'demo/';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+// These fragments come from the repository's own demo HTML at build time.
+const markup = controls[lang].replace(/\b(src|href)="\.\//g, (_, attribute) => attribute + '="' + demo);
+---
+
+<link rel="stylesheet" href={demo + 'vendor/code-input.min.css'} />
+<link rel="stylesheet" href={demo + 'customizer.css'} />
+<div class="corsage-playground not-content">
+  <p class="playground-guide">
+    {lang === 'ja' ? '開発中のバージョンを使った動作例です。安定版の導入方法は' : 'This demo runs the development build. '}
+    <a href={base + (lang === 'ja' ? 'guide/' : 'en/guide/')}>{lang === 'ja' ? '導入ガイド' : 'See the installation guide'}</a>
+    {lang === 'ja' ? 'を参照してください。' : ' for the stable release.'}
+  </p>
+  <div set:html={markup}></div>
+</div>
+<script is:inline defer src={demo + 'vendor/prism.js'} data-manual></script>
+<script is:inline defer src={demo + 'vendor/prism-json.min.js'}></script>
+<script is:inline defer src={demo + 'vendor/code-input.min.js'}></script>
+<script is:inline defer src={demo + 'customizer.js'}></script>
+
+<style>
+  .corsage-playground {
+    --playground-sticky-top: calc(var(--sl-nav-height, 3.5rem) + 0.5rem);
+    color: var(--sl-color-text);
+  }
+
+  .corsage-playground :global(:is(button, select, input[type="text"], textarea)) {
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.375rem;
+    color: var(--sl-color-text);
+    background: var(--sl-color-bg);
+  }
+
+  .corsage-playground :global(:is(button, select, input, textarea):focus-visible) {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 2px;
+  }
+
+  .corsage-playground :global(button:not(:disabled):hover) {
+    border-color: var(--sl-color-text-accent);
+  }
+
+  .corsage-playground :global(input[type="checkbox"]) {
+    accent-color: var(--sl-color-text-accent);
+  }
+
+  .corsage-playground :global(.preview-panel) {
+    background: var(--sl-color-bg-sidebar);
+    border: 1px solid var(--sl-color-gray-5);
+  }
+
+  .playground-guide {
+    margin-block: 0 1.5rem;
+  }
+</style>

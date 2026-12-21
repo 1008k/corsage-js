@@ -1,14 +1,79 @@
 ---
-title: Reference
+title: Configuration reference
+description: CorsageJS HTML attributes, metadata requirements, JSON configuration, and CSS examples.
 sidebar:
   order: 2
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## Configure only what you need
+## HTML attributes
 
-CorsageJS can use your existing canonical URL, hreflang links and feeds. Adjust its appearance using CSS custom properties and Shadow Parts. The README lists supported settings and detected metadata.
+These options are available in stable v0.5.0. See the <a href={base + "en/guide/"}>installation guide</a> for the script tag and the first-run check.
 
-<a href={base + "demo/config.json"}>Example JSON configuration</a>
+| Attribute | What it does | Example |
+| --- | --- | --- |
+| `data-include` | Selects menu items and their order within each group | `copy feed language` |
+| `data-placement` | Sets a fixed position, puts the menu button inline, or uses your own button | `bottom-left`, `inline`, `trigger` |
+| `data-placement-target` | Selects the host element for inline or trigger placement | `#site-header`, `#menu-button` |
+| `data-custom` | Selects a container holding custom items | `#site-utilities` |
+| `data-config` | Points to a JSON URL or to a JSON script on the same page | `/corsage-config.json`, `#corsage-config` |
+| `data-search` | Points to your existing site search | `/?s={searchTerms}` |
+| `data-theme-color-mode` | Connects to your site’s theme mechanism | `attribute:data-theme` |
 
-<a href="https://github.com/1008k/corsage-js#readme">Read the complete settings reference</a> · <a href={base + "demo/en.html"}>Try settings in the Playground</a>
+## Metadata requirements
+
+| Item ID | When it appears |
+| --- | --- |
+| `share` / `copy` | A valid HTTP(S) canonical or current URL. Native sharing also requires the Web Share API |
+| `feed` | An RSS or Atom `rel="alternate"` link |
+| `social` | Social meta tags, a `rel="me"` link, or publisher JSON-LD |
+| `language` | A `hreflang` link to another language |
+| `color-mode` | A configured theme mechanism |
+| `privacy` / `terms` | Links with `rel="privacy-policy"` or `rel="terms-of-service"` |
+| `search` | A valid search URL provided via an HTML attribute or JSON |
+
+See the [README](https://github.com/1008k/corsage-js#readme) for the full list.
+
+## JSON configuration
+
+For settings shared across pages, reference a JSON file from the script:
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js"
+  defer
+  data-config="/corsage-config.json">
+</script>
+```
+
+Serve this content at `/corsage-config.json`:
+
+```json
+{
+  "search": "/?s={searchTerms}"
+}
+```
+
+To keep the configuration on a single page, put the JSON in `<script type="application/json" id="corsage-config">…</script>` and use `data-config="#corsage-config"`. HTML attributes override JSON, which takes precedence over defaults and auto-detection. For example, `data-search=""` turns off the search from JSON.
+
+Cross-origin JSON needs CORS. If the site sets a Content Security Policy, check `connect-src` too. External JSON cannot select DOM placement, add custom DOM items, or configure theme integration. If the file cannot load, CorsageJS uses the HTML attributes and auto-detection.
+
+## Style it with CSS
+
+Use public CSS custom properties and Shadow Parts from the site stylesheet.
+
+```css
+#corsage-js {
+  --corsage-border-radius: 0.5rem;
+}
+
+#corsage-js::part(item-copy) {
+  font-weight: 600;
+}
+```
+
+## Beta features
+
+v1.0.0-beta.2 can render individual tools directly in an element with `data-corsage="share copy"`. Use `data-placement="none"` to hide the standard menu. Stable `inline` moves the menu button into the page; it does not embed individual tools.
+
+See the <a href={base + "demo/config.ja.json"}>Japanese label configuration example</a> and <a href={base + "demo/inline.html"}>direct placement demo</a> for beta features. The <a href={base + "en/playground/"}>Playground</a> also runs the development build.

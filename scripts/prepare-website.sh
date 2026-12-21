@@ -21,5 +21,6 @@ esac
 cd -- "$root"
 bun run build
 cp -R website/content website/site.json "$output/"
+bun scripts/prepare-playground.js "$output/content/_components/playground-markup.json"
 mkdir -p -- "$output/public"
 cp -R demo dist LICENSE "$output/public/"
