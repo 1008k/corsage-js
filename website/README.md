@@ -10,8 +10,12 @@ bash scripts/prepare-website.sh /tmp/corsage-website
 
 生成したディレクトリをStarlight Kitのプレビューまたはビルドに指定する。 `demo/` と `dist/` の公開パスは従来どおりとし、既存の設定JSONも同じ場所に配信する。
 
-## PRでの確認と公開
+## 公開手順
 
-[検証ワークフロー](../.github/workflows/website-check.yml)はStarlight KitのコミットSHAを固定し、PR上でビルドする。現在の手動公開ワークフローはこの段階では変更しない。
+[Pagesワークフロー](../.github/workflows/pages.yml)はStarlight KitをコミットSHAで固定する。PRではビルドのみ行う。初回は自動公開を有効にせず、切り替えPRをマージしただけでは公開しない。
 
-公開へ切り替える前に、GitHub Pagesのリポジトリ配下と独自ドメイン直下で、日英の各ページからPlaygroundへ進めること、既存URLでプレビュー・コード生成・サンプルJSONが使えることを確認する。合意後、一回の変更で旧公開処理を置き換える。切り戻す場合は公開処理を置き換えた変更を取り消し、旧ワークフローを手動実行する。
+1. GitHub PagesのSourceがGitHub Actionsであることを確認し、Actionsの「CorsageJS GitHub Pages」をmainから手動実行する。
+2. 実サイトの日英トップ・ガイド・リファレンスと、Playgroundのライブプレビュー・コード生成を確認する。トップは製品概要に変わる。従来の `demo/`、設定JSON、`dist/corsage.js`、`LICENSE` のURLは維持する。
+3. 初回の公開を確認してから、対象変更のmainへのpushで自動公開する設定を別PRで追加する。ガイドだけを更新し、実サイトへの自動反映を確認する。
+
+公開を切り戻す場合は、切り替えPRをrevertして旧ワークフローを復元し、「Deploy demo to GitHub Pages」をmainから手動実行する。最初の切り替えに失敗しても、直前のPagesが正常なら公開先の設定は変更しない。
