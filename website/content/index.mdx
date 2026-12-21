@@ -1,11 +1,58 @@
 ---
 title: CorsageJS
+description: 既存のHTMLメタデータを活かして、共有・RSS・言語切替を追加できる軽量JavaScriptライブラリ。
 template: splash
+sidebar:
+  order: 0
+prev: false
+next: false
 ---
+import ProductIntro from './_components/ProductIntro.astro';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## サイトに、ひと束の便利を。
+<ProductIntro lang="ja" />
 
-既存のHTMLメタデータとブラウザの機能から、共有・購読・言語切替などを自動で組み立てる軽量ライブラリ。ランタイム依存も、ライブラリによるトラッキングもありません。
+## いまある情報で、できること
 
-<a href={base + "guide/"}>ガイド</a> · <a href={base + "demo/index.html"}>Playgroundで試す</a>
+- **ページを共有する。** canonical URLとページタイトルを活かして、共有やURLコピーの入口を用意します。
+- **更新を追いかける。** RSS・AtomやSNSプロフィールへのリンクがあれば、購読やフォローを案内できます。
+- **別の言語や表示設定を選ぶ。** `hreflang` から言語切替を組み立てます。外観切替は、サイト側の方式を指定して連携できます。
+
+使えない項目は表示しません。ランタイム依存はなく、必要な機能だけを読み込みます。
+
+<a href={base + "reference/"}>設定リファレンスを見る</a>
+
+<h2 id="install">インストール</h2>
+
+サイト共通のHTMLの `<head>` などに、次のタグを追加します。右下の「…」から利用できる機能を開けます。
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+```
+
+ここでは公開済みのv0.5.0を固定した例を使っています。自己ホストする場合は、[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した `dist/` 一式を、内部の構成を変えずに配置します。
+
+詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置や表示項目を調整したい場合は、<a href={base + "demo/index.html"}>Playground</a>でプレビューしながら導入コードを作れます。
+
+<h2 id="faq">よくある質問</h2>
+
+<details>
+  <summary>WordPressやAstroでも使えますか？</summary>
+  <p>はい。共通レイアウトにscriptタグを追加できれば使えます。専用プラグインや特定のフレームワークは必要ありません。</p>
+</details>
+
+<details>
+  <summary>RSSや言語切替が表示されないのはなぜですか？</summary>
+  <p>対応するメタデータがない項目は非表示です。RSS・Atomのリンクや、別言語ページを指すhreflangを確認してください。共有ボタンはブラウザがWeb Share APIに対応する場合に表示されます。</p>
+</details>
+
+<details>
+  <summary>配色や表示する項目は変えられますか？</summary>
+  <p>はい。属性や設定JSONで表示項目を選び、CSS変数やShadow Partsで見た目を調整できます。まずはPlaygroundで試すのが簡単です。</p>
+</details>
+
+<details>
+  <summary>ライブラリ本体はアクセスを計測しますか？</summary>
+  <p>いいえ。ライブラリ本体に計測や外部SDKはありません。配布ファイルの読み込みと、運営者が指定した外部設定JSONの取得は行います。</p>
+</details>

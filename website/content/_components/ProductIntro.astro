@@ -1,0 +1,136 @@
+---
+interface Props {
+  lang: 'ja' | 'en';
+}
+
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const ja = lang === 'ja';
+const copy = ja ? {
+  title: 'サイトに、ひと束の便利を。',
+  description: '共有・RSS・言語切替を、いまあるサイトに。既存のHTMLメタデータから、訪問者向けの便利機能を組み立てる軽量JavaScriptライブラリです。',
+  install: '導入コードを見る',
+  playground: 'Playgroundで試す',
+  example: '表示例',
+  input: 'いまあるメタデータ',
+  output: '訪問者に見える機能',
+  items: ['共有・URLコピー', 'RSS / Atom', '言語切替'],
+} : {
+  title: 'Little utilities, naturally gathered.',
+  description: 'Add sharing, feeds, and language switching to the site you already have. CorsageJS is a lightweight JavaScript library that turns your existing HTML metadata into useful controls for visitors.',
+  install: 'See the install snippet',
+  playground: 'Try the Playground',
+  example: 'Example',
+  input: 'Metadata you already have',
+  output: 'Tools visitors see',
+  items: ['Share or copy a link', 'RSS / Atom', 'Switch language'],
+};
+const demo = base + (ja ? 'demo/index.html' : 'demo/en.html');
+---
+
+<section class="product-intro" aria-labelledby="product-tagline">
+  <div class="intro-copy">
+    <h2 id="product-tagline">{copy.title}</h2>
+    <p>{copy.description}</p>
+    <div class="intro-actions">
+      <a class="install-link" href="#install">{copy.install}</a>
+      <a href={demo}>{copy.playground}</a>
+    </div>
+  </div>
+  <figure class="product-example">
+    <figcaption>{copy.example}</figcaption>
+    <div class="example-input">
+      <span>{copy.input}</span>
+      <div class="example-tags"><code>canonical</code><code>RSS</code><code>hreflang</code></div>
+    </div>
+    <div class="example-output">
+      <span>{copy.output}</span>
+      <ul>{copy.items.map((item) => <li>{item}</li>)}</ul>
+    </div>
+  </figure>
+</section>
+
+<style>
+  .product-intro {
+    display: grid;
+    gap: clamp(1.25rem, 4vw, 3rem);
+    align-items: center;
+    padding-block: clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .intro-copy h2 {
+    margin-block: 0;
+    font-size: clamp(1.65rem, 4vw, 2.75rem);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .intro-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .intro-actions a {
+    display: inline-flex;
+    min-block-size: 2.75rem;
+    align-items: center;
+  }
+
+  .intro-actions .install-link {
+    padding: 0.45rem 1rem;
+    border-radius: 0.5rem;
+    color: var(--sl-color-text-invert);
+    background: var(--sl-color-text-accent);
+    text-decoration: none;
+    font-weight: 650;
+  }
+
+  .intro-actions a:focus-visible {
+    outline: 2px solid var(--sl-color-text-accent);
+    outline-offset: 3px;
+  }
+
+  .product-example {
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.75rem;
+    background: var(--sl-color-bg-sidebar);
+  }
+
+  .product-example figcaption {
+    color: var(--sl-color-text-accent);
+    font-size: var(--sl-text-sm);
+    font-weight: 650;
+  }
+
+  .example-input, .example-output {
+    margin-block-start: 1rem;
+  }
+
+  .example-output {
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--sl-color-gray-5);
+  }
+
+  .example-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-start: 0.4rem;
+  }
+
+  .example-output ul {
+    margin-block: 0.4rem 0;
+    padding-inline-start: 1.2rem;
+  }
+
+  @media (min-width: 50rem) {
+    .product-intro {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+  }
+</style>
