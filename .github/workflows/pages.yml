@@ -1,19 +1,25 @@
-name: Deploy demo to GitHub Pages
+name: CorsageJS GitHub Pages
 
 on:
+  pull_request:
+    paths:
+      - .github/workflows/pages.yml
+      - website/**
+      - demo/**
+      - scripts/**
+      - src/**
+      - package.json
+      - LICENSE
   workflow_dispatch:
 
-permissions:
-  contents: read
-
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
+permissions: {}
 
 jobs:
-  build:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+  prepare:
+    if: github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: read
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -22,29 +28,39 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - run: bun run build
-      - name: Prepare demo
-        run: |
-          mkdir -p _site
-          cp -R demo dist _site/
-          cp LICENSE _site/
-          printf '%s\n' '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=demo/index.html"><title>CorsageJS demo</title><a href="demo/index.html">CorsageJS demo</a></html>' > _site/index.html
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - run: bash scripts/prepare-website.sh "${RUNNER_TEMP}/corsage-website"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          path: _site
+          name: corsage-website
+          path: ${{ runner.temp }}/corsage-website/
+          if-no-files-found: error
+          retention-days: 1
 
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  check:
+    if: github.event_name == 'pull_request'
+    needs: prepare
     permissions:
+      contents: read
+      pages: read
+    uses: 1008k/starlight-kit/.github/workflows/pages.yml@ab6119988f71876f89ff7259653e9aba1158c5d9
+    with:
+      content-artifact: corsage-website
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    needs: prepare
+    permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy demo
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+    uses: 1008k/starlight-kit/.github/workflows/deploy.yml@ab6119988f71876f89ff7259653e9aba1158c5d9
+    with:
+      content-artifact: corsage-website
+      publish-paths: |
+        website
+        demo
+        scripts
+        src
+        package.json
+        LICENSE
+        .github/workflows/pages.yml
