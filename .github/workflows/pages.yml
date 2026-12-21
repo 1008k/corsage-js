@@ -28,7 +28,7 @@ jobs:
           mkdir -p _site
           cp -R demo dist _site/
           cp LICENSE _site/
-          printf '%s\n' '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=demo/index.html"><title>CorsageJS demo</title><a href="demo/index.html">CorsageJS demo</a></html>' > _site/index.html
+          printf '%s\n' '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=demo/en.html"><title>CorsageJS demo</title><a href="demo/en.html">CorsageJS demo</a></html>' > _site/index.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
