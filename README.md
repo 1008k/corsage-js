@@ -29,7 +29,7 @@
 HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
@@ -354,7 +354,7 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 
 **0.4.0への移行:** `data-position` → `data-placement`、`data-target` → `data-placement-target`、`data-items` → `data-include`、`data-key` → `data-item`、`data-theme` → `data-theme-color-mode`。従来のdata-target単独指定には `data-placement="inline"` を追加し、data-triggerは `data-placement="trigger" data-placement-target="..."` に変更する。項目IDと対応するShadow Partのrss・themeはfeed・color-modeに変更する。サイト側の属性（例: `attribute:data-theme`）と保存キーは変更しない。
 
-### 標準項目の直接配置（1.0.0-beta以降）
+### 標準項目の直接配置
 
 1.0では内部配布モジュールの `dialog.js` を `ui.js`、`social.js` を `metadata.js` に改名する。入口の指定や公開設定は変更しない。自己ホストでは同じバージョンの配布資産一式を更新する。
 
@@ -369,8 +369,6 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 各領域に必要な標準項目だけを表示する。外観切替方式はサイトのCSSに合わせる。既存のダイアログも利用する場合はnoneを省略するか、通常の配置方式を指定する。data-includeとdata-customはダイアログに限り適用され、直接配置はdata-corsageで選択する。noneはHTML属性またはインラインJSONで指定する。
 
 配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-direct::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。[直接配置のデモ](https://1008k.github.io/corsage-js/demo/inline.html) · [仕様](docs/project-spec.md#標準項目の直接配置)。
-
-betaを試す場合は公開済みのpre-releaseを固定指定する。上記の通常のCDN導入例は安定版のままとする。
 
 ### 独自項目の追加
 
