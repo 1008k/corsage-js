@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+- Place standard utilities directly in site layouts, with or without the dialog.
+- Share configuration across languages with locale-specific URLs, social profiles, search templates and optional UI translations.
+- Join search and appearance controls into compact, consistent groups.
+- Provide copyable direct-placement examples and a downloadable JSON configuration in the customizer.
+- Keep on-demand loading and inherit the site's color-scheme.
+
+**Migration from 0.5.0:** Update all distribution files together (internal modules are now ui.js and metadata.js). Standard labels default to English; use configuration labels for translations. Attribute- and class-based appearance integration requires the site's CSS to set color-scheme.
+
 ## 1.0.0-beta.2
 
 - Inherit the site's CSS color-scheme instead of setting it on CorsageJS components.
