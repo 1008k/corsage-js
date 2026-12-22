@@ -1,5 +1,7 @@
 # CorsageJS
 
+<img src="demo/brand/logo-horizontal.svg" alt="CorsageJS" width="320">
+
 サイトに、ひと束の便利を。
 
 既存のメタデータとブラウザ標準機能から、共有・購読・フォロー・言語切替などを自動構成する軽量JavaScriptライブラリ。
