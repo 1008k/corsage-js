@@ -66,29 +66,31 @@ export function tokens(value) {
     : [...new Set(value.trim().split(/\s+/).filter(Boolean))];
 }
 export const groups = {
+  search: "search",
+  "color-mode": "settings",
+  language: "settings",
   share: "actions",
   copy: "actions",
   google: "follow",
   feed: "follow",
   social: "follow",
-  language: "settings",
-  "color-mode": "settings",
   contact: "information",
   privacy: "information",
   terms: "information",
-  search: "information",
 };
 export function compose(options, children) {
-  const entry = (id, node) => ({
-    id,
-    node,
-    group:
-      node?.getAttribute("slot") === "actions"
-        ? "actions"
+  const entry = (id, node) => {
+    const slot = node?.getAttribute("slot");
+    return {
+      id,
+      node,
+      group: slot && Object.values(groups).includes(slot)
+        ? slot
         : Object.hasOwn(groups, id)
           ? groups[id]
-          : "custom",
-  });
+          : "information",
+    };
+  };
   const entries = new Map(Object.keys(groups).map((id) => [id, entry(id)]));
   for (const node of children) {
     const id = node.getAttribute("data-item")?.trim() || null;

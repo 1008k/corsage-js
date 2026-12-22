@@ -112,12 +112,12 @@ See [configuration example](demo/config.json) and [Japanese label example](demo/
 
 ```html
 <div id="site-utilities" hidden>
-  <button type="button" data-item="cookie-settings">Cookie settings</button>
+  <button type="button" data-item="cookie-settings" slot="settings">Cookie settings</button>
 </div>
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 ```
 
-Custom elements retain their event listeners and input state when moved into the dialog. Use a standard item ID to replace that utility. Your site supplies the custom behavior.
+Custom elements retain their event listeners and input state when moved into the dialog. Use a standard item ID to replace that utility. The display order is Search → Settings → Share → Follow → Information, regardless of trigger placement. Use `slot` (`search`, `settings`, `actions`, `follow` or `information`) to choose the group. With an omitted, empty or unknown slot, replacements inherit the standard item's group; new items appear in Information. Use `data-include` to select and order items within their groups. Your site supplies the custom behavior.
 
 Style the components using CSS custom properties and Shadow Parts, for example:
 

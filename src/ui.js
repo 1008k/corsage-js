@@ -74,13 +74,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   }
   const groups = new Map();
   for (const [id, name, icons] of [
+    ["search", textLabel("search", "Search"), false],
+    ["settings", textLabel("settings", "Settings"), false],
     ["actions", textLabel("share", "Share"), true],
     ["follow", textLabel("follow", "Follow"), true],
-    ["settings", textLabel("settings", "Settings"), false],
-    ["custom", textLabel("customItems", "Custom items"), false],
     ["information", textLabel("siteInformation", "Site information"), false],
   ]) {
-    if (direct && id === "custom") continue;
     const section = el("div", id);
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);

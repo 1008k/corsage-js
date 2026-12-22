@@ -277,11 +277,11 @@ let appliedConfig = "{}";
 let configRevision = 0;
 let previousConfig = "";
 const groups = [
+  [t("検索"), ["search"]],
+  [t("設定"), ["color-mode", "language"]],
   [t("共有"), ["share", "copy"]],
   [t("フォロー"), ["google", "feed", "social"]],
-  [t("設定"), ["language", "color-mode"]],
-  [t("独自項目"), ["help"]],
-  [t("サイト情報"), ["contact", "privacy", "terms", "search"]],
+  [t("サイト情報"), ["contact", "privacy", "terms", "help"]],
 ];
 const ids = groups.flatMap(([, items]) => items);
 const itemRows = new Map();

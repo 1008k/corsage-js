@@ -44,21 +44,21 @@ HTMLのheadなど、サイト共通のレイアウトに次のタグを追加す
 
 | グループ | 機能 | `data-include` ID | Shadow Part | 検出元・有効条件 |
 | --- | --- | --- | --- | --- |
+| Search | 検索 | `search` | `item-search` | `data-search` またはJSONの `search` |
+| Settings | 外観切替 | `color-mode` | `item-color-mode` | 対応するサイトの切替方式を `data-theme-color-mode` で明示 |
+| Settings | 言語切替 | `language` | `item-language` | `link[rel=alternate][hreflang]` に他言語のURL |
 | Share | 共有 | `share` | `item-share` | Web Share API、canonical URL（なければ現在のURL）、ページタイトル |
 | Share | URLコピー | `copy` | `item-copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
 | Follow | Googleのお気に入り | `google` | `item-google` | 公開ホスト名 |
 | Follow | RSS / Atom | `feed` | `item-feed` | `link[rel=alternate]` とフィードのMIME type |
 | Follow | SNSフォロー | `social` | `item-social` | `twitter:site`、`article:publisher`、`rel="me"`、運営主体のJSON-LD `sameAs` |
-| Settings | 言語切替 | `language` | `item-language` | `link[rel=alternate][hreflang]` に他言語のURL |
-| Settings | 外観切替 | `color-mode` | `item-color-mode` | 対応するサイトの切替方式を `data-theme-color-mode` で明示 |
 | Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
 | Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
 | Information | 利用規約 | `terms` | `item-terms` | `link` / `a` の `rel="terms-of-service"` |
-| Information | 検索 | `search` | `item-search` | `data-search` またはJSONの `search` |
 
-グループ順はShare → Follow → Settings → Custom → Information。Customは `data-custom` で追加した独自HTMLの領域で、標準IDを置き換える項目は元のグループを継承する（`slot="actions"` の指定を優先）。独自HTML自体は通常のCSSで調整できる。
+グループ順はSearch → Settings → Share → Follow → Information。配置方法によらず共通とする。独自HTMLは `slot` で既存グループに追加でき、通常のCSSで調整できる。
 
-Shadow Partは `#corsage-js::part(item-google)` のように指定する。グループ全体のPartは順に `actions`、`follow`、`settings`、`custom`、`information`。共通のPartとCSS変数は[デザイン仕様](DESIGN.md)を参照。
+Shadow Partは `#corsage-js::part(item-google)` のように指定する。グループ全体のPartは順に `search`、`settings`、`actions`、`follow`、`information`。共通のPartとCSS変数は[デザイン仕様](DESIGN.md)を参照。
 
 ### 共有・URLコピー
 
@@ -250,7 +250,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 
 ### 検索（オプション）
 
-既存の検索結果ページを持つサイトでは、検索URLを指定するとサイト情報の末尾に検索フォームを表示する。
+既存の検索結果ページを持つサイトでは、検索URLを指定すると最上部の検索グループに検索フォームを表示する。
 
 ```html
 <script src="/corsage.js" data-search="/?s={searchTerms}" defer></script>
@@ -330,6 +330,7 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 | `data-custom` | script | 独自項目の取得元をCSSセレクターで指定 |
 | `data-corsage` | 配置先のHTML要素 | 直接配置する標準項目ID（空白区切り） |
 | `data-item` | 独自項目 | 任意の識別子。標準IDと一致すれば置き換え |
+| `slot` | 独自項目 | 表示グループ（search、settings、actions、follow、information） |
 
 表示項目と固定位置を指定する例:
 
@@ -380,13 +381,13 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <a href="/contact/">お問い合わせ</a>
-  <button type="button" id="cookie-settings">Cookie設定</button>
+  <button type="button" id="cookie-settings" slot="settings">Cookie設定</button>
 </div>
 ```
 
 通常の追加では `data-item` は不要。自動検出された標準項目も引き続き表示される。
 
-取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。
+取得元は専用のhiddenコンテナとし、直接の子要素を独自項目として取り込む。元のDOMを初期化時に移動するため、イベントリスナーや入力値は保持されるが、親要素に依存するCSS・イベント委譲などには注意する。リンクはHTMLだけで動作し、Cookie設定などの処理はサイト側で実装する。 `slot="settings"` のように既存グループへ追加できる。slot未指定の新規項目はサイト情報に追加される。
 
 ### 標準項目の置き換え
 
@@ -412,11 +413,11 @@ inline・triggerではdata-placement-targetが必須。未指定・空文字・�
 </script>
 <div id="site-utilities" hidden>
   <a href="/contact/" data-item="contact">お問い合わせ</a>
-  <button type="button" data-item="cookie-settings" id="cookie-settings">Cookie設定</button>
+  <button type="button" data-item="cookie-settings" id="cookie-settings" slot="settings">Cookie設定</button>
 </div>
 ```
 
-この例ではURLコピー、Cookie設定（独自項目）、お問い合わせ（サイト情報の置換）を表示する。`data-include` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は共有、フォロー、設定、独自項目、サイト情報。標準IDの置換は元のグループを継承する。
+この例ではCookie設定（設定）、URLコピー、お問い合わせ（サイト情報の置換）を表示する。`data-include` に含まれない項目やキーのない独自項目は表示されない。順序指定はグループ内で適用される。グループ順は検索、設定、共有、フォロー、サイト情報。配置先の優先順は有効な `slot`、標準IDの所属グループ、サイト情報。slot未指定・空・不正値は標準IDまたは既定値で扱う。
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](docs/project-spec.md)を参照。
 

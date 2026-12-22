@@ -194,7 +194,7 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed">Privacy</button></div></body></html>');
+      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed" slot="settings">Privacy</button><button id="follow-extra" data-item="follow-extra" slot="follow">More</button></div></body></html>');
       doc.close();
       const button = doc.getElementById("plain");
       button.addEventListener("click", () => { button.textContent = "Clicked"; });
@@ -235,6 +235,11 @@ try {
       shadow +
       ').querySelectorAll("slot")].flatMap(slot => slot.assignedElements()).map(node => node.id)';
     assert.equal(await view.evaluate(assigned + '.includes("keyed")'), true);
+    assert.equal(await view.evaluate(shadow + '.querySelector("[part~=settings] slot").assignedElements()[0].id'), "keyed");
+    if (placement !== "trigger") {
+      assert.equal(await view.evaluate(shadow + '.querySelector("[part~=information] slot").assignedElements()[0].id'), "plain");
+      assert.equal(await view.evaluate(shadow + '.querySelector("[part~=follow] slot").assignedElements()[0].id'), "follow-extra");
+    }
     assert.equal(
       await view.evaluate(assigned + '.includes("plain")'),
       placement !== "trigger",
@@ -621,7 +626,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-include="copy language color-mode"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="color-mode language copy"\')',
     ),
     true,
   );
@@ -632,16 +637,16 @@ try {
     true,
   );
   await view.evaluate(
-    `document.querySelector("#item-options input[data-item=color-mode]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
+    `document.querySelector("#item-options input[data-item=language]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-include="copy color-mode language"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="language color-mode copy"\')',
     ),
     true,
   );
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "copy color-mode language" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "language color-mode copy" && !document.querySelector("#open-preview").disabled',
   );
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until(
@@ -953,7 +958,7 @@ try {
   await until(root + '?.querySelector("button") != null');
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate(root + '.querySelector("[part~=information] .row-list").lastElementChild.matches("form[part~=item-search]")'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("dialog > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
   await view.evaluate(`(() => {
     const form = ${root}.querySelector("[part~=item-search]");
     form.querySelector("input").value = "   ";
@@ -976,11 +981,12 @@ try {
     document.body.append(frame);
     const doc = frame.contentDocument;
     doc.open();
-    doc.write('<!doctype html><html lang="en"><body><div id="preferences" data-corsage="color-mode"></div><div id="appearance" data-corsage="color-mode"></div></body></html>');
+    doc.write('<!doctype html><html lang="en"><body><div id="preferences" data-corsage="copy language color-mode search"></div><div id="appearance" data-corsage="color-mode"></div></body></html>');
     doc.close();
     const script = doc.createElement("script");
     script.src = new URL("/dist/corsage.js", location.href).href;
     script.dataset.themeColorMode = "attribute:data-theme";
+    script.dataset.search = "/search?q={searchTerms}";
     script.onload = resolve;
     script.onerror = reject;
     doc.head.append(script);
@@ -990,6 +996,7 @@ try {
   const combinedPrimary = combined + '.querySelector("#preferences corsage-direct")?.shadowRoot';
   await until(combinedPrimary + '?.querySelector("[part~=theme-selected]") != null');
   await until(combinedRoot + '?.querySelector("button") != null');
+  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[role=group]:not([hidden])")].map(group => group.part[0])'), ["search", "settings", "actions"]);
   await view.evaluate(combinedPrimary + '.querySelector("button[aria-label=Dark]").click()');
   await view.evaluate(combinedRoot + '.querySelector("button").click()');
   await until(combinedRoot + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"');
