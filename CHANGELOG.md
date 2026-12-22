@@ -5,6 +5,7 @@
 - Place standard utilities directly in site layouts, with or without the dialog.
 - Share configuration across languages with locale-specific URLs, social profiles, search templates and optional UI translations.
 - Place search and appearance/language settings before sharing and following, and keep the group order consistent across placements.
+- Open the modal near the built-in trigger on spacious, fine-pointer screens with CSS Anchor Positioning support.
 - Insert custom items into existing groups with `slot` instead of a separate Custom group.
 - Provide copyable direct-placement examples and a downloadable JSON configuration in the customizer.
 - Keep on-demand loading and inherit the site's color-scheme.

@@ -22,6 +22,45 @@ dialog {
   }
 }
 
+/* Keep the accessible modal, using anchor positioning only when the viewport has room. */
+@supports (anchor-name: --corsage-trigger) and (position-anchor: --corsage-trigger) and (position-area: bottom span-left) and (position-try-fallbacks: flip-block flip-inline, --corsage-center) {
+  @media (width >= 40rem) and (height >= 30rem) and (pointer: fine) {
+    :host(corsage-js) button[part~="trigger"]:not([hidden]) {
+      anchor-name: --corsage-trigger;
+    }
+
+    :host(:not([data-corsage-js-external])) dialog {
+      position: fixed;
+      position-anchor: --corsage-trigger;
+      position-area: bottom span-left;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --corsage-center;
+      inset: auto;
+      margin: 0.5rem 0;
+      max-width: calc(100vw - 2rem);
+      max-height: calc(100dvh - 2rem);
+    }
+
+    :host([data-corsage-js-position="top-left"]) dialog {
+      position-area: bottom span-right;
+    }
+
+    :host([data-corsage-js-position="bottom-right"]) dialog {
+      position-area: top span-left;
+    }
+
+    :host([data-corsage-js-position="bottom-left"]) dialog {
+      position-area: top span-right;
+    }
+
+    @position-try --corsage-center {
+      position-anchor: none;
+      position-area: none;
+      inset: 0;
+      margin: auto;
+    }
+  }
+}
+
 :where(dialog, [part~="direct"]) {
   > [role="group"],
   > p {

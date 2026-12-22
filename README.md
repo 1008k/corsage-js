@@ -51,7 +51,7 @@ For example, these existing metadata elements can enable several utilities:
 
 ## Placement and configuration
 
-Choose which utilities appear in the dialog with `data-include`. Set placement to bottom-right (default), bottom-left, top-right, top-left, inline, trigger or none.
+Choose which utilities appear in the dialog with `data-include`. Set placement to bottom-right (default), bottom-left, top-right, top-left, inline, trigger or none. On sufficiently large screens with a fine pointer and CSS Anchor Positioning support, the dialog opens beside the built-in trigger; otherwise it remains centered.
 
 ```html
 <script src="/corsage.js" defer data-placement="bottom-left"

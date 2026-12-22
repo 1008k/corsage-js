@@ -355,6 +355,8 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 
 inline・triggerではdata-placement-targetが必須。未指定・空文字・無効なセレクター・該当要素なしの場合は警告して初期化しない。固定配置ではdata-placement-targetを無視する。placementの未指定・不正値は右下に固定配置する。
 
+CSS Anchor Positioningに対応し、十分な画面領域と精密なポインターがある場合、標準トリガーの近くにダイアログを表示する。非対応環境・狭い画面・外部トリガーでは中央表示を維持する。
+
 **0.4.0への移行:** `data-position` → `data-placement`、`data-target` → `data-placement-target`、`data-items` → `data-include`、`data-key` → `data-item`、`data-theme` → `data-theme-color-mode`。従来のdata-target単独指定には `data-placement="inline"` を追加し、data-triggerは `data-placement="trigger" data-placement-target="..."` に変更する。項目IDと対応するShadow Partのrss・themeはfeed・color-modeに変更する。サイト側の属性（例: `attribute:data-theme`）と保存キーは変更しない。
 
 ### 標準項目の直接配置

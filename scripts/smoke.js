@@ -94,6 +94,58 @@ try {
     await view.evaluate(root + '.activeElement?.getAttribute("part")'),
     "trigger",
   );
+  // Native modal positioning is progressively enhanced only in supported wide, fine-pointer viewports.
+  await view.evaluate(`(() => {
+    const frame = document.createElement("iframe");
+    frame.id = "anchor-test";
+    frame.style.cssText = "width: 800px; height: 600px; border: 0; max-width: none";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html><body></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/corsage.js", location.href).href;
+    script.dataset.include = "copy";
+    doc.head.append(script);
+  })()`);
+  const anchorDoc = 'document.querySelector("#anchor-test").contentDocument';
+  const anchorHost = anchorDoc + '.querySelector("#corsage-js")';
+  const anchorRoot = anchorHost + '?.shadowRoot';
+  await until(anchorRoot + '?.querySelector("[part~=trigger]") != null');
+  await view.evaluate(anchorRoot + '.querySelector("[part~=trigger]").click()');
+  await until(anchorRoot + '?.querySelector("dialog")?.open === true');
+  for (const position of ["bottom-right", "bottom-left", "top-right", "top-left"]) {
+    await view.evaluate(anchorHost + '.setAttribute("data-corsage-js-position", ' + JSON.stringify(position) + ')');
+    assert.equal(await view.evaluate(`(() => {
+      const doc = ${anchorDoc};
+      const win = doc.defaultView;
+      const root = ${anchorRoot};
+      const a = root.querySelector("[part~=trigger]").getBoundingClientRect();
+      const b = root.querySelector("dialog").getBoundingClientRect();
+      const supported = win.CSS.supports("anchor-name", "--corsage-trigger") &&
+        win.CSS.supports("position-anchor", "--corsage-trigger") &&
+        win.CSS.supports("position-area", "bottom span-left") &&
+        win.CSS.supports("position-try-fallbacks", "flip-block flip-inline, --corsage-center") &&
+        win.matchMedia("(width >= 40rem) and (height >= 30rem) and (pointer: fine)").matches;
+      const centered = Math.abs((b.left + b.right) / 2 - win.innerWidth / 2) < 2 &&
+        Math.abs((b.top + b.bottom) / 2 - win.innerHeight / 2) < 2;
+      if (!supported) return centered;
+      const verticalGap = ${JSON.stringify(position.startsWith("top"))} ? b.top - a.bottom : a.top - b.bottom;
+      const horizontalGap = ${JSON.stringify(position.endsWith("right"))} ? Math.abs(b.right - a.right) : Math.abs(b.left - a.left);
+      return verticalGap >= 0 && verticalGap < 20 && horizontalGap < 2 &&
+        b.left >= 0 && b.top >= 0 && b.right <= win.innerWidth && b.bottom <= win.innerHeight;
+    })()`), true, "Dialog placement: " + position);
+  }
+  await view.evaluate('document.querySelector("#anchor-test").style.width = "320px"');
+  await until(`(() => {
+    const win = ${anchorDoc}.defaultView;
+    const rect = ${anchorRoot}.querySelector("dialog").getBoundingClientRect();
+    return win.innerWidth === 320 &&
+      Math.abs((rect.left + rect.right) / 2 - win.innerWidth / 2) < 2 &&
+      Math.abs((rect.top + rect.bottom) / 2 - win.innerHeight / 2) < 2;
+  })()`);
+  await view.evaluate('document.querySelector("#anchor-test").remove()');
   // Invalid placement must not load modules or move custom nodes.
   for (const invalid of ["inline", "trigger", "inline-empty", "trigger-empty", "custom"]) {
     await view.evaluate(`new Promise((resolve,reject) => {
@@ -256,7 +308,7 @@ try {
         await view.evaluate(`(() => {
         const dialog = ${shadow}.querySelector("dialog");
         const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
-        const b = dialog.querySelector('[part~="information"]').getBoundingClientRect();
+        const b = dialog.querySelector('[part~="settings"]').getBoundingClientRect();
         return dialog.getAttribute("aria-label") === "Utilities" &&
           (b.right <= a.left || b.top >= a.bottom);
       })()`),
