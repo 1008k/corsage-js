@@ -30,6 +30,7 @@ const demo = base + (ja ? 'playground/' : 'en/playground/');
 
 <section class="product-intro" aria-labelledby="product-tagline">
   <div class="intro-copy">
+    <img class="brand-logo" src={base + "demo/brand/logo-horizontal.svg"} alt="CorsageJS" width="1420" height="394" />
     <h2 id="product-tagline">{copy.title}</h2>
     <p>{copy.description}</p>
     <div class="intro-actions">
@@ -56,6 +57,12 @@ const demo = base + (ja ? 'playground/' : 'en/playground/');
     gap: clamp(1.25rem, 4vw, 3rem);
     align-items: center;
     padding-block: clamp(0.75rem, 3vw, 2rem);
+  }
+
+  .brand-logo {
+    width: min(100%, 20rem);
+    height: auto;
+    margin-block-end: 1rem;
   }
 
   .intro-copy h2 {
