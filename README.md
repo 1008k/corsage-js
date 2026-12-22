@@ -10,10 +10,12 @@ A lightweight JavaScript library that turns existing website metadata and browse
 
 ## Quick start
 
-Add one script to your shared HTML layout:
+The examples below target the 1.0.0-beta.3 preview. For production, use the [stable 0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0).
+
+Add one script to your shared HTML layout after the preview is published:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.3/dist/corsage.js" defer></script>
 ```
 
 A utilities button appears in the bottom-right corner. Available features are discovered automatically. No framework, runtime dependencies, external SDKs or tracking in the library.
@@ -131,7 +133,7 @@ The [live customizer](https://1008k.github.io/corsage-js/) generates integration
 
 ## Lightweight by design
 
-| Distribution file (1.0.0) | gzip |
+| Distribution file (earlier 1.0.0 development build) | gzip |
 | --- | ---: |
 | corsage.js (entry) | 5,060 B |
 | ui.js | 7,738 B |
@@ -139,7 +141,7 @@ The [live customizer](https://1008k.github.io/corsage-js/) generates integration
 | metadata.js | 3,071 B |
 | Total | 16,590 B |
 
-[CI build measurements](https://github.com/1008k/corsage-js/actions/runs/50710126422). Sizes are individually gzip-compressed files; actual transfers depend on enabled features, compression and caching.
+[CI build measurements](https://github.com/1008k/corsage-js/actions/runs/50710126422). The final beta.3 sizes are not yet measured. Sizes are individually gzip-compressed files; actual transfers depend on enabled features, compression and caching.
 
 The UI loads on first interaction, or at startup for direct placement. Theme and metadata modules load only when needed. No discovery requests are made to third-party services; only distribution assets and explicitly configured external JSON are fetched for initialization and display.
 

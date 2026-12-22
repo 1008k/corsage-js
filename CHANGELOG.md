@@ -1,14 +1,12 @@
 # Changelog
 
-## 1.0.0
+## 1.0.0-beta.3
 
-- Place standard utilities directly in site layouts, with or without the dialog.
 - Share configuration across languages with locale-specific URLs, social profiles, search templates and optional UI translations.
 - Place search and appearance/language settings before sharing and following, and keep the group order consistent across placements.
 - Open the modal near the built-in trigger on spacious, fine-pointer screens with CSS Anchor Positioning support.
 - Insert custom items into existing groups with `slot` instead of a separate Custom group.
 - Provide copyable direct-placement examples and a downloadable JSON configuration in the customizer.
-- Keep on-demand loading and inherit the site's color-scheme.
 
 **Migration from 0.5.0:** Update all distribution files together (internal modules are now ui.js and metadata.js). Standard labels default to English; use configuration labels for translations. Attribute- and class-based appearance integration requires the site's CSS to set color-scheme. Unassigned custom items now appear in Information (standard replacements retain their group); choose a group with `slot`. Replace custom-group CSS targeting `::part(custom)` with the target group's part or styles on the custom HTML itself. The existing `slot="actions"` continues to work.
 
