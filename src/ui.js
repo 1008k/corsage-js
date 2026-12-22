@@ -1,5 +1,5 @@
 import structureCSS from "./styles/ui-structure.css";
-import defaultsCSS from "./styles/ui-default.css";
+import appearanceCSS from "./styles/ui-appearance.css";
 import {
   httpUrl,
   links,
@@ -20,7 +20,7 @@ import {
   copyUrl,
 } from "./actions.js";
 const structure = new CSSStyleSheet();
-structure.replaceSync(structureCSS + "\n" + defaultsCSS);
+structure.replaceSync(structureCSS + "\n" + appearanceCSS);
 const el = (tag, part, text) => {
   const n = document.createElement(tag);
   if (part) n.setAttribute("part", part);
