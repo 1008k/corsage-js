@@ -65,7 +65,17 @@
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>プレビュー内の既存ボタンを利用します。導入先では実際の要素に合うセレクターを指定してください。</p>
-          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-item）</span></label>
+          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-custom）</span></label>
+          <label class="field" id="custom-slot-row" hidden>独自項目の追加先（slot）
+            <select id="custom-slot">
+              <option value="" selected>既定（サイト情報）</option>
+              <option value="search">検索</option>
+              <option value="settings">設定</option>
+              <option value="actions">共有</option>
+              <option value="follow">フォロー</option>
+              <option value="information">サイト情報</option>
+            </select>
+          </label>
           <label class="field">外観連携（data-theme-color-mode）
             <select id="theme-mode">
               <option value="inherit" hidden disabled>設定に従う</option>

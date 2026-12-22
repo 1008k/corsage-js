@@ -705,6 +705,22 @@ try {
     await view.evaluate('document.querySelector("#integration-code").value'),
     '<script src="/corsage.js" defer></script>',
   );
+  // The custom item follows its selected group in the editor, generated HTML and preview.
+  await view.evaluate(`(() => {
+    document.querySelector("#custom-item").click();
+    document.querySelector("#use-items").click();
+    const slot = document.querySelector("#custom-slot");
+    slot.value = "settings";
+    slot.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#item-options input[data-item=help]").closest("[role=group]") === document.querySelector("#item-options input[data-item=color-mode]").closest("[role=group]")'), true);
+  await view.evaluate('document.querySelector("#item-options input[data-item=help]").closest(".item-row").querySelector("button").click()');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-item="help" slot="settings"\') && document.querySelector("#integration-code").value.includes("color-mode help language")'), true);
+  await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("custom-slot") === "settings" && !document.querySelector("#open-preview").disabled');
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=settings] slot")?.assignedElements()[0]?.dataset.item === "help"');
+  await view.evaluate('document.querySelector("#reset-integration").click()');
+  assert.equal(await view.evaluate('document.querySelector("#custom-slot").value === "" && document.querySelector("#custom-slot-row").hidden && document.querySelector("#item-options input[data-item=help]").closest("[role=group]") === document.querySelector("#item-options input[data-item=contact]").closest("[role=group]")'), true);
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
     placement.value = "trigger";

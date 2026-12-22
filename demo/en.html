@@ -66,6 +66,16 @@
           </label>
           <p id="trigger-hint" class="hint" hidden>Uses an existing button in the preview. Specify a selector matching your own site's element.</p>
           <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> Add a custom item example (data-custom)</span></label>
+          <label class="field" id="custom-slot-row" hidden>Custom item group (slot)
+            <select id="custom-slot">
+              <option value="" selected>Default (Site information)</option>
+              <option value="search">Search</option>
+              <option value="settings">Settings</option>
+              <option value="actions">Share</option>
+              <option value="follow">Follow</option>
+              <option value="information">Site information</option>
+            </select>
+          </label>
           <label class="field">Theme integration (data-theme-color-mode)
             <select id="theme-mode">
               <option value="inherit" hidden disabled>Use configuration</option>

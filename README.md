@@ -127,7 +127,7 @@ Style the components using CSS custom properties and Shadow Parts, for example:
 }
 ```
 
-The [live customizer](https://1008k.github.io/corsage-js/) generates integration code, JSON and CSS examples.
+The [live customizer](https://1008k.github.io/corsage-js/) generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
 
 ## Lightweight by design
 

@@ -267,6 +267,7 @@ const searchInput = document.querySelector("#search-url");
 const useItems = document.querySelector("#use-items");
 const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
+const customSlot = document.querySelector("#custom-slot");
 const integrationCode = document.querySelector("#integration-code");
 const integrationStatus = document.querySelector("#integration-status");
 const configEnabled = document.querySelector("#use-config");
@@ -277,14 +278,15 @@ let appliedConfig = "{}";
 let configRevision = 0;
 let previousConfig = "";
 const groups = [
-  [t("検索"), ["search"]],
-  [t("設定"), ["color-mode", "language"]],
-  [t("共有"), ["share", "copy"]],
-  [t("フォロー"), ["google", "feed", "social"]],
-  [t("サイト情報"), ["contact", "privacy", "terms", "help"]],
+  ["search", t("検索"), ["search"]],
+  ["settings", t("設定"), ["color-mode", "language"]],
+  ["actions", t("共有"), ["share", "copy"]],
+  ["follow", t("フォロー"), ["google", "feed", "social"]],
+  ["information", t("サイト情報"), ["contact", "privacy", "terms", "help"]],
 ];
-const ids = groups.flatMap(([, items]) => items);
+const ids = groups.flatMap(([, , items]) => items);
 const itemRows = new Map();
+const itemGroups = new Map();
 let previewURL = new URL(preview.getAttribute("src"), location.href).href;
 let previewLanguage = ja ? "ja" : "en";
 let previewTimer;
@@ -330,6 +332,7 @@ function settings(includeConfig = true) {
   if (hasCustomItem()) {
     attributes["data-custom"] = "#site-utilities";
     params.set("custom", "1");
+    if (customSlot.value) params.set("custom-slot", customSlot.value);
   }
   if (includeConfig && configEnabled.checked) {
     attributes["data-config"] = "#corsage-config";
@@ -344,7 +347,9 @@ function renderIntegration() {
     .join("");
   const script = '<script src="/corsage.js" defer' + attrs + "></script>";
   const element = hasCustomItem()
-    ? '\n<div id="site-utilities" hidden>\n  <a data-item="help" href="#help">' +
+    ? '\n<div id="site-utilities" hidden>\n  <a data-item="help"' +
+      (customSlot.value ? ' slot="' + customSlot.value + '"' : "") +
+      ' href="#help">' +
       t("独自項目") +
       "</a>\n</div>"
     : "";
@@ -377,6 +382,8 @@ function syncItemControls() {
     : (configEnabled.checked ? "None" : "None (default)");
   document.querySelector("#search-fields").hidden = !useSearch.checked;
   itemOptions.hidden = !useItems.checked;
+  document.querySelector("#custom-slot-row").hidden = !hasCustomItem();
+  moveCustomRow();
   itemRows.get("help").hidden = !hasCustomItem();
   syncOrderButtons();
   document.querySelector("#trigger-hint").hidden =
@@ -431,14 +438,14 @@ function syncOrderButtons() {
   for (const list of itemOptions.querySelectorAll(".item-group")) {
     const rows = visibleRows(list);
     for (const [index, row] of rows.entries()) {
-      row
-        .querySelector("button[data-move]")
-        ?.setAttribute("aria-disabled", String(index === 0));
+      const button = row.querySelector("button[data-move]");
+      button.hidden = rows.length < 2;
+      button.setAttribute("aria-disabled", String(index === 0));
     }
   }
 }
 
-for (const [name, groupIds] of groups) {
+for (const [group, name, groupIds] of groups) {
   const section = document.createElement("div");
   const heading = document.createElement("strong");
   heading.textContent = name;
@@ -446,6 +453,7 @@ for (const [name, groupIds] of groups) {
   list.className = "item-group";
   list.setAttribute("role", "group");
   list.setAttribute("aria-label", name);
+  itemGroups.set(group, list);
   section.append(heading, list);
   itemOptions.append(section);
   for (const id of groupIds) {
@@ -459,29 +467,34 @@ for (const [name, groupIds] of groups) {
     check.defaultChecked = true;
     label.append(check, name);
     row.append(label);
-    if (groupIds.length > 1) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.move = "-1";
-      button.textContent = "↑";
-      const action = ja ? name + "を上へ" : "Move " + name + " up";
-      button.setAttribute("aria-label", action);
-      button.title = action;
-      button.addEventListener("click", () => {
-        const rows = visibleRows(list);
-        const other = rows[rows.indexOf(row) - 1];
-        if (!other) return;
-        list.insertBefore(row, other);
-        button.focus();
-        changeSettings();
-      });
-      row.append(button);
-    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.move = "-1";
+    button.textContent = "↑";
+    const action = ja ? name + "を上へ" : "Move " + name + " up";
+    button.setAttribute("aria-label", action);
+    button.title = action;
+    button.addEventListener("click", () => {
+      const parent = row.parentElement;
+      const rows = visibleRows(parent);
+      const other = rows[rows.indexOf(row) - 1];
+      if (!other) return;
+      parent.insertBefore(row, other);
+      button.focus();
+      changeSettings();
+    });
+    row.append(button);
     list.append(row);
     itemRows.set(id, row);
   }
 }
+function moveCustomRow() {
+  const row = itemRows.get("help");
+  const list = itemGroups.get(customSlot.value) ?? itemGroups.get("information");
+  if (row.parentElement !== list) list.append(row);
+}
 function resetOrder() {
+  moveCustomRow();
   for (const id of ids) {
     const row = itemRows.get(id);
     row.parentElement.append(row);
