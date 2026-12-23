@@ -65,6 +65,8 @@ if (params.has("custom") || shared.custom === "#site-utilities") {
   source.hidden = true;
   const link = document.createElement("a");
   link.dataset.item = "help";
+  const slot = params.get("custom-slot");
+  if (slot) link.slot = slot;
   link.href = "#help";
   link.textContent = en ? "Custom item" : "独自項目";
   source.append(link);

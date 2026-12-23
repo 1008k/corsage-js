@@ -94,6 +94,58 @@ try {
     await view.evaluate(root + '.activeElement?.getAttribute("part")'),
     "trigger",
   );
+  // Native modal positioning is progressively enhanced only in supported wide, fine-pointer viewports.
+  await view.evaluate(`(() => {
+    const frame = document.createElement("iframe");
+    frame.id = "anchor-test";
+    frame.style.cssText = "width: 800px; height: 600px; border: 0; max-width: none";
+    document.body.append(frame);
+    const doc = frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html><body></body></html>');
+    doc.close();
+    const script = doc.createElement("script");
+    script.src = new URL("/dist/corsage.js", location.href).href;
+    script.dataset.include = "copy";
+    doc.head.append(script);
+  })()`);
+  const anchorDoc = 'document.querySelector("#anchor-test").contentDocument';
+  const anchorHost = anchorDoc + '.querySelector("#corsage-js")';
+  const anchorRoot = anchorHost + '?.shadowRoot';
+  await until(anchorRoot + '?.querySelector("[part~=trigger]") != null');
+  await view.evaluate(anchorRoot + '.querySelector("[part~=trigger]").click()');
+  await until(anchorRoot + '?.querySelector("dialog")?.open === true');
+  for (const position of ["bottom-right", "bottom-left", "top-right", "top-left"]) {
+    await view.evaluate(anchorHost + '.setAttribute("data-corsage-js-position", ' + JSON.stringify(position) + ')');
+    assert.equal(await view.evaluate(`(() => {
+      const doc = ${anchorDoc};
+      const win = doc.defaultView;
+      const root = ${anchorRoot};
+      const a = root.querySelector("[part~=trigger]").getBoundingClientRect();
+      const b = root.querySelector("dialog").getBoundingClientRect();
+      const supported = win.CSS.supports("anchor-name", "--corsage-trigger") &&
+        win.CSS.supports("position-anchor", "--corsage-trigger") &&
+        win.CSS.supports("position-area", "bottom span-left") &&
+        win.CSS.supports("position-try-fallbacks", "flip-block flip-inline, --corsage-center") &&
+        win.matchMedia("(width >= 40rem) and (height >= 30rem) and (pointer: fine)").matches;
+      const centered = Math.abs((b.left + b.right) / 2 - win.innerWidth / 2) < 2 &&
+        Math.abs((b.top + b.bottom) / 2 - win.innerHeight / 2) < 2;
+      if (!supported) return centered;
+      const verticalGap = ${JSON.stringify(position.startsWith("top"))} ? b.top - a.bottom : a.top - b.bottom;
+      const horizontalGap = ${JSON.stringify(position.endsWith("right"))} ? Math.abs(b.right - a.right) : Math.abs(b.left - a.left);
+      return verticalGap >= 0 && verticalGap < 20 && horizontalGap < 2 &&
+        b.left >= 0 && b.top >= 0 && b.right <= win.innerWidth && b.bottom <= win.innerHeight;
+    })()`), true, "Dialog placement: " + position);
+  }
+  await view.evaluate('document.querySelector("#anchor-test").style.width = "320px"');
+  await until(`(() => {
+    const win = ${anchorDoc}.defaultView;
+    const rect = ${anchorRoot}.querySelector("dialog").getBoundingClientRect();
+    return win.innerWidth === 320 &&
+      Math.abs((rect.left + rect.right) / 2 - win.innerWidth / 2) < 2 &&
+      Math.abs((rect.top + rect.bottom) / 2 - win.innerHeight / 2) < 2;
+  })()`);
+  await view.evaluate('document.querySelector("#anchor-test").remove()');
   // Invalid placement must not load modules or move custom nodes.
   for (const invalid of ["inline", "trigger", "inline-empty", "trigger-empty", "custom"]) {
     await view.evaluate(`new Promise((resolve,reject) => {
@@ -194,7 +246,7 @@ try {
       document.body.append(frame);
       const doc = frame.contentDocument;
       doc.open();
-      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed">Privacy</button></div></body></html>');
+      doc.write('<!doctype html><html lang="en"><body><header id="mount"><button id="external">Menu</button></header><div id="utilities" hidden><button id="plain">Plain</button><button data-item="privacy" id="keyed" slot="settings">Privacy</button><button id="follow-extra" data-item="follow-extra" slot="follow">More</button></div></body></html>');
       doc.close();
       const button = doc.getElementById("plain");
       button.addEventListener("click", () => { button.textContent = "Clicked"; });
@@ -235,6 +287,11 @@ try {
       shadow +
       ').querySelectorAll("slot")].flatMap(slot => slot.assignedElements()).map(node => node.id)';
     assert.equal(await view.evaluate(assigned + '.includes("keyed")'), true);
+    assert.equal(await view.evaluate(shadow + '.querySelector("[part~=settings] slot").assignedElements()[0].id'), "keyed");
+    if (placement !== "trigger") {
+      assert.equal(await view.evaluate(shadow + '.querySelector("[part~=information] slot").assignedElements()[0].id'), "plain");
+      assert.equal(await view.evaluate(shadow + '.querySelector("[part~=follow] slot").assignedElements()[0].id'), "follow-extra");
+    }
     assert.equal(
       await view.evaluate(assigned + '.includes("plain")'),
       placement !== "trigger",
@@ -251,7 +308,7 @@ try {
         await view.evaluate(`(() => {
         const dialog = ${shadow}.querySelector("dialog");
         const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
-        const b = dialog.querySelector('[part~="information"]').getBoundingClientRect();
+        const b = dialog.querySelector('[part~="settings"]').getBoundingClientRect();
         return dialog.getAttribute("aria-label") === "Utilities" &&
           (b.right <= a.left || b.top >= a.bottom);
       })()`),
@@ -621,7 +678,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-include="copy language color-mode"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="color-mode language copy"\')',
     ),
     true,
   );
@@ -632,16 +689,16 @@ try {
     true,
   );
   await view.evaluate(
-    `document.querySelector("#item-options input[data-item=color-mode]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
+    `document.querySelector("#item-options input[data-item=language]").closest(".item-row").querySelector('button[data-move="-1"]').click()`,
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#integration-code").value.includes(\'data-include="copy color-mode language"\')',
+      'document.querySelector("#integration-code").value.includes(\'data-include="language color-mode copy"\')',
     ),
     true,
   );
   await until(
-    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "copy color-mode language" && !document.querySelector("#open-preview").disabled',
+    'new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("include") === "language color-mode copy" && !document.querySelector("#open-preview").disabled',
   );
   await view.evaluate('document.querySelector("#open-preview").click()');
   await until(
@@ -700,6 +757,22 @@ try {
     await view.evaluate('document.querySelector("#integration-code").value'),
     '<script src="/corsage.js" defer></script>',
   );
+  // The custom item follows its selected group in the editor, generated HTML and preview.
+  await view.evaluate(`(() => {
+    document.querySelector("#custom-item").click();
+    document.querySelector("#use-items").click();
+    const slot = document.querySelector("#custom-slot");
+    slot.value = "settings";
+    slot.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  assert.equal(await view.evaluate('document.querySelector("#item-options input[data-item=help]").closest("[role=group]") === document.querySelector("#item-options input[data-item=color-mode]").closest("[role=group]")'), true);
+  await view.evaluate('document.querySelector("#item-options input[data-item=help]").closest(".item-row").querySelector("button").click()');
+  assert.equal(await view.evaluate('document.querySelector("#integration-code").value.includes(\'data-item="help" slot="settings"\') && document.querySelector("#integration-code").value.includes("color-mode help language")'), true);
+  await until('new URL(document.querySelector("#preview").contentDocument.URL).searchParams.get("custom-slot") === "settings" && !document.querySelector("#open-preview").disabled');
+  await view.evaluate('document.querySelector("#open-preview").click()');
+  await until('document.querySelector("#preview").contentDocument.querySelector("#corsage-js")?.shadowRoot?.querySelector("[part~=settings] slot")?.assignedElements()[0]?.dataset.item === "help"');
+  await view.evaluate('document.querySelector("#reset-integration").click()');
+  assert.equal(await view.evaluate('document.querySelector("#custom-slot").value === "" && document.querySelector("#custom-slot-row").hidden && document.querySelector("#item-options input[data-item=help]").closest("[role=group]") === document.querySelector("#item-options input[data-item=contact]").closest("[role=group]")'), true);
   await view.evaluate(`(() => {
     const placement = document.querySelector("#placement");
     placement.value = "trigger";
@@ -953,7 +1026,7 @@ try {
   await until(root + '?.querySelector("button") != null');
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate(root + '.querySelector("[part~=information] .row-list").lastElementChild.matches("form[part~=item-search]")'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("dialog > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
   await view.evaluate(`(() => {
     const form = ${root}.querySelector("[part~=item-search]");
     form.querySelector("input").value = "   ";
@@ -976,11 +1049,12 @@ try {
     document.body.append(frame);
     const doc = frame.contentDocument;
     doc.open();
-    doc.write('<!doctype html><html lang="en"><body><div id="preferences" data-corsage="color-mode"></div><div id="appearance" data-corsage="color-mode"></div></body></html>');
+    doc.write('<!doctype html><html lang="en"><body><div id="preferences" data-corsage="copy language color-mode search"></div><div id="appearance" data-corsage="color-mode"></div></body></html>');
     doc.close();
     const script = doc.createElement("script");
     script.src = new URL("/dist/corsage.js", location.href).href;
     script.dataset.themeColorMode = "attribute:data-theme";
+    script.dataset.search = "/search?q={searchTerms}";
     script.onload = resolve;
     script.onerror = reject;
     doc.head.append(script);
@@ -990,6 +1064,7 @@ try {
   const combinedPrimary = combined + '.querySelector("#preferences corsage-direct")?.shadowRoot';
   await until(combinedPrimary + '?.querySelector("[part~=theme-selected]") != null');
   await until(combinedRoot + '?.querySelector("button") != null');
+  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[part~=direct] > [role=group]:not([hidden])")].map(group => group.part[0])'), ["search", "settings", "actions"]);
   await view.evaluate(combinedPrimary + '.querySelector("button[aria-label=Dark]").click()');
   await view.evaluate(combinedRoot + '.querySelector("button").click()');
   await until(combinedRoot + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"');

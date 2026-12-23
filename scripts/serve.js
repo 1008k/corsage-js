@@ -9,7 +9,7 @@ export function startServer(port = 4173, smoke = false) {
       if (smoke && url.pathname === "/dist/failure/corsage.js")
         return new Response(Bun.file(resolve(root, "dist/corsage.js")));
       if (url.pathname === "/")
-        return Response.redirect(new URL("/demo/index.html", url), 302);
+        return Response.redirect(new URL("/demo/en.html", url), 302);
       let path;
       try {
         path = resolve(root, "." + decodeURIComponent(url.pathname));
