@@ -1,0 +1,59 @@
+---
+title: Customize
+description: Customize CorsageJS placement, visible tools, and shared configuration.
+sidebar:
+  order: 2
+---
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+## Put the menu in your header
+
+The target element must exist in the DOM before initialization.
+
+```html
+<header id="site-header">...</header>
+<script src="/assets/corsage/corsage.js" defer
+  data-placement="inline" data-placement-target="#site-header"></script>
+```
+
+## Open from an existing button
+
+Use `trigger` when the site manages the button's appearance and accessible name.
+
+```html
+<button id="site-tools" type="button">Site utilities</button>
+<script src="/assets/corsage/corsage.js" defer
+  data-placement="trigger" data-placement-target="#site-tools"></script>
+```
+
+## Show only selected tools
+
+```html
+<script src="/assets/corsage/corsage.js" defer
+  data-include="copy feed language"></script>
+```
+
+A tool still requires the corresponding metadata or browser support.
+
+## Share configuration between pages
+
+```html
+<script src="/assets/corsage/corsage.js" defer
+  data-config="/corsage-config.json"></script>
+```
+
+Example `/corsage-config.json`:
+
+```json
+{
+  "search": "/?s={searchTerms}"
+}
+```
+
+External JSON cannot control DOM placement or appearance integration. See the <a href={base + 'en/reference/'}>reference</a>.
+
+## Place individual tools directly (beta)
+
+`data-corsage` and `data-placement="none"` are beta features and are not included in stable v0.5.0.
+
+See the <a href={base + 'demo/inline.html'}>direct-placement demo</a>.

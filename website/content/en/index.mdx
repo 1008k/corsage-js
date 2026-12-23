@@ -1,11 +1,70 @@
 ---
 title: CorsageJS
+description: A lightweight JavaScript library that uses your existing HTML metadata to add sharing, feeds, and language switching.
 template: splash
+sidebar:
+  order: 0
+prev: false
+next: false
+hero:
+  tagline: Little utilities, naturally gathered.
+  actions:
+    - text: Getting Started
+      link: ./guide/
+      icon: right-arrow
+    - text: Playground
+      link: ./playground/
+      variant: secondary
 ---
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## Little utilities, naturally gathered.
 
-CorsageJS turns existing HTML metadata and browser capabilities into sharing, feeds, and language controls. The library has no runtime dependencies or tracking.
+## Explore the documentation
 
-<a href={base + "en/guide/"}>Read the guide</a> · <a href={base + "demo/en.html"}>Try the Playground</a>
+- [Getting Started](./guide/): install and verify the library.
+- [Customize](./customize/): change placement, visible tools, and settings.
+- [Reference](./reference/): configuration, metadata, and styling.
+- [Playground](./playground/): preview and generate embed code.
+
+## What your existing metadata can do
+
+- **Share a page.** Use its canonical URL and title to offer sharing and link copying.
+- **Keep up with updates.** Bring RSS or Atom feeds and social profile links together so visitors can subscribe or follow.
+- **Switch language or appearance.** Turn `hreflang` into a language switcher. Appearance controls can connect to the theme mechanism you specify.
+
+Unavailable items stay hidden. There are no runtime dependencies, and features load only when needed. <a href={base + "en/customize/"}>Customize CorsageJS</a> · <a href={base + "en/reference/"}>See the configuration reference</a>.
+
+<h2 id="install">Installation</h2>
+
+Add this tag to the `<head>` of your shared HTML layout. The button at the bottom right opens the tools available on the current page.
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+```
+
+This example pins the published v0.5.0 release. To self-host, download a release from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` directory structure intact.
+
+<a href={base + "en/guide/"}>Read the installation guide</a>. To change the placement or choose which tools to show, <a href={base + "en/playground/"}>preview your settings and generate the embed code in the Playground</a>.
+
+<h2 id="faq">Frequently asked questions</h2>
+
+<details>
+  <summary>Does it work with WordPress and Astro?</summary>
+  <p>Yes. If you can add a script tag to your shared layout, you can use CorsageJS. No dedicated plugin or framework is required.</p>
+</details>
+
+<details>
+  <summary>Why don’t I see feeds or a language switcher?</summary>
+  <p>Tools without matching metadata stay hidden. Check the RSS or Atom link and the hreflang links to translated pages. The native share button also depends on browser support for the Web Share API.</p>
+</details>
+
+<details>
+  <summary>Can I change the appearance or choose which tools to show?</summary>
+  <p>Yes. Select tools through HTML attributes or a JSON configuration, and adjust the appearance with CSS custom properties or Shadow Parts. The Playground is the easiest place to try it.</p>
+</details>
+
+<details>
+  <summary>Does the library track visitors?</summary>
+  <p>No. The library has no tracking or external SDKs. It loads its own assets and fetches an external JSON configuration only if the site owner specifies one.</p>
+</details>

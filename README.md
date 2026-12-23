@@ -1,12 +1,14 @@
 # CorsageJS
 
+<img src="demo/brand/logo-horizontal.svg" alt="CorsageJS" width="320">
+
 English · [日本語](README.ja.md)
 
 *Little utilities, naturally gathered.*
 
 A lightweight JavaScript library that turns existing website metadata and browser capabilities into useful visitor controls.
 
-**[Product website](https://1008k.github.io/corsage-js/)** · [Live demo and customizer](https://1008k.github.io/corsage-js/demo/en.html) · [日本語デモ](https://1008k.github.io/corsage-js/demo/index.html) · [Changelog](CHANGELOG.md)
+**[Product website](https://1008k.github.io/corsage-js/)** · [Live demo and customizer](https://1008k.github.io/corsage-js/en/playground/) · [日本語デモ](https://1008k.github.io/corsage-js/playground/) · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -129,7 +131,7 @@ Style the components using CSS custom properties and Shadow Parts, for example:
 }
 ```
 
-The [live customizer](https://1008k.github.io/corsage-js/demo/en.html) generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
+The [live customizer](https://1008k.github.io/corsage-js/en/playground/) generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
 
 ## Lightweight by design
 

@@ -1,6 +1,6 @@
 # 製品サイトの確認
 
-`content/` に日本語、`content/en/` に英語のページを置く。PlaygroundとJSONサンプルは既存の `demo/` を正本とし、製品サイト用に複製しない。
+`content/` に日本語、`content/en/` に英語のページを置く。Playgroundは `/playground/` と `/en/playground/` に置く。操作部分は `demo/index.html` と `demo/en.html` のマーカーで囲んだHTMLをビルド時に再利用する。プレビューのiframe、設定JSONと配布ファイルは従来の公開パスを使い、旧デモページも残す。
 
 CorsageJSのリポジトリから次を実行すると、文書と既存デモ、ビルド済みの配布ファイルを新規ディレクトリへまとめられる。CorsageJS本体のビルドは `package.json` 指定のBunで行う。Starlight Kitの依存関係は製品リポジトリに追加しない。
 

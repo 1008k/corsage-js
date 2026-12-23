@@ -1,14 +1,79 @@
 ---
-title: リファレンス
+title: 設定リファレンス
+description: CorsageJSのHTML属性、メタデータの検出条件、設定JSON、CSSの例。
 sidebar:
-  order: 2
+  order: 3
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## 設定は必要なときだけ
+## HTML属性
 
-対象要素を指定して配置したり、既存のcanonical、hreflang、RSSなどから情報を取得したりできます。外観はCSS変数とShadow Partsで調整します。詳しい仕様と利用できる項目はREADMEで確認できます。
+以下は安定版v0.5.0から利用できます。タグの追加と基本確認は<a href={base + "guide/"}>導入ガイド</a>を参照してください。
 
-<a href={base + "demo/config.ja.json"}>JSON設定のサンプル</a>
+| 属性 | 用途 | 例 |
+| --- | --- | --- |
+| `data-include` | メニューに載せる項目とグループ内の順序 | `copy feed language` |
+| `data-placement` | メニューの開き口を固定配置・インライン配置・外部ボタンのいずれかに変更 | `bottom-left`、`inline`、`trigger` |
+| `data-placement-target` | inline・triggerの対象をCSSセレクターで指定 | `#site-header`、`#menu-button` |
+| `data-custom` | 独自項目を置いたコンテナのセレクター | `#site-utilities` |
+| `data-config` | 設定ファイルのURLか、同じページに置いたJSONのID | `/corsage-config.json`、`#corsage-config` |
+| `data-search` | サイト内検索の既存URL | `/?s={searchTerms}` |
+| `data-theme-color-mode` | サイトの外観制御と連携 | `attribute:data-theme` |
 
-<a href="https://github.com/1008k/corsage-js#readme">READMEの仕様一覧</a> · <a href={base + "demo/index.html"}>Playgroundで設定を確認する</a>
+## 検出条件
+
+| 項目ID | 表示条件 |
+| --- | --- |
+| `share` / `copy` | canonicalまたは現在の有効なHTTP(S) URL。共有にはWeb Share APIも必要 |
+| `feed` | RSS・Atomの `rel="alternate"` リンク |
+| `social` | SNSのメタタグ、`rel="me"`、または運営者のJSON-LD |
+| `language` | 別言語を指す `hreflang` リンク |
+| `color-mode` | サイトの外観切替方式を属性などで明示 |
+| `privacy` / `terms` | `rel="privacy-policy"` / `rel="terms-of-service"` のリンク |
+| `search` | HTML属性かJSONに有効な検索URLを指定 |
+
+全項目と条件は[READMEの対応機能表](https://github.com/1008k/corsage-js#対応機能と有効化)を参照してください。
+
+## 設定JSON
+
+複数ページで共通設定を使う例です。まずHTMLに指定します。
+
+```html
+<script
+  src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js"
+  defer
+  data-config="/corsage-config.json">
+</script>
+```
+
+`/corsage-config.json` を次のように配信します。
+
+```json
+{
+  "search": "/?s={searchTerms}"
+}
+```
+
+同じ設定をページ内だけで使うなら、`<script type="application/json" id="corsage-config">…</script>` にJSONを置き、`data-config="#corsage-config"` を指定します。HTML属性、JSON、既定値・自動検出の順で優先します。たとえば `data-search=""` はJSONの検索を無効にします。
+
+別オリジンのJSONにはCORSが必要です。コンテンツセキュリティポリシー（CSP）を設定している場合は `connect-src` も確認してください。外部JSONからDOMの配置先・独自項目・外観連携は指定できません。取得に失敗したときはHTML属性と自動検出で初期化します。
+
+## CSSで見た目を調整する
+
+サイトのCSSから公開CSS変数やShadow Partsを使えます。
+
+```css
+#corsage-js {
+  --corsage-border-radius: 0.5rem;
+}
+
+#corsage-js::part(item-copy) {
+  font-weight: 600;
+}
+```
+
+## ベータ版の機能
+
+v1.0.0-beta.2では、`data-corsage="share copy"` で個別の項目を要素内に直接出し、`data-placement="none"` で標準メニューを出さない構成が使えます。安定版の `inline` は「メニューを開く標準ボタン」の置き場所を変える機能で、個別項目の直接配置とは異なります。
+
+ベータに対応したラベル設定は<a href={base + "demo/config.ja.json"}>日本語の設定JSON例</a>、直接配置は<a href={base + "demo/inline.html"}>直接配置のデモ</a>を参照してください。<a href={base + "playground/"}>Playground</a>も開発中のビルドで動きます。

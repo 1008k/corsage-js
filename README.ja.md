@@ -8,7 +8,7 @@
 
 *Little utilities, naturally gathered.*
 
-**[ライブデモを試す](https://1008k.github.io/corsage-js/demo/index.html)** · [English demo](https://1008k.github.io/corsage-js/demo/en.html) · [AIエージェントで導入](#aiエージェントで導入)
+**[ライブデモを試す](https://1008k.github.io/corsage-js/playground/)** · [English demo](https://1008k.github.io/corsage-js/en/playground/) · [AIエージェントで導入](#aiエージェントで導入)
 
 ブラウザ上で配置・表示項目・メタデータ・CSSを変更し、プレビューを確認しながら導入コードを生成できる。
 
