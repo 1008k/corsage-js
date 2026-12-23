@@ -32,7 +32,8 @@ These options are available in stable v0.5.0. See the <a href={base + "en/guide/
 | `privacy` / `terms` | Links with `rel="privacy-policy"` or `rel="terms-of-service"` |
 | `search` | A valid search URL provided via an HTML attribute or JSON |
 
-See the [README](https://github.com/1008k/corsage-js#readme) for the full list.
+| `google` | Public hostname, subject to Google's eligibility requirements |
+| `contact` | Publisher JSON-LD ContactPoint URL or JSON configuration |
 
 ## JSON configuration
 
@@ -74,6 +75,14 @@ Use public CSS custom properties and Shadow Parts from the site stylesheet.
 
 ## Beta features
 
-v1.0.0-beta.2 can render individual tools directly in an element with `data-corsage="share copy"`. Use `data-placement="none"` to hide the standard menu. Stable `inline` moves the menu button into the page; it does not embed individual tools.
+v1.0.0-beta.3 can render individual tools directly in an element with `data-corsage="share copy"`. Use `data-placement="none"` to hide the standard menu. Stable `inline` moves the menu button into the page; it does not embed individual tools.
 
 See the <a href={base + "demo/config.ja.json"}>Japanese label configuration example</a> and <a href={base + "demo/inline.html"}>direct placement demo</a> for beta features. The <a href={base + "en/playground/"}>Playground</a> also runs the development build.
+
+### Localization and custom items
+
+`locales` overrides `contact`, `privacy`, `terms`, `social`, `search`, and `labels` per language. Common settings, primary language, and exact language tag apply in that order; HTML attributes take precedence. Unspecified labels default to English.
+
+Custom items accept `slot` values `search`, `settings`, `actions`, `follow`, and `information`. With no valid slot, replacements retain their standard group and new items appear in Information. The modal opens near its built-in trigger only on supported browsers with sufficient viewport space and a fine pointer.
+
+[Detailed integration examples](https://github.com/1008k/corsage-js#readme) · [CSS variables and Shadow Parts](https://github.com/1008k/corsage-js/blob/main/DESIGN.md#スタイルの公開インターフェース)

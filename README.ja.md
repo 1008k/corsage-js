@@ -28,15 +28,17 @@
 
 ## 導入
 
-以下は1.0.0-beta.3のプレビュー版向け。安定版は[0.5.0の導入手順](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照。beta.3の公開後、HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
+安定版v0.5.0を導入するには、HTMLのheadなど、サイト共通のレイアウトに次のタグを追加する。画面右下に三点リーダーのボタンが表示され、利用できる機能が自動構成される。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.3/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
 ```
 
 更新時は[GitHub Releases](https://github.com/1008k/corsage-js/releases)で公開済みバージョンを確認し、固定バージョンを指定する。自己ホストする場合はReleaseのZIPを取得し、`dist/` 内の構成を維持して配置する。以降の例では自己ホスト時の `/corsage.js` を使用する。
 
 [Changelog](CHANGELOG.md)
+
+以下の詳細な設定例はv1.0.0-beta.3向け。安定版の仕様は[0.5.0の導入手順](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照。ベータ版の導入前にReleasesで公開状況を確認する。
 
 ## 対応機能と有効化
 

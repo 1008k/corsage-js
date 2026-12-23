@@ -32,7 +32,8 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 | `privacy` / `terms` | `rel="privacy-policy"` / `rel="terms-of-service"` のリンク |
 | `search` | HTML属性かJSONに有効な検索URLを指定 |
 
-全項目と条件は[READMEの対応機能表](https://github.com/1008k/corsage-js#対応機能と有効化)を参照してください。
+| `google` | 公開ホスト名（Google側の利用条件あり） |
+| `contact` | 運営者のJSON-LD ContactPoint URLまたは設定JSON |
 
 ## 設定JSON
 
@@ -74,6 +75,14 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 ## ベータ版の機能
 
-v1.0.0-beta.2では、`data-corsage="share copy"` で個別の項目を要素内に直接出し、`data-placement="none"` で標準メニューを出さない構成が使えます。安定版の `inline` は「メニューを開く標準ボタン」の置き場所を変える機能で、個別項目の直接配置とは異なります。
+v1.0.0-beta.3では、`data-corsage="share copy"` で個別の項目を要素内に直接出し、`data-placement="none"` で標準メニューを出さない構成が使えます。安定版の `inline` は「メニューを開く標準ボタン」の置き場所を変える機能で、個別項目の直接配置とは異なります。
 
 ベータに対応したラベル設定は<a href={base + "demo/config.ja.json"}>日本語の設定JSON例</a>、直接配置は<a href={base + "demo/inline.html"}>直接配置のデモ</a>を参照してください。<a href={base + "playground/"}>Playground</a>も開発中のビルドで動きます。
+
+### 言語別設定と独自項目
+
+`locales` は `contact`、`privacy`、`terms`、`social`、`search`、`labels` を言語別に上書きします。共通設定、基本言語、完全一致の順で適用し、HTML属性が優先されます。未指定のラベルは英語です。
+
+独自項目の `slot` は `search`、`settings`、`actions`、`follow`、`information` のいずれかです。未指定・不正値の場合、標準項目の置き換えは元のグループ、新規項目はInformationに配置します。標準トリガー近傍へのダイアログ表示は対応ブラウザ・十分な画面領域・精密なポインターが条件です。
+
+[詳細な日本語仕様](https://github.com/1008k/corsage-js/blob/main/README.ja.md) · [CSS変数とShadow Parts一覧](https://github.com/1008k/corsage-js/blob/main/DESIGN.md#スタイルの公開インターフェース)

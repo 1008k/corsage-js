@@ -16,7 +16,7 @@ const markup = controls[lang].replace(/\b(src|href)="\.\//g, (_, attribute) => a
 <link rel="stylesheet" href={demo + 'customizer.css'} />
 <div class="corsage-playground not-content">
   <p class="playground-guide">
-    {lang === 'ja' ? '開発中のバージョンを使った動作例です。安定版の導入方法は' : 'This demo runs the development build. '}
+    {lang === 'ja' ? 'v1.0.0-beta.3の開発ビルドです。生成コードの /corsage.js は同じバージョンの配布資産を自己ホストした場合のパスです。安定版の導入方法は' : 'This demo runs the v1.0.0-beta.3 development build. Generated code uses /corsage.js as a self-hosted path for matching distribution files. '}
     <a href={base + (lang === 'ja' ? 'guide/' : 'en/guide/')}>{lang === 'ja' ? '導入ガイド' : 'See the installation guide'}</a>
     {lang === 'ja' ? 'を参照してください。' : ' for the stable release.'}
   </p>
