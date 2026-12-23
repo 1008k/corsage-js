@@ -19,6 +19,7 @@ hero:
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
+共有、購読、言語切替など、サイトごとに作り直しがちな機能をひとつに。既存のHTMLを活かし、scriptタグ1つで利用できる機能をまとめます。
 
 ## いまある情報で、できること
 
@@ -26,7 +27,11 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 - **更新を追いかける。** RSS・AtomやSNSプロフィールへのリンクがあれば、購読やフォローを案内できます。
 - **別の言語や表示設定を選ぶ。** `hreflang` から言語切替を組み立てます。外観切替は、サイト側の方式を指定して連携できます。
 
-使えない項目は表示しません。ランタイム依存はなく、必要な機能だけを読み込みます。
+## 軽量で、サイトに合わせやすい
+
+- **自動検出** — 既存のメタデータを再利用し、利用できない項目は表示しません。
+- **必要なときだけ読み込み** — ランタイム依存ゼロ。ライブラリ本体にトラッキングはありません。
+- **柔軟な配置と外観** — 固定ボタンや既存ボタン、CSS変数とShadow Partsでサイトに合わせられます。
 
 <a href={base + "customize/"}>カスタマイズ</a> · <a href={base + "reference/"}>設定リファレンスを見る</a>
 
@@ -40,7 +45,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 ここでは公開済みのv0.5.0を固定した例を使っています。自己ホストする場合は、[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した `dist/` 一式を、内部の構成を変えずに配置します。
 
-詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置や表示項目を調整したい場合は、<a href={base + "playground/"}>Playground</a>でプレビューしながら導入コードを作れます。
+詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置や表示項目を調整したい場合は、<a href={base + "playground/"}>Playground</a>でv1の開発ビルドを試せます。安定版とは設定が異なる場合があります。
 
 <h2 id="faq">よくある質問</h2>
 
