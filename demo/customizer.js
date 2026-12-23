@@ -269,6 +269,7 @@ const itemOptions = document.querySelector("#item-options");
 const customItem = document.querySelector("#custom-item");
 const customSlot = document.querySelector("#custom-slot");
 const integrationCode = document.querySelector("#integration-code");
+const distribution = document.querySelector("#distribution");
 const integrationStatus = document.querySelector("#integration-status");
 const configEnabled = document.querySelector("#use-config");
 const configFields = document.querySelector("#config-fields");
@@ -346,7 +347,7 @@ function renderIntegration() {
   const attrs = Object.entries(attributes)
     .map(([name, value]) => " " + name + '="' + value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + '"')
     .join("");
-  const script = '<script src="/corsage.js" defer' + attrs + "></script>";
+  const script = '<script src="' + distribution.value + '" defer' + attrs + "></script>";
   const element = hasCustomItem()
     ? '\n<div id="site-utilities" hidden>\n  <a data-item="help"' +
       (customSlot.value ? ' slot="' + customSlot.value + '"' : "") +
@@ -509,8 +510,10 @@ configEnabled.addEventListener("change", () => {
   }
 });
 integration.addEventListener("change", changeSettings);
+distribution.addEventListener("change", renderIntegration);
 document.querySelector("#reset-integration").addEventListener("click", () => {
   integration.reset();
+  distribution.selectedIndex = 0;
   resetOrder();
   appliedConfig = "{}";
   configInput.value = appliedConfig;

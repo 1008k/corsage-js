@@ -150,8 +150,14 @@
           <label for="integration-code"><strong>Integration code</strong></label>
           <button id="copy-integration" type="button">Copy</button>
         </div>
+        <label class="field">Distribution
+          <select id="distribution">
+            <option value="/corsage.js">Self-hosted</option>
+            <option value="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.3/dist/corsage.js">CDN (v1.0.0-beta.3)</option>
+          </select>
+        </label>
         <textarea id="integration-code" rows="5" readonly spellcheck="false"></textarea>
-        <p class="hint">Self-hosted example. Deploy all distribution assets and adjust src. Match the placement and theme integration to your site's HTML and CSS.</p>
+        <p class="hint">Choose a published beta CDN build or self-host matching distribution files. Match placement and theme integration to your site's HTML and CSS.</p>
         <p id="integration-status" role="status" class="hint"></p>
         </div>
     </div>
