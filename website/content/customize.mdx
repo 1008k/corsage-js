@@ -56,4 +56,20 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 `data-corsage`と`data-placement="none"`はベータ版の機能です。安定版v0.5.0には含まれません。
 
-<a href={base + 'demo/inline.html'}>直接配置のデモ</a>で動作を確認してください。
+<a href={base + 'direct-placement/'}>直接配置のデモ</a>で動作を確認してください。
+
+## 外観を調整する
+
+CSS変数とShadow Partsでサイトの配色や形状に合わせます。
+
+```css
+#corsage-js, corsage-direct {
+  --corsage-border-radius: .5rem;
+  --corsage-accent: #649648;
+}
+#corsage-js::part(trigger) {
+  color: inherit;
+}
+```
+
+利用できる変数とパーツは<a href={base + "reference/"}>リファレンス</a>を参照してください。

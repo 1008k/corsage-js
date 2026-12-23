@@ -8,7 +8,7 @@
 
 *Little utilities, naturally gathered.*
 
-**[ライブデモを試す](https://1008k.github.io/corsage-js/playground/)** · [English demo](https://1008k.github.io/corsage-js/en/playground/) · [AIエージェントで導入](#aiエージェントで導入)
+**[ライブデモを試す](https://corsage-js.happas.jp/playground/)** · [English demo](https://corsage-js.happas.jp/en/playground/) · [AIエージェントで導入](#aiエージェントで導入)
 
 ブラウザ上で配置・表示項目・メタデータ・CSSを変更し、プレビューを確認しながら導入コードを生成できる。
 
@@ -40,7 +40,7 @@
 
 ## ドキュメント
 
-[導入ガイド](https://1008k.github.io/corsage-js/guide/) · [カスタマイズ](https://1008k.github.io/corsage-js/customize/) · [v1設定リファレンス](https://1008k.github.io/corsage-js/reference/) · [Playground](https://1008k.github.io/corsage-js/playground/)
+[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [v1設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
 
 ## AIエージェントで導入
 
@@ -117,7 +117,7 @@ bun run dev
 
 ## デモの公開
 
-GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「CorsageJS GitHub Pages」をmainから手動実行する。[製品サイト](https://1008k.github.io/corsage-js/)と既存のPlaygroundをまとめて公開する。初回切り替えと切り戻しは[公開手順](website/README.md#公開手順)を参照。
+GitHub Pagesの設定（Settings → Pages → Source → GitHub Actions）を有効にし、Actionsの「CorsageJS GitHub Pages」をmainから手動実行する。[製品サイト](https://corsage-js.happas.jp/)と既存のPlaygroundをまとめて公開する。初回切り替えと切り戻しは[公開手順](website/README.md#公開手順)を参照。
 
 デモは正式なCDN配布とは別に、日本語・英語共通のカスタマイザーを提供する。メタデータ・CSS・配置・表示項目の編集と導入コード生成を試せる。独自項目の追加先（slot）を選択でき、グループ内の順序変更とプレビューにも反映する。CSS編集欄では花をモチーフにした6種類のスタイルプリセットを選択し、明暗に追従するCSSを編集・導入コードとして取得できる。プリセットの配色にはlight-dark()に対応したブラウザが必要となる。デモ用のエディターは本体の配布資産に含めない。
 

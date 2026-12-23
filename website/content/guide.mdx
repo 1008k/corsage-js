@@ -39,23 +39,6 @@ HTTP(S)で配信しているページを開き、右下の「…」を押しま�
 - SNSプロフィールには `rel="me"` などを使えます。表示できる項目と条件は<a href={base + "reference/"}>リファレンス</a>で確認できます。
 - 共有ボタンはWeb Share APIが使える場合だけ表示されます。利用できる項目が端末ごとに違うのは正常です。
 
-## 4. 表示項目や置き場所を変える
-
-標準のままなら指定は不要です。例えば、コピー・フィード・言語切替だけに絞り、左下に配置するには、既存のscriptタグを以下に置き換えます。
-
-```html
-<script
-  src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js"
-  defer
-  data-include="copy feed language"
-  data-placement="bottom-left">
-</script>
-```
-
-`data-include` に並べた項目でも、サイトやブラウザの条件を満たさなければ表示されません。ヘッダー内に標準ボタンを置くには `data-placement="inline"` と `data-placement-target="#site-header"` を指定し、対応する `id="site-header"` の要素を用意します。自分のボタンを入口にするなら `trigger` を使用します。
-
-検索を加えるには、サイトにすでにある検索ページを使います。WordPressの例なら `data-search="/?s={searchTerms}"` です。CorsageJS自体は検索ページを作りません。
-
 ## さらに調整する
 
-<a href={base + "reference/"}>リファレンス</a>に、設定JSONの書き方、上書きの優先順位、CSSでの外観調整とベータ機能をまとめています。画面を見ながら設定したいときは<a href={base + "playground/"}>Playground</a>も使えます。
+<a href={base + "customize/"}>カスタマイズ</a>で配置・表示項目・外観を調整できます。画面を見ながら試す場合は<a href={base + "playground/"}>Playground</a>へ。
