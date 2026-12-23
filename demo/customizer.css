@@ -146,6 +146,7 @@ html.customizer-demo main h2 {
 
   fieldset,
   .metadata-editor,
+  .advanced-settings,
   .css-editor {
     min-width: 0;
     border: 1px solid GrayText;
@@ -199,6 +200,7 @@ html.customizer-demo main h2 {
     margin-bottom: 1.5rem;
   }
 
+  .advanced-settings[open] > summary,
   .metadata-editor[open] > summary,
   .css-editor[open] > summary {
     margin-bottom: 0.75rem;

@@ -57,17 +57,6 @@
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>プレビュー内の既存ボタンを利用します。導入先では実際の要素に合うセレクターを指定してください。</p>
-          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-custom）</span></label>
-          <label class="field" id="custom-slot-row" hidden>独自項目の追加先（slot）
-            <select id="custom-slot">
-              <option value="" selected>既定（サイト情報）</option>
-              <option value="search">検索</option>
-              <option value="settings">設定</option>
-              <option value="actions">共有</option>
-              <option value="follow">フォロー</option>
-              <option value="information">サイト情報</option>
-            </select>
-          </label>
           <label class="field">外観連携（data-theme-color-mode）
             <select id="theme-mode">
               <option value="inherit" hidden disabled>設定に従う</option>
@@ -90,6 +79,19 @@
             <div id="item-options" class="item-options" hidden></div>
             <p class="hint">標準では利用可能な機能をすべて自動検出します。個別指定ではチェックした機能だけを表示し、上矢印ボタンで項目を一つ上に移動できます。</p>
           </fieldset>
+          <details class="advanced-settings">
+            <summary>高度な設定</summary>
+          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> 独自項目の例を追加（data-custom）</span></label>
+          <label class="field" id="custom-slot-row" hidden>独自項目の追加先（slot）
+            <select id="custom-slot">
+              <option value="" selected>既定（サイト情報）</option>
+              <option value="search">検索</option>
+              <option value="settings">設定</option>
+              <option value="actions">共有</option>
+              <option value="follow">フォロー</option>
+              <option value="information">サイト情報</option>
+            </select>
+          </label>
           <fieldset>
             <legend>設定JSON（data-config）</legend>
             <label><input id="use-config" type="checkbox"> 設定を利用する</label>
@@ -107,6 +109,7 @@
               <p class="hint"><a href="./config.json" target="_blank" rel="noopener">JSONサンプル</a></p>
             </div>
           </fieldset>
+          </details>
         </form>
         <details class="metadata-editor">
           <summary>プレビューのhead（メタデータ）</summary>
