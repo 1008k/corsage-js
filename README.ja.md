@@ -1,5 +1,7 @@
 # CorsageJS
 
+![CorsageJS：既存のメタデータから共有・購読・言語切替のUIを構成](https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp)
+
 [English](README.md) · 日本語
 
 サイトに、ひと束の便利を。
