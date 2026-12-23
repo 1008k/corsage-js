@@ -37,75 +37,84 @@ html.customizer-demo main h2 {
   gap: 2rem;
   align-items: start;
 }
-.customizer .preview-panel {
-  position: sticky;
-  top: var(--playground-sticky-top, 1rem);
-  margin-bottom: 0;
-  min-width: 0;
-  background: color-mix(in srgb, Canvas 95%, CanvasText);
-  border-radius: 0.75rem;
-  padding: 1rem;
+.customizer {
+  .preview-panel {
+    position: sticky;
+    top: var(--playground-sticky-top, 1rem);
+    margin-bottom: 0;
+    min-width: 0;
+    background: color-mix(in srgb, Canvas 95%, CanvasText);
+    border-radius: 0.75rem;
+    padding: 1rem;
+  }
+
+  .preview-panel[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+
+  .metadata-editor textarea,
+  .css-editor textarea {
+    font-size: 0.85rem;
+  }
+
+  iframe {
+    background: Canvas;
+    display: block;
+    width: 100%;
+    height: clamp(15rem, 44dvh, 26rem);
+    box-sizing: border-box;
+    border: 1px solid GrayText;
+    border-radius: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  form {
+    display: grid;
+    gap: 0.85rem;
+    margin: 1rem 0 1.5rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .field label {
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+  }
+
+  input,
+  button,
+  textarea {
+    font: inherit;
+    box-sizing: border-box;
+  }
+
+  button {
+    min-height: 44px;
+    cursor: pointer;
+    padding: 0.35rem 0.8rem;
+  }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem;
+  }
+
+  textarea {
+    margin-top: 0.5rem;
+    font-family: monospace;
+    resize: vertical;
+  }
 }
-.customizer .preview-panel[open] > summary {
-  margin-bottom: 0.75rem;
-}
-.customizer iframe {
-  background: Canvas;
-}
-.customizer .metadata-editor textarea,
-.customizer .css-editor textarea {
-  font-size: 0.85rem;
-}
-.customizer iframe {
-  display: block;
-  width: 100%;
-  height: clamp(15rem, 44dvh, 26rem);
-  box-sizing: border-box;
-  border: 1px solid GrayText;
-  border-radius: 0.75rem;
-  margin-top: 0.75rem;
-}
-.customizer form {
-  display: grid;
-  gap: 0.85rem;
-  margin: 1rem 0 1.5rem;
-}
-.customizer .field {
-  display: grid;
-  gap: 0.25rem;
-}
-.customizer .field label {
-  font-weight: 600;
-}
-.customizer .hint {
-  font-size: 0.85rem;
-}
-.customizer input,
-.customizer button,
-.customizer textarea {
-  font: inherit;
-  box-sizing: border-box;
-}
-.customizer button {
-  min-height: 44px;
-  cursor: pointer;
-  padding: 0.35rem 0.8rem;
-}
-.customizer input[type="text"],
-.customizer textarea {
-  width: 100%;
-  min-width: 0;
-  padding: 0.5rem;
-}
-.customizer textarea {
-  margin-top: 0.5rem;
-  font-family: monospace;
-  resize: vertical;
-}
-.customizer .hint {
-  margin: 0.5rem 0;
-}
-@media (max-width: 48rem) {
+@media (width <= 48rem) {
   .customizer {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -128,129 +137,151 @@ html.customizer-demo main h2 {
     margin: 0.25rem 0;
   }
 }
+.customizer {
+  select {
+    font: inherit;
+    min-height: 44px;
+    width: 100%;
+  }
 
-.customizer select {
-  font: inherit;
-  min-height: 44px;
-  width: 100%;
-}
-.customizer fieldset,
-.customizer .metadata-editor,
-.customizer .css-editor {
-  min-width: 0;
-  border: 1px solid GrayText;
-  border-radius: 0.4rem;
-  padding: 0.75rem;
-}
-.customizer .item-options {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-.customizer .item-options > div + div {
-  border-top: 1px solid GrayText;
-  padding-top: 0.75rem;
-}
-.customizer .item-group {
-  display: grid;
-  gap: 0.25rem;
-}
-.customizer .item-row {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.customizer .item-row label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  overflow-wrap: anywhere;
-}
-.customizer .item-row button {
-  min-width: 44px;
-  padding: 0;
-}
-.customizer .item-row button[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: default;
-}
-.customizer details:not(.preview-panel) {
-  margin-bottom: 1.5rem;
-}
-.customizer .metadata-editor[open] > summary,
-.customizer .css-editor[open] > summary {
-  margin-bottom: 0.75rem;
-}
-.customizer summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-.customizer [hidden] {
-  display: none;
-}
+  fieldset,
+  .metadata-editor,
+  .css-editor {
+    min-width: 0;
+    border: 1px solid GrayText;
+    border-radius: 0.4rem;
+    padding: 0.75rem;
+  }
 
-@media (max-height: 32rem) {
+  .item-options {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .item-options > div + div {
+    border-top: 1px solid GrayText;
+    padding-top: 0.75rem;
+  }
+
+  .item-group {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .item-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .item-row label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  .item-row button {
+    min-width: 44px;
+    padding: 0;
+  }
+
+  .item-row button[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  details:not(.preview-panel) {
+    margin-bottom: 1.5rem;
+  }
+
+  .metadata-editor[open] > summary,
+  .css-editor[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  [hidden] {
+    display: none;
+  }
+}
+@media (height <= 32rem) {
   .customizer .preview-panel {
     position: static;
   }
 }
+.customizer {
+  /* Temporary demo editors; remove with the vendor assets when the docs site replaces them. */
+  code-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 18rem;
+    margin: 0.5rem 0 0;
+    border: 1px solid GrayText;
+    border-radius: 0.25rem;
+    background: Canvas;
+    color: CanvasText;
+    font: 0.85rem/1.5 monospace;
+    --padding: .5rem;
+    resize: vertical;
+  }
 
-/* Temporary demo editors; remove with the vendor assets when the docs site replaces them. */
-.customizer code-input {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  height: 18rem;
-  margin: 0.5rem 0 0;
-  border: 1px solid GrayText;
-  border-radius: 0.25rem;
-  background: Canvas;
-  color: CanvasText;
-  font: 0.85rem/1.5 monospace;
-  --padding: .5rem;
-  resize: vertical;
+  code-input textarea {
+    width: auto;
+  }
+
+  code-input pre,
+  code-input pre code {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  #preview-head:is(code-input) {
+    height: 14rem;
+  }
+
+  #integration-code:is(code-input) {
+    height: 7rem;
+  }
+
+  code-input .token.comment,
+  code-input .token.prolog,
+  code-input .token.doctype {
+    color: light-dark(#59636e, #a1a9b3);
+  }
+
+  code-input .token.tag,
+  code-input .token.selector,
+  code-input .token.keyword {
+    color: light-dark(#8250df, #d2a8ff);
+  }
+
+  code-input .token.attr-name,
+  code-input .token.property {
+    color: light-dark(#0550ae, #79c0ff);
+  }
+
+  code-input .token.attr-value,
+  code-input .token.string {
+    color: light-dark(#116329, #7ee787);
+  }
+
+  code-input .token.number,
+  code-input .token.function,
+  code-input .token.boolean {
+    color: light-dark(#953800, #ffa657);
+  }
 }
-.customizer code-input textarea {
-  width: auto;
-}
-.customizer code-input pre,
-.customizer code-input pre code {
-  background: Canvas;
-  color: CanvasText;
-}
-.customizer #preview-head:is(code-input) {
-  height: 14rem;
-}
-.customizer #integration-code:is(code-input) {
-  height: 7rem;
-}
-.customizer code-input .token.comment,
-.customizer code-input .token.prolog,
-.customizer code-input .token.doctype {
-  color: light-dark(#59636e, #a1a9b3);
-}
-.customizer code-input .token.tag,
-.customizer code-input .token.selector,
-.customizer code-input .token.keyword {
-  color: light-dark(#8250df, #d2a8ff);
-}
-.customizer code-input .token.attr-name,
-.customizer code-input .token.property {
-  color: light-dark(#0550ae, #79c0ff);
-}
-.customizer code-input .token.attr-value,
-.customizer code-input .token.string {
-  color: light-dark(#116329, #7ee787);
-}
-.customizer code-input .token.number,
-.customizer code-input .token.function,
-.customizer code-input .token.boolean {
-  color: light-dark(#953800, #ffa657);
-}
-@media (max-width: 48rem) {
+@media (width <= 48rem) {
   .customizer #integration-code:is(code-input) {
     height: 4rem;
   }

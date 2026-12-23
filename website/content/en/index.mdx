@@ -19,13 +19,7 @@ hero:
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-
-## Explore the documentation
-
-- [Getting Started](./guide/): install and verify the library.
-- [Customize](./customize/): change placement, visible tools, and settings.
-- [Reference](./reference/): configuration, metadata, and styling.
-- [Playground](./playground/): preview and generate embed code.
+Bring sharing, subscriptions, and language switching together without rebuilding the same controls for every site. One script uses the HTML you already have.
 
 ## What your existing metadata can do
 
@@ -33,7 +27,11 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 - **Keep up with updates.** Bring RSS or Atom feeds and social profile links together so visitors can subscribe or follow.
 - **Switch language or appearance.** Turn `hreflang` into a language switcher. Appearance controls can connect to the theme mechanism you specify.
 
-Unavailable items stay hidden. There are no runtime dependencies, and features load only when needed. <a href={base + "en/customize/"}>Customize CorsageJS</a> · <a href={base + "en/reference/"}>See the configuration reference</a>.
+## Lightweight and adaptable
+
+- **Automatic discovery** — Reuse existing metadata; unavailable tools stay hidden.
+- **Load on demand** — No runtime dependencies or tracking in the library.
+- **Flexible placement and styling** — Use a fixed or existing button, CSS custom properties, and Shadow Parts. <a href={base + "en/customize/"}>Customize CorsageJS</a> · <a href={base + "en/reference/"}>See the configuration reference</a>.
 
 <h2 id="install">Installation</h2>
 
@@ -45,7 +43,7 @@ Add this tag to the `<head>` of your shared HTML layout. The button at the botto
 
 This example pins the published v0.5.0 release. To self-host, download a release from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` directory structure intact.
 
-<a href={base + "en/guide/"}>Read the installation guide</a>. To change the placement or choose which tools to show, <a href={base + "en/playground/"}>preview your settings and generate the embed code in the Playground</a>.
+<a href={base + "en/guide/"}>Read the installation guide</a>. To change the placement or choose which tools to show, <a href={base + "en/playground/"}>try the v1 development build in the Playground</a>. Its settings may differ from the stable release.
 
 <h2 id="faq">Frequently asked questions</h2>
 
