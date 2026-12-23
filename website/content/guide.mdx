@@ -1,0 +1,18 @@
+---
+title: ガイド
+sidebar:
+  order: 1
+---
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+## 既存のサイトに追加する
+
+HTMLの共通レイアウトに次のタグを追加します。これは安定版v0.5.0の例です。自分のサイトに採用するバージョンは固定してください。
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+```
+
+Playgroundでは、設定を変更してプレビューを確認し、生成した導入コードをコピーできます。
+
+<a href={base + "reference/"}>仕様リファレンス</a> · <a href={base + "demo/index.html"}>設定を試して導入コードを作る</a>
