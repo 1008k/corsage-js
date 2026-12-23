@@ -50,7 +50,7 @@ test("search queries stay within the configured parameters", () => {
 test("search follows the same item order and replacement rules", () => {
   const node = { getAttribute: (key) => key === "data-item" ? "search" : null };
   expect(compose({ include: "search privacy" }, [node])).toEqual([
-    { id: "search", node, group: "information" },
+    { id: "search", node, group: "search" },
     { id: "privacy", node: undefined, group: "information" },
   ]);
   expect(compose({ include: "copy" }, [node]).map((entry) => entry.id)).toEqual(["copy"]);
@@ -69,17 +69,17 @@ test("composition respects explicit selection, order and replacement", () => {
   ]);
   expect(compose({ include: "" }, [node])).toEqual([]);
   expect(compose({}, [node]).map((e) => e.id)).toEqual([
+    "search",
+    "color-mode",
+    "language",
     "share",
     "copy",
     "google",
     "feed",
     "social",
-    "language",
-    "color-mode",
     "contact",
     "privacy",
     "terms",
-    "search",
   ]);
 });
 test("profile paths and host boundaries", () => {
@@ -106,14 +106,14 @@ test("LINE share URLs are not profiles", () => {
 
 test("items are grouped by user purpose", () => {
   expect(compose({}, []).map((e) => e.group)).toEqual([
+    "search",
+    "settings",
+    "settings",
     "actions",
     "actions",
     "follow",
     "follow",
     "follow",
-    "settings",
-    "settings",
-    "information",
     "information",
     "information",
     "information",
@@ -139,11 +139,11 @@ test("unkeyed items are included by default but excluded by explicit selection",
   };
   const entries = compose({}, [plain, custom]);
   expect(entries.slice(-2)).toEqual([
-    { id: null, node: plain, group: "custom" },
-    { id: "help", node: custom, group: "custom" },
+    { id: null, node: plain, group: "information" },
+    { id: "help", node: custom, group: "information" },
   ]);
   expect(compose({ include: "help" }, [plain, custom])).toEqual([
-    { id: "help", node: custom, group: "custom" },
+    { id: "help", node: custom, group: "information" },
   ]);
 });
 
@@ -184,7 +184,7 @@ test("custom keys keep first occurrence, original order and group", () => {
       replacement,
     ]),
   ).toEqual([
-    { id: "help", node: first, group: "custom" },
+    { id: "help", node: first, group: "information" },
     { id: "privacy", node: replacement, group: "actions" },
   ]);
 });
@@ -315,11 +315,28 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
   nodes.push({ "@type": "WebSite", publisher: { "@type": "Person" } });
   expect(discoverContact(doc)).toBeNull();
 });
-test("contact override inherits information and new custom items have their own group", () => {
+test("contact override and new items default to information", () => {
   const item = (id) => ({ getAttribute: (key) => key === "data-item" ? id : null });
   const contact = item("contact"), help = item("help");
   expect(compose({ include: "help contact" }, [contact, help])).toEqual([
-    { id: "help", node: help, group: "custom" },
+    { id: "help", node: help, group: "information" },
     { id: "contact", node: contact, group: "information" },
   ]);
+});
+
+test("custom slot overrides group, with standard group and information fallbacks", () => {
+  const item = (id, slot) => ({
+    getAttribute: (key) => key === "data-item" ? id : key === "slot" ? slot : null,
+  });
+  const nodes = [
+    item("query", "search"), item("cookie", "settings"), item("share-more", "actions"),
+    item("newsletter", "follow"), item("guide", "information"),
+    item("language", "follow"), item("color-mode", "unknown"),
+    item("copy", ""), item("legacy", "custom"), item("unknown", "invalid"),
+  ];
+  const include = nodes.map((node) => node.getAttribute("data-item")).join(" ");
+  expect(compose({ include }, nodes).map(({ group }) => group)).toEqual([
+      "search", "settings", "actions", "follow", "information",
+      "follow", "settings", "actions", "information", "information",
+    ]);
 });

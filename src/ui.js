@@ -1,5 +1,5 @@
 import structureCSS from "./styles/ui-structure.css";
-import defaultsCSS from "./styles/ui-default.css";
+import appearanceCSS from "./styles/ui-appearance.css";
 import {
   httpUrl,
   links,
@@ -20,7 +20,7 @@ import {
   copyUrl,
 } from "./actions.js";
 const structure = new CSSStyleSheet();
-structure.replaceSync(structureCSS + "\n" + defaultsCSS);
+structure.replaceSync(structureCSS + "\n" + appearanceCSS);
 const el = (tag, part, text) => {
   const n = document.createElement(tag);
   if (part) n.setAttribute("part", part);
@@ -74,13 +74,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   }
   const groups = new Map();
   for (const [id, name, icons] of [
+    ["search", textLabel("search", "Search"), false],
+    ["settings", textLabel("settings", "Settings"), false],
     ["actions", textLabel("share", "Share"), true],
     ["follow", textLabel("follow", "Follow"), true],
-    ["settings", textLabel("settings", "Settings"), false],
-    ["custom", textLabel("customItems", "Custom items"), false],
     ["information", textLabel("siteInformation", "Site information"), false],
   ]) {
-    if (direct && id === "custom") continue;
     const section = el("div", id);
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);

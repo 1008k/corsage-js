@@ -39,7 +39,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 <script src="/corsage.js" defer></script>
 ```
 
-配置指定がなければ、bodyにコンポーネントを生成して画面右下に固定する。ダイアログはページにつき一つとする。視覚的なタイトル行はなく、右上の閉じるボタン、Escape、背景へのクリックで閉じる。ダイアログ内部から始まった操作では背景へ移動しても閉じない。
+配置指定がなければ、bodyにコンポーネントを生成して画面右下に固定する。ダイアログはページにつき一つとする。標準トリガーでは対応ブラウザかつ十分な画面領域がある場合、CSS Anchor Positioningで入口に隣接してモーダル表示する。非対応環境、狭い画面、粗いポインター、外部トリガーでは中央表示とする。収まりに応じて反対側または中央へ配置する。視覚的なタイトル行はなく、右上の閉じるボタン、Escape、背景へのクリックで閉じる。ダイアログ内部から始まった操作では背景へ移動しても閉じない。
 
 | 属性 | 指定先 | 動作 |
 | --- | --- | --- |
@@ -52,6 +52,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 | `data-custom` | script | 独自項目の取得元となるhiddenコンテナをCSS selectorで指定 |
 | `data-corsage` | 配置先のHTML要素 | 直接配置する標準項目IDを空白区切りで指定 |
 | `data-item` | 独自項目 | 任意のID。標準IDと一致すれば置き換え |
+| `slot` | 独自項目 | 表示グループ（search、settings、actions、follow、information） |
 
 `data-placement="inline"` では、`data-placement-target` に最初に一致する要素の末尾にコンポーネントを追加し、通常のインライン配置にする。無効なselectorや一致しない場合は誤配置を避けて自動生成せず、開発者向けの警告を出す。
 
@@ -85,7 +86,7 @@ CorsageJSはこの二重管理を減らすために生まれた。情報の整�
 
 jsDelivrのGitHub配信を主な導入経路とし、GitHub Releasesでも同じバージョンの配布資産一式をZIPで提供する。自己ホストも可能とする。CDN利用時は入口と内部モジュールのバージョン混在を避けるため、公開済みの固定バージョンを指定する。betaはGitHubのpre-releaseとして公開し、通常の導入例は安定版を案内する。
 
-製品の紹介はhappas.jp、日英の製品概要・ガイド・リファレンスとPlaygroundはGitHub Pages、基本的な導入案内はREADME、ソースコード・不具合報告・リリースはGitHubリポジトリで扱う。
+製品の紹介はhappas.jp、日英の製品概要・ガイド・リファレンスとPlaygroundはGitHub Pages、基本的な導入案内はREADME、ソースコード・不具合報告・リリースはGitHubリポジトリで扱う。公開READMEとデモの既定言語は英語とし、日本語の導入リファレンスはREADME.ja.mdに置く。内部仕様・設計文書は日本語を維持する。
 
 公開デモの利用状況の計測はサイト運営側の責務とし、本体の配布資産・プレビューiframeには計測タグを含めない。
 
@@ -107,7 +108,7 @@ scriptのdata-includeで表示対象を指定する。空属性も明示指定�
 
 空白区切りのIDは大文字小文字を区別し、重複IDは最初の出現を採用する。未知IDは無視する。空のincludeは項目なしを表す。空グループは表示しない。項目のないダイアログは空状態を表示する。
 
-標準の表示グループは共有（Share）、フォロー（Follow）、設定（Settings）、独自項目（Custom）、サイト情報（Information）の五つとする。共有・フォローは短いラベル付きアイコン列、設定・独自項目・サイト情報は行形式とする。フィードは代表1件をフォローのアイコン列に表示する。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSがある場合も個別サービスの並び順設定は設けない。
+表示グループは検索（Search）、設定（Settings）、共有（Share）、フォロー（Follow）、サイト情報（Information）の順とする。共有・フォローは短いラベル付きアイコン列、検索・設定・サイト情報は行形式とする。フィードは代表1件をフォローのアイコン列に表示する。順序指定はグループ内に適用し、グループの順序は固定する。IDは機能単位であり、複数のSNSがある場合も個別サービスの並び順設定は設けない。
 
 ### 設定ファイル・インラインJSON
 
@@ -158,13 +159,13 @@ data-configのURLはページのbase URIを基準に解決する。設定ファ�
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <a href="/contact/">お問い合わせ</a>
-  <button type="button" id="cookie-settings">
+  <button type="button" id="cookie-settings" slot="settings">
     プライバシー設定
   </button>
 </div>
 ```
 
-data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-itemは通常の追加では不要。標準項目の置き換え、またはdata-includeで独自項目を選択・順序指定する場合に付ける。空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。新規項目は独自項目グループの行形式を既定とし、`slot="actions"` を指定すると共有のアイコン列に配置する。標準項目の置き換えは元のグループを継承する（actionsの明示指定は優先）。プライバシー設定などの処理はサイト側が担当する。
+data-customは最初に一致する専用のhiddenコンテナを指定する。配置先・外部トリガーを含むコンテナを指定した場合は警告して入口を生成しない。それ以外の無効な指定は警告して標準機能を継続する。直接のHTML子要素を初期化時に一度だけ移動する（script、style、template、linkは除外）。data-itemは通常の追加では不要。標準項目の置き換え、またはdata-includeで独自項目を選択・順序指定する場合に付ける。空白を含むIDは無効とする。子要素を複製せず、イベントリスナー・入力状態・意味的HTMLを保持する。親要素に依存するCSSやイベント委譲、独自要素の接続状態、iframeの再読み込みには注意する。配置先は有効なslot（search、settings、actions、follow、information）、標準IDの所属グループ、サイト情報の順に決定する。slot未指定・空・不正値は標準IDまたは既定値で扱う。独自項目はダイアログ内に限り、配置先の表示形式に従う。プライバシー設定などの処理はサイト側が担当する。
 
 ## 4. 機能
 
@@ -172,17 +173,17 @@ data-customは最初に一致する専用のhiddenコンテナを指定する。
 
 | ID | 機能 | 検出・動作 | グループ |
 | --- | --- | --- | --- |
+| search | 検索 | data-searchまたはJSONのsearch | 検索 |
+| color-mode | 外観切替 | data-theme-color-modeで明示したサイトの切替方式 | 設定 |
+| language | 言語切替 | alternate + hreflang | 設定 |
 | share | 共有 | Web Share API | 共有 |
 | copy | URLコピー | Clipboard API / 手動コピー | 共有 |
 | google | Googleのお気に入り | ホスト名から公式deeplinkを構成 | フォロー |
 | feed | RSS / Atom | alternate + MIME type | フォロー |
 | social | SNSフォロー | twitter:site、article:publisher、rel=me、JSON-LDのsameAs | フォロー |
-| language | 言語切替 | alternate + hreflang | 設定 |
-| color-mode | 外観切替 | data-theme-color-modeで明示したサイトの切替方式 | 設定 |
 | contact | お問い合わせ | 運営主体のJSON-LD contactPoint.url | サイト情報 |
 | privacy | プライバシーポリシー | rel=privacy-policy | サイト情報 |
 | terms | 利用規約 | rel=terms-of-service | サイト情報 |
-| search | 検索 | data-searchまたはJSONのsearch | サイト情報 |
 
 ### 共有とコピー
 
@@ -227,7 +228,7 @@ headのlink要素とbodyのa要素に明示されたrel=privacy-policy / terms-o
 
 `data-search="/?s={searchTerms}"` またはJSONの `search` で検索URLテンプレートを指定する。未指定・空・不正値では標準フォームを表示しない。HTML属性の明示指定（空・不正値を含む）はJSONより優先する。相対URLはHTML属性・インラインJSONではページのbase URI、外部JSONでは最終取得URLを基準に解決する。
 
-HTTP(S) URLのみを許可し、認証情報を含むURLを拒否する。`{searchTerms}` はクエリパラメーターの値の中に少なくとも一つ指定し、URLの他の部分には含めない。入力語の前後の空白を除き、クエリ値としてURLエンコードして置換する。空白のみの検索は行わない。検索フォームはサイト情報の末尾に配置し、検索ボタンまたはEnterで同じタブ内の検索結果ページへ遷移する。検索結果・インデックスはサイト側で管理し、検索前に追加通信は行わない。data-includeと独自項目による置換は他の標準項目と同じ扱いとする。
+HTTP(S) URLのみを許可し、認証情報を含むURLを拒否する。`{searchTerms}` はクエリパラメーターの値の中に少なくとも一つ指定し、URLの他の部分には含めない。入力語の前後の空白を除き、クエリ値としてURLエンコードして置換する。空白のみの検索は行わない。検索フォームは独立した最上部の検索グループに配置し、検索ボタンまたはEnterで同じタブ内の検索結果ページへ遷移する。検索結果・インデックスはサイト側で管理し、検索前に追加通信は行わない。data-includeと独自項目による置換は他の標準項目と同じ扱いとする。
 
 ### 閲覧設定
 

@@ -1,5 +1,5 @@
-import sheetCSS from "./styles/trigger-structure.css";
-import defaultsCSS from "./styles/trigger-default.css";
+import structureCSS from "./styles/trigger-structure.css";
+import appearanceCSS from "./styles/trigger-appearance.css";
 import { loadConfig, mergeSettings } from "./config.js";
 import { groups, tokens } from "./discovery.js";
 (() => {
@@ -302,7 +302,7 @@ import { groups, tokens } from "./discovery.js";
     document[initialized] = true;
     if (!directOnly) {
       sheet = new CSSStyleSheet();
-      sheet.replaceSync(sheetCSS + "\n" + defaultsCSS);
+      sheet.replaceSync(structureCSS + "\n" + appearanceCSS);
       customElements.define("corsage-js", Corsage);
       const element = document.createElement("corsage-js");
       element.id = "corsage-js";
