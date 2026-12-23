@@ -289,3 +289,13 @@ html.customizer-demo main h2 {
     max-height: none;
   }
 }
+
+.customizer > .integration-output {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+@media (width <= 48rem) {
+  .customizer .preview-panel { position: static; }
+  .customizer #integration-code:is(code-input) { height: 7rem; }
+  .customizer .integration-output textarea { max-height: none; }
+}
