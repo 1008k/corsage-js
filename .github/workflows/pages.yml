@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: read
       pages: read
-    uses: 1008k/starlight-kit/.github/workflows/pages.yml@ab6119988f71876f89ff7259653e9aba1158c5d9
+    uses: 1008k/starlight-kit/.github/workflows/pages.yml@main
     with:
       content-artifact: corsage-website
 
@@ -53,7 +53,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: 1008k/starlight-kit/.github/workflows/deploy.yml@ab6119988f71876f89ff7259653e9aba1158c5d9
+    uses: 1008k/starlight-kit/.github/workflows/deploy.yml@main
     with:
       content-artifact: corsage-website
       publish-paths: |
