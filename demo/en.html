@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <link rel="icon" type="image/svg+xml" href="./brand/logo-icon.svg">
-  <script src="./analytics.js" defer></script>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>CorsageJS demo</title>
@@ -39,15 +38,6 @@
         <iframe id="preview" src="./preview.html?lang=en" allow="web-share; clipboard-write" title="Live CorsageJS preview"></iframe>
         <p id="preview-status" role="status" class="hint"></p>
         <p class="hint">Close the menu to check its placement.</p>
-        <div class="integration-output">
-        <div class="panel-header">
-          <label for="integration-code"><strong>Integration code</strong></label>
-          <button id="copy-integration" type="button">Copy</button>
-        </div>
-        <textarea id="integration-code" rows="5" readonly spellcheck="false"></textarea>
-        <p class="hint">Self-hosted example. Deploy all distribution assets and adjust src. Match the placement and theme integration to your site's HTML and CSS.</p>
-        <p id="integration-status" role="status" class="hint"></p>
-        </div>
       </details>
       <section aria-label="Integration settings">
         <div class="panel-header">
@@ -67,17 +57,6 @@
             </select>
           </label>
           <p id="trigger-hint" class="hint" hidden>Uses an existing button in the preview. Specify a selector matching your own site's element.</p>
-          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> Add a custom item example (data-custom)</span></label>
-          <label class="field" id="custom-slot-row" hidden>Custom item group (slot)
-            <select id="custom-slot">
-              <option value="" selected>Default (Site information)</option>
-              <option value="search">Search</option>
-              <option value="settings">Settings</option>
-              <option value="actions">Share</option>
-              <option value="follow">Follow</option>
-              <option value="information">Site information</option>
-            </select>
-          </label>
           <label class="field">Theme integration (data-theme-color-mode)
             <select id="theme-mode">
               <option value="inherit" hidden disabled>Use configuration</option>
@@ -100,6 +79,19 @@
             <div id="item-options" class="item-options" hidden></div>
             <p class="hint">By default, all available features are detected automatically. In custom mode, choose items and use the up arrow to move an item one position higher within its group.</p>
           </fieldset>
+          <details class="advanced-settings">
+            <summary>Advanced settings</summary>
+          <label class="field" id="custom-item-row"><span><input id="custom-item" type="checkbox"> Add a custom item example (data-custom)</span></label>
+          <label class="field" id="custom-slot-row" hidden>Custom item group (slot)
+            <select id="custom-slot">
+              <option value="" selected>Default (Site information)</option>
+              <option value="search">Search</option>
+              <option value="settings">Settings</option>
+              <option value="actions">Share</option>
+              <option value="follow">Follow</option>
+              <option value="information">Site information</option>
+            </select>
+          </label>
           <fieldset>
             <legend>Configuration JSON (data-config)</legend>
             <label><input id="use-config" type="checkbox"> Use configuration</label>
@@ -117,6 +109,7 @@
               <p class="hint"><a href="./config.json" target="_blank" rel="noopener">Sample JSON</a></p>
             </div>
           </fieldset>
+          </details>
         </form>
         <details class="metadata-editor">
           <summary>Preview head (metadata)</summary>
@@ -155,6 +148,21 @@
           <p id="css-status" role="status" class="hint"></p>
         </details>
       </section>
+        <div class="integration-output">
+        <div class="panel-header">
+          <label for="integration-code"><strong>Integration code</strong></label>
+          <button id="copy-integration" type="button">Copy</button>
+        </div>
+        <label class="field">Distribution
+          <select id="distribution">
+            <option value="/corsage.js">Self-hosted</option>
+            <option value="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.3/dist/corsage.js">CDN (v1.0.0-beta.3)</option>
+          </select>
+        </label>
+        <textarea id="integration-code" rows="5" readonly spellcheck="false"></textarea>
+        <p class="hint">Choose a published beta CDN build or self-host matching distribution files. Match placement and theme integration to your site's HTML and CSS.</p>
+        <p id="integration-status" role="status" class="hint"></p>
+        </div>
     </div>
     <!-- playground:end -->
   </main>

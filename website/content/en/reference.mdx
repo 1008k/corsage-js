@@ -37,6 +37,26 @@ For example, these existing metadata elements can enable several utilities:
 <link rel="privacy-policy" href="/privacy/">
 ```
 
+## Metadata and detection
+
+### Sharing and copying
+
+The first valid canonical URL in the head is used at the time of interaction; otherwise the current HTTP(S) URL is used. Sharing also passes the page title. The share button is omitted if the Web Share API cannot share the data. Cancellation is not an error. Clipboard failure offers a selectable URL for manual copying.
+
+### Feeds and languages
+
+RSS and Atom alternate links are treated equally. The first valid feed matching the page language takes priority; otherwise the first valid feed is used. The feed action shares or copies that URL. Language switching uses valid HTTP(S) alternate links, excludes x-default and duplicate languages, and uses the HTML lang attribute to identify the current language. It does not check destinations over the network.
+
+### Social profiles and operator information
+
+Supported profiles: X, Facebook, Instagram, Pinterest, YouTube, Threads, Bluesky, LinkedIn, GitHub, TikTok and LINE official accounts. Explicit HTTP(S) rel="me" links for other services can appear as generic links.
+
+Candidates are collected from twitter:site, article:publisher, rel="me", and the site operator's JSON-LD sameAs, in that order. Duplicate normalized profiles are removed. Ordinary external links, article authors and sharing URLs are not collected.
+
+JSON-LD identifies the operator through WebSite.publisher or an Organization / Person whose URL identifies the current site's origin root. Ambiguous operators are ignored. Contact uses a unique valid ContactPoint URL from that operator; email addresses and telephone numbers are not converted into links.
+
+Privacy and terms use the first valid rel="privacy-policy" and rel="terms-of-service" links, preferring the head. CorsageJS does not infer policy URLs or manage consent.
+
 ## Placement and configuration
 
 Choose which utilities appear in the dialog with `data-include`. Set placement to bottom-right (default), bottom-left, top-right, top-left, inline, trigger or none. On sufficiently large screens with a fine pointer and CSS Anchor Positioning support, the dialog opens beside the built-in trigger; otherwise it remains centered.
@@ -48,6 +68,21 @@ Choose which utilities appear in the dialog with `data-include`. Set placement t
 
 Use `data-placement-target` with inline or trigger placement to select an existing container or button.
 
+| HTML attribute | Purpose |
+| --- | --- |
+| `data-config` | External JSON URL or inline JSON ID |
+| `data-include` | Space-separated dialog item IDs |
+| `data-placement` | Dialog trigger placement |
+| `data-placement-target` | Required selector for inline or trigger |
+| `data-theme-color-mode` | Site theme integration |
+| `data-search` | Search URL template |
+| `data-custom` | Hidden custom-item container selector |
+| `data-corsage` | Standard IDs on a direct-placement container |
+| `data-item` | Custom item ID |
+| `slot` | Custom item group |
+
+Invalid or missing selectors for inline and trigger placement prevent initialization rather than falling back to a fixed button. Unknown item IDs are ignored; an explicitly empty include selects no items. The group order is fixed, and include controls ordering within each group.
+
 ### Direct placement
 
 Place individual utilities wherever they belong in your layout, independently of the dialog.
@@ -58,7 +93,7 @@ Place individual utilities wherever they belong in your layout, independently of
 <script src="/corsage.js" defer data-placement="none"></script>
 ```
 
-Omit `data-placement="none"` to keep the dialog as well. Direct placement uses standard item IDs, preserves existing children and ignores dialog-only include and custom-item settings. Use non-interactive containers, not buttons or forms.
+Omit `data-placement="none"` to keep the dialog as well. Direct placement uses standard item IDs, preserves existing children and ignores dialog-only include and custom-item settings. Use non-interactive containers, not buttons or forms. Targets must exist at initialization; later additions and attribute changes are not detected automatically. Multiple targets can use the same item. With none placement, dialog-only settings are ignored.
 
 ### Appearance and search
 
@@ -115,7 +150,7 @@ Style the components using CSS custom properties and Shadow Parts, for example:
 }
 ```
 
-The [live customizer](https://1008k.github.io/corsage-js/en/playground/) generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
+The <a href={base + 'en/playground/'}>live customizer</a> generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
 
 ## Compatibility and migration
 
@@ -123,6 +158,17 @@ Minimum browser design targets: Chrome / Edge / Android Chrome 120, Firefox 117,
 
 When upgrading from 0.5.0, update all distribution assets together: internal modules are now ui.js and metadata.js. Standard labels default to English; optional translations use JSON configuration. Attribute- and class-based theme integration requires the site's CSS to set color-scheme. See the [Changelog](https://github.com/1008k/corsage-js/blob/main/CHANGELOG.md).
 
+
+### Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| No trigger | JavaScript, required browser features, placement and script-src |
+| Dialog or metadata fails to load | Module URLs, HTTP status, MIME type, CORS, CSP and mixed content |
+| Share or copy unavailable | Secure context, browser support, user activation, permissions and iframe restrictions |
+| Appearance preference not saved | Local storage restrictions and sandbox settings |
+
+Keep the entry script and all modules from the same release. Exclude CorsageJS from script optimizers that rewrite its URLs if they cause loading failures.
 
 ## JSON keys
 
@@ -138,7 +184,7 @@ When upgrading from 0.5.0, update all distribution assets together: internal mod
 | `labels` | Object of label strings | Yes |
 | `locales` | Object keyed by language tag | Yes |
 
-External JSON is fetched once with a five-second timeout. Both inline and external JSON have a 64 KiB limit. Invalid values are ignored; null operator links and empty social arrays suppress those items. See the [label example](https://github.com/1008k/corsage-js/blob/main/demo/config.ja.json) for label keys.
+External JSON is fetched once with a five-second timeout, without credentials or Referer. Failure falls back to HTML settings and automatic discovery. Cross-origin requests require CORS; CSP may require connect-src permission. Both inline and external JSON have a 64 KiB limit. Invalid values are ignored; null operator links and empty social arrays suppress those items. See the [label example](https://github.com/1008k/corsage-js/blob/main/demo/config.ja.json) for label keys.
 
 ## CSS variables and Shadow Parts
 

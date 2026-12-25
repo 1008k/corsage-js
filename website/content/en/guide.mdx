@@ -39,23 +39,6 @@ Reuse any tags that are already present. Only add URLs for feeds and translation
 - Use `rel="me"` for a social profile, for example. The <a href={base + "en/reference/"}>reference</a> lists the conditions for each tool.
 - The native share button requires browser support for the Web Share API. Available tools can differ between devices.
 
-## 4. Choose tools and placement
-
-There is nothing to configure if you want the defaults. To limit the menu to link copying, feeds, and languages and move it to the bottom left, replace the earlier script tag with this one:
-
-```html
-<script
-  src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js"
-  defer
-  data-include="copy feed language"
-  data-placement="bottom-left">
-</script>
-```
-
-Items in `data-include` still appear only when their requirements are met. To put the standard menu button in a site header, set `data-placement="inline"` and `data-placement-target="#site-header"`, and make sure an element with `id="site-header"` exists. Use `trigger` to open the menu from your own button.
-
-To offer search, point CorsageJS to a search page your site already provides. In a typical WordPress setup, use `data-search="/?s={searchTerms}"`. CorsageJS does not create a search page.
-
 ## Customize further
 
-The <a href={base + "en/reference/"}>reference</a> covers JSON configuration, which settings take precedence, CSS styling, and beta features. If you prefer to tune your settings visually, use the <a href={base + "en/playground/"}>Playground</a>.
+<a href={base + "en/customize/"}>Customize placement, tools and appearance</a>, or try the <a href={base + "en/playground/"}>Playground</a>.

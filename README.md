@@ -8,7 +8,7 @@ English · [日本語](README.ja.md)
 
 A lightweight JavaScript library that turns existing website metadata and browser capabilities into useful visitor controls.
 
-**[Product website](https://1008k.github.io/corsage-js/)** · [Live demo and customizer](https://1008k.github.io/corsage-js/en/playground/) · [日本語デモ](https://1008k.github.io/corsage-js/playground/) · [Changelog](CHANGELOG.md)
+**[Product website](https://corsage-js.happas.jp/)** · [Live demo and customizer](https://corsage-js.happas.jp/en/playground/) · [日本語デモ](https://corsage-js.happas.jp/playground/) · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -24,7 +24,7 @@ For self-hosting, download the ZIP from [GitHub Releases](https://github.com/100
 
 ## Documentation
 
-[Getting Started](https://1008k.github.io/corsage-js/en/guide/) · [Customize](https://1008k.github.io/corsage-js/en/customize/) · [v1 Reference](https://1008k.github.io/corsage-js/en/reference/) · [Playground](https://1008k.github.io/corsage-js/en/playground/)
+[Getting Started](https://corsage-js.happas.jp/en/guide/) · [Customize](https://corsage-js.happas.jp/en/customize/) · [v1 Reference](https://corsage-js.happas.jp/en/reference/) · [Playground](https://corsage-js.happas.jp/en/playground/)
 
 ## Lightweight by design
 

@@ -56,4 +56,20 @@ External JSON cannot control DOM placement or appearance integration. See the <a
 
 `data-corsage` and `data-placement="none"` are beta features and are not included in stable v0.5.0.
 
-See the <a href={base + 'demo/inline.html'}>direct-placement demo</a>.
+See the <a href={base + 'en/direct-placement/'}>direct-placement demo</a>.
+
+## Style the controls
+
+Use CSS custom properties and Shadow Parts to match your site.
+
+```css
+#corsage-js, corsage-direct {
+  --corsage-border-radius: .5rem;
+  --corsage-accent: #649648;
+}
+#corsage-js::part(trigger) {
+  color: inherit;
+}
+```
+
+See the <a href={base + "en/reference/"}>reference</a> for all supported properties and parts.
