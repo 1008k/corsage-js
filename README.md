@@ -1,6 +1,6 @@
 # CorsageJS
 
-<img src="demo/brand/logo-horizontal.svg" alt="CorsageJS" width="320">
+![CorsageJS turns canonical, RSS and hreflang metadata into visitor utilities](https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp)
 
 English · [日本語](README.ja.md)
 
