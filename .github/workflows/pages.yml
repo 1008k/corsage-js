@@ -45,6 +45,7 @@ jobs:
     uses: 1008k/starlight-kit/.github/workflows/pages.yml@main
     with:
       content-artifact: corsage-website
+      site-url: https://corsage-js.happas.jp/
 
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
@@ -56,6 +57,7 @@ jobs:
     uses: 1008k/starlight-kit/.github/workflows/deploy.yml@main
     with:
       content-artifact: corsage-website
+      site-url: https://corsage-js.happas.jp/
       publish-paths: |
         website
         demo
