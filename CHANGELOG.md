@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-beta.4
+
+- Start loading the dialog UI on pointer entry, focus or pointer down to reduce first-open waiting.
+- Reserve space for pending social links to reduce layout shifts.
+- Increase the default opening animation to 200ms while respecting reduced-motion preferences.
+- Simplify trigger handling, dialog cleanup and deferred rendering without changing public settings or distribution files.
+
 ## 1.0.0-beta.3
 
 - Share configuration across languages with locale-specific URLs, social profiles, search templates and optional UI translations.
