@@ -4,10 +4,9 @@ import { resolve } from "node:path";
 const { version, license } = await Bun.file("package.json").json();
 const banner = `/*! CorsageJS v${version} | ${license} | https://github.com/1008k/corsage-js */`;
 
-const cssFiles = new Bun.Glob("src/styles/*.css");
+const cssFiles = new Bun.Glob("src/styles/*-{structure,appearance}.css");
 const styles = new Map();
 for await (const path of cssFiles.scan(".")) {
-  const source = Bun.file(path);
   const result = await Bun.build({
     entrypoints: [path],
     target: "browser",
@@ -20,13 +19,6 @@ for await (const path of cssFiles.scan(".")) {
   }
   const text = await css[0].text();
   styles.set(resolve(path), text);
-  const original = new Uint8Array(await source.arrayBuffer());
-  const optimized = new TextEncoder().encode(text);
-  console.log(
-    path,
-    `${original.length} → ${optimized.length} B`,
-    `(gzip ${Bun.gzipSync(original).byteLength} → ${Bun.gzipSync(optimized).byteLength} B)`,
-  );
 }
 const inlineCSS = {
   name: "inline-optimized-css",
@@ -40,14 +32,12 @@ const inlineCSS = {
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/modules", { recursive: true });
-for (const [entry, outdir, format] of [
-  ["src/corsage.js", "dist", "iife"],
-  ["src/ui.js", "dist/modules", "esm"],
-  ["src/theme.js", "dist/modules", "esm"],
-  ["src/metadata.js", "dist/modules", "esm"],
+for (const [entrypoints, outdir, format] of [
+  [["src/corsage.js"], "dist", "iife"],
+  [["src/ui.js", "src/theme.js", "src/metadata.js"], "dist/modules", "esm"],
 ]) {
   const result = await Bun.build({
-    entrypoints: [entry],
+    entrypoints,
     outdir,
     format,
     target: "browser",
