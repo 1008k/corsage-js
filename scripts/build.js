@@ -10,6 +10,7 @@ for await (const path of cssFiles.scan(".")) {
   const result = await Bun.build({
     entrypoints: [path],
     target: "browser",
+    cssTarget: "esnext",
     minify: true,
     write: false,
   });
