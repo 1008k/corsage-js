@@ -6,9 +6,11 @@ dialog {
   max-height: calc(100dvh - 2 * var(--dialog-clearance));
   overflow: visible;
 
+  display: none;
+  grid-template-rows: minmax(0, 1fr);
+
   &[open] {
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
   }
 
   > .dialog-content {
@@ -34,6 +36,43 @@ dialog {
     &[open],
     &[open]::backdrop {
       animation: corsage-js-fade-in var(--corsage-animation-duration, 200ms) ease-out;
+    }
+  }
+}
+
+@supports (transition-behavior: allow-discrete) and (overlay: auto) {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      opacity: 0;
+      transition:
+        opacity var(--corsage-animation-duration, 200ms) ease,
+        display var(--corsage-animation-duration, 200ms) allow-discrete,
+        overlay var(--corsage-animation-duration, 200ms) allow-discrete;
+
+      &[open] {
+        opacity: 1;
+        animation: none;
+      }
+
+      &::backdrop {
+        opacity: 0;
+        transition:
+          opacity var(--corsage-animation-duration, 200ms) ease,
+          display var(--corsage-animation-duration, 200ms) allow-discrete,
+          overlay var(--corsage-animation-duration, 200ms) allow-discrete;
+      }
+
+      &[open]::backdrop {
+        opacity: 1;
+        animation: none;
+      }
+
+      @starting-style {
+        &[open],
+        &[open]::backdrop {
+          opacity: 0;
+        }
+      }
     }
   }
 }

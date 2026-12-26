@@ -176,10 +176,15 @@ import { groups, tokens } from "./discovery.js";
         this.shadowRoot.append(dialog);
         dialog.addEventListener(
           "close",
-          () => {
+          async () => {
             if (this.#dialog !== dialog) return;
-            this.#disposeDialog();
             if (this.isConnected && button.isConnected) button.focus?.();
+            // Keep the closed dialog in the DOM until its native exit transition ends.
+            const transitions = dialog.getAnimations().filter(
+              (animation) => animation.transitionProperty === "opacity",
+            );
+            await Promise.allSettled(transitions.map((animation) => animation.finished));
+            if (this.#dialog === dialog) this.#disposeDialog();
           },
           { once: true },
         );
