@@ -18,3 +18,15 @@ Use matching self-hosted distribution files. The examples below run the developm
 <DirectPlacement lang="en" />
 
 <a href={base + "en/playground/"}>Try the dialog Playground</a>.
+
+## Hide optional labels
+
+For compact placement in a header or similar area, hide optional labels using your site's CSS.
+
+```css
+corsage-direct::part(label) {
+  display: none;
+}
+```
+
+This hides language and appearance headings and captions under share and social icons. Selected values, text links and accessible control names remain. Prefix the selector with a placement container selector to limit the change to that area.

@@ -3,6 +3,11 @@ import { startServer } from "./serve.js";
 
 const server = startServer(0, true);
 let view;
+function closeClearsGroup(close, group) {
+  const a = close.getBoundingClientRect();
+  const b = group.getBoundingClientRect();
+  return a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top;
+}
 async function until(expression) {
   for (let i = 0; i < 100; i++) {
     if (await view.evaluate(expression)) return;
@@ -49,16 +54,17 @@ try {
     "24px",
   );
   assert.equal(await view.evaluate(root + '.querySelector("[part~=item-search]") === null'), true);
+  assert.equal(await view.evaluate(`Array.from(${root}.querySelectorAll("dialog [hidden]")).every(element => getComputedStyle(element).display === "none")`), true, "Hidden dialog content stays hidden");
   // The title-free panel must keep its accessible name and avoid overlapping the first group.
   assert.equal(
     await view.evaluate(`(() => {
     const dialog = ${root}.querySelector("dialog");
     const close = dialog.querySelector('[part~="close"]');
     const group = dialog.querySelector('[role="group"]:not([hidden])');
-    const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
+    const a = close.getBoundingClientRect();
     return dialog.getAttribute("aria-label") === "Utilities" &&
       !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
-      (b.right <= a.left || b.top >= a.bottom);
+      (${closeClearsGroup})(close, group);
   })()`),
     true,
   );
@@ -133,7 +139,7 @@ try {
       if (!supported) return centered;
       const verticalGap = ${JSON.stringify(position.startsWith("top"))} ? b.top - a.bottom : a.top - b.bottom;
       const horizontalGap = ${JSON.stringify(position.endsWith("right"))} ? Math.abs(b.right - a.right) : Math.abs(b.left - a.left);
-      return verticalGap >= 0 && verticalGap < 20 && horizontalGap < 2 &&
+      return verticalGap >= 0 && verticalGap < 36 && horizontalGap < 30 &&
         b.left >= 0 && b.top >= 0 && b.right <= win.innerWidth && b.bottom <= win.innerHeight;
     })()`), true, "Dialog placement: " + position);
   }
@@ -307,10 +313,10 @@ try {
       assert.equal(
         await view.evaluate(`(() => {
         const dialog = ${shadow}.querySelector("dialog");
-        const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
-        const b = dialog.querySelector('[part~="settings"]').getBoundingClientRect();
+        const close = dialog.querySelector('[part~="close"]');
+        const group = dialog.querySelector('[part~="settings"]');
         return dialog.getAttribute("aria-label") === "Utilities" &&
-          (b.right <= a.left || b.top >= a.bottom);
+          (${closeClearsGroup})(close, group);
       })()`),
         true,
       );
@@ -368,14 +374,14 @@ try {
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=follow] [part~=action-label]").textContent',
+            '.querySelector("[part~=follow] [part~=label]").textContent',
         ),
         "GitHub",
       );
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=actions] [part~=action-label]").textContent.length > 0',
+            '.querySelector("[part~=actions] [part~=label]").textContent.length > 0',
         ),
         true,
       );
@@ -581,7 +587,7 @@ try {
   );
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
-    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(action-label) { font-size: 12px; } }";
+    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(label) { font-size: 12px; } }";
     // code-input forwards input listeners to its underlying textarea.
     const textarea = input.querySelector("textarea") ?? input;
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
@@ -621,7 +627,7 @@ try {
     doc.documentElement.style.removeProperty("color-scheme");
     return light === "rgb(255, 255, 255)" && dark === "rgb(32, 32, 32)" &&
       doc.defaultView.getComputedStyle(dialog).borderTopLeftRadius === "24px" &&
-      doc.defaultView.getComputedStyle(root.querySelector("[part~=action-label]")).fontSize === "12px";
+      doc.defaultView.getComputedStyle(root.querySelector("[part~=label]")).fontSize === "12px";
   })()`),
     true,
   );
@@ -735,7 +741,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelectorAll("[part~=action]").length',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelectorAll("[part~=item]").length',
     ),
     0,
   );
@@ -1004,7 +1010,7 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
-  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
+  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=item]").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js"))'), false);
   await view.navigate(new URL("/demo/privacy.html", server.url).href);
   await view.evaluate(`(() => {
@@ -1026,7 +1032,7 @@ try {
   await until(root + '?.querySelector("button") != null');
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate(root + '.querySelector("dialog > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("dialog .dialog-content > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
   await view.evaluate(`(() => {
     const form = ${root}.querySelector("[part~=item-search]");
     form.querySelector("input").value = "   ";
@@ -1064,7 +1070,7 @@ try {
   const combinedPrimary = combined + '.querySelector("#preferences corsage-direct")?.shadowRoot';
   await until(combinedPrimary + '?.querySelector("[part~=theme-selected]") != null');
   await until(combinedRoot + '?.querySelector("button") != null');
-  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[part~=direct] > [role=group]:not([hidden])")].map(group => group.part[0])'), ["search", "settings", "actions"]);
+  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[part~=direct] > [role=group]:not([hidden])")].map(group => [...group.part].find(part => ["search", "settings", "actions"].includes(part)))'), ["search", "settings", "actions"]);
   await view.evaluate(combinedPrimary + '.querySelector("button[aria-label=Dark]").click()');
   await view.evaluate(combinedRoot + '.querySelector("button").click()');
   await until(combinedRoot + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"');
@@ -1081,6 +1087,14 @@ try {
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 0);
   await view.evaluate(primary + '.querySelector("button[aria-label=Dark]").click()');
   assert.equal(await view.evaluate(selected(secondary)), "Dark");
+  await view.evaluate(`(() => {
+    const style = document.createElement("style");
+    style.id = "hide-label-test";
+    style.textContent = "corsage-direct::part(label) { display: none; }";
+    document.head.append(style);
+  })()`);
+  assert.equal(await view.evaluate(`[...(${primary}).querySelectorAll('[part~="label"]')].length > 0 && [...(${primary}).querySelectorAll('[part~="label"]')].every(label => getComputedStyle(label).display === "none") && Boolean((${primary}).querySelector('button[aria-label="Dark"]'))`), true);
+  await view.evaluate('document.querySelector("#hide-label-test").remove()');
   const inheritedScheme = (scheme) => view.evaluate(`(() => {
     const hosts = document.querySelectorAll("corsage-js, corsage-direct");
     return [...hosts].every(host =>

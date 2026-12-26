@@ -80,7 +80,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     ["follow", textLabel("follow", "Follow"), true],
     ["information", textLabel("siteInformation", "Site information"), false],
   ]) {
-    const section = el("div", id);
+    const section = el("div", "group " + id);
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);
     const content = el("div");
@@ -98,14 +98,14 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   };
   const row = (name, id) => {
     const n = el("div", "item item-" + id);
-    n.className = "item";
-    const label = el("span", null, name);
+    n.className = "item-row";
+    const label = el("span", "label", name);
     if (id) label.prepend(icon(id));
     n.append(label);
     return n;
   };
-  function link(name, url, id, part = "action", visible = name, shape) {
-    const a = el("a", part + " item-" + id);
+  function link(name, url, id, caption = true, visible = name, shape) {
+    const a = el("a", "item item-" + id);
     a.href = url;
     a.setAttribute("aria-label", name);
     a.title = name;
@@ -114,18 +114,18 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       a.append(
         el(
           "span",
-          part === "action" ? "action-label" : null,
+          caption ? "label" : null,
           visible === true ? name : visible,
         ),
       );
     return a;
   }
   function button(name, id, fn, visible = name) {
-    const b = el("button", "action item-" + id);
+    const b = el("button", "item item-" + id);
     b.type = "button";
     b.title = name;
     b.setAttribute("aria-label", name);
-    b.append(icon(id), el("span", "action-label", visible));
+    b.append(icon(id), el("span", "label", visible));
     b.addEventListener("click", fn);
     return b;
   }
@@ -183,14 +183,13 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     return n;
   }
   function loading(name, id) {
-    const placeholder = el("span", "deferred item-" + id);
-    placeholder.className = "deferred";
+    const placeholder = el("span", "item deferred item-" + id);
     placeholder.setAttribute("role", "status");
     const text = el("span", null, name);
     text.className = "visually-hidden";
     placeholder.append(text);
     if (id === "social") {
-      const label = el("span", "action-label");
+      const label = el("span", "label");
       label.setAttribute("aria-hidden", "true");
       placeholder.append(label);
     }
@@ -246,7 +245,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     );
     const original = b.querySelector("svg"),
       check = icon("check");
-    const label = b.querySelector('[part~="action-label"]');
+    const label = b.querySelector('[part~="label"]');
     label.className = "copy-label";
     label.replaceChildren(
       el("span", null, visible),
@@ -312,7 +311,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
             textLabel("googleFavorites", "Google Favorites"),
             url,
             "google",
-            "action",
+            true,
             "Google",
           )
         : null;
@@ -345,7 +344,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           (value === undefined && !socialCandidate)) return null;
       return deferMetadata("social", textLabel("loadingSocial", "Loading social links…"), "social links", ({ module, publishers }) =>
         module.discoverSocial(document, publishers, value).map((s) => {
-          const a = link(s.name, s.url, s.id, "action", true, module.brandPath(s.id));
+          const a = link(s.name, s.url, s.id, true, true, module.brandPath(s.id));
           a.part.add("item-social");
           return a;
         }),
@@ -415,11 +414,11 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     contact: () => {
       const value = options.contact;
       if (value !== undefined)
-        return value ? link(textLabel("contact", "Contact"), value, "contact", "item") : null;
+        return value ? link(textLabel("contact", "Contact"), value, "contact", false) : null;
       if (!contactCandidate) return null;
       return deferMetadata("contact", textLabel("loadingContact", "Loading contact link…"), "contact link", ({ module, publishers }) => {
         const url = module.discoverContact(document, publishers);
-        return url ? [link(textLabel("contact", "Contact"), url, "contact", "item")] : [];
+        return url ? [link(textLabel("contact", "Contact"), url, "contact", false)] : [];
       });
     },
     privacy: () =>
@@ -434,14 +433,14 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   };
   function policy(rel, name, id) {
     const value = options[id];
-    if (value !== undefined) return value ? link(name, value, id, "item") : null;
+    if (value !== undefined) return value ? link(name, value, id, false) : null;
     const url = [
       ...links(document, rel),
       ...document.querySelectorAll('body a[rel~="' + rel + '" i]'),
     ]
       .map((n) => httpUrl(n.getAttribute("href"), document.baseURI))
       .find(Boolean);
-    return url ? link(name, url.href, id, "item", true) : null;
+    return url ? link(name, url.href, id, false, true) : null;
   }
   for (const entry of entries) {
     const group = groups.get(entry.group).content;
@@ -469,7 +468,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     if (empty) empty.hidden = previous;
     if (direct) host.hidden = !previous;
   }
-  view.append(
+  const content = direct ? view : el("div");
+  if (!direct) {
+    content.className = "dialog-content";
+    view.append(content);
+  }
+  content.append(
     ...[...groups.values()].map((g) => g.section),
     ...(empty ? [empty] : []),
     status,

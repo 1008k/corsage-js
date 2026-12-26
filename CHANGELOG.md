@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0-beta.5
+
+- Refine dialog close placement, corner radii and hover feedback.
+- Simplify internal UI layout and styling selectors.
+
+- Hide optional settings headings and icon captions with `::part(label)` for compact layouts while retaining accessible control names.
+- Style standard items and groups together with `::part(item)` and `::part(group)`.
+- **Migration:** Replace `::part(action-label)` with `::part(label)` and `::part(action)` with `::part(item)`. Use item-specific parts to limit styles to individual tools.
+
 ## 1.0.0-beta.4
 
 - Start loading the dialog UI on pointer entry, focus or pointer down to reduce first-open waiting.

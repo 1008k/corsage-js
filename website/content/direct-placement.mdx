@@ -18,3 +18,15 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <DirectPlacement lang="ja" />
 
 <a href={base + "playground/"}>ダイアログのPlaygroundを試す</a>。
+
+## 補助ラベルを非表示にする
+
+ヘッダーなどでコンパクトに配置する場合は、サイト側のCSSで補助ラベルを非表示にできます。
+
+```css
+corsage-direct::part(label) {
+  display: none;
+}
+```
+
+言語・外観の見出しと共有・SNSなどのアイコン下のラベルが非表示になります。選択値、テキストリンク、操作のアクセシブルネームは維持されます。配置先のセレクターを前に付けると、その領域だけに適用できます。

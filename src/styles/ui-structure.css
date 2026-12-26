@@ -1,17 +1,33 @@
 dialog {
+  --dialog-clearance: 28px;
   box-sizing: border-box;
   width: 26rem;
-  max-width: calc(100% - 2rem);
-  max-height: calc(100% - 2rem);
-  overflow: auto;
+  max-width: calc(100vw - 2 * var(--dialog-clearance));
+  max-height: calc(100dvh - 2 * var(--dialog-clearance));
+  overflow: visible;
+
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  > .dialog-content {
+    overflow: auto;
+    padding: 1rem;
+    border-radius: inherit;
+  }
 
   &::backdrop {
     background: var(--corsage-backdrop, #0005);
   }
 
   > [part~="close"] {
-    float: inline-end;
-    min-width: 44px;
+    position: absolute;
+    inset: 0 0 auto auto;
+    inline-size: 44px;
+    translate: 50% -50%;
+    aspect-ratio: 1;
+    z-index: 1;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -35,9 +51,7 @@ dialog {
       position-area: bottom span-left;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --corsage-center;
       inset: auto;
-      margin: 0.5rem 0;
-      max-width: calc(100vw - 2rem);
-      max-height: calc(100dvh - 2rem);
+      margin: var(--dialog-clearance);
     }
 
     :host([data-corsage-js-position="top-left"]) dialog {
@@ -61,22 +75,21 @@ dialog {
   }
 }
 
-:where(dialog, [part~="direct"]) {
-  > [role="group"],
-  > p {
-    display: flow-root;
-    overflow-wrap: anywhere;
-  }
+[part~="group"] {
+  overflow-wrap: anywhere;
+}
 
+:where(dialog, [part~="direct"]) {
   button,
   a,
-  .deferred {
+  [part~="deferred"] {
     font: inherit;
     min-height: 44px;
     box-sizing: border-box;
   }
 
   button {
+    min-width: 44px;
     cursor: pointer;
   }
 
@@ -119,115 +132,101 @@ dialog {
   [hidden] {
     display: none;
   }
+}
 
-  .icon-list {
-    display: flex;
-    flex-wrap: wrap;
-    button,
-    a {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      gap: 0.25rem;
-      max-width: 100%;
-    }
-
-    .deferred {
-      gap: 0.25rem;
-      max-width: 100%;
-    }
-
-    :is([part~="action"], .deferred) {
-      min-width: max(44px, 4rem);
-      flex-direction: column;
-      text-align: center;
-    }
-  }
-
-  .copy-label {
-    display: inline-grid;
-
-    > span {
-      grid-area: 1 / 1;
-    }
-    &:not(.copied) > :last-child,
-    &.copied > :first-child {
-      visibility: hidden;
-    }
-  }
-
-  .row-list {
-    display: grid;
-    gap: var(--corsage-spacing, 0.75rem);
-
-    a {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-  }
-
-  .item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-
-    > span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-  }
-
-  .search-form {
-    display: flex;
-
-    input {
-      flex: 1;
-      min-width: 0;
-      min-height: 44px;
-    }
-  }
-
-  .theme-choices {
-    display: flex;
-    max-width: 100%;
-  }
-
-  :is(.search-form, .theme-choices) {
-    button {
-      min-width: 44px;
-    }
-
-    :focus-visible {
-      z-index: 1;
-    }
-  }
-
-  .deferred {
+.icon-list {
+  display: flex;
+  flex-wrap: wrap;
+  [part~="item"] {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
+    gap: 0.25rem;
+    max-width: 100%;
+    min-width: max(44px, 4rem);
+    flex-direction: column;
+    text-align: center;
   }
+}
 
-  .deferred::before {
-    content: "";
-    width: var(--corsage-icon-size, 1.25rem);
-    height: var(--corsage-icon-size, 1.25rem);
-    box-sizing: border-box;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
+.copy-label {
+  display: inline-grid;
+
+  > span {
+    grid-area: 1 / 1;
   }
+  &:not(.copied) > :last-child,
+  &.copied > :first-child {
+    visibility: hidden;
+  }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    .deferred::before {
-      animation: corsage-spin 0.8s linear infinite;
-    }
+.row-list {
+  display: grid;
+  gap: var(--corsage-spacing, 0.75rem);
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.search-form {
+  display: flex;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+}
+
+.theme-choices {
+  display: flex;
+  max-width: 100%;
+}
+
+:is(.search-form, .theme-choices) {
+  :focus-visible {
+    z-index: 1;
+  }
+}
+
+[part~="deferred"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+
+[part~="deferred"]::before {
+  content: "";
+  width: var(--corsage-icon-size, 1.25rem);
+  height: var(--corsage-icon-size, 1.25rem);
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [part~="deferred"]::before {
+    animation: corsage-spin 0.8s linear infinite;
   }
 }
 @keyframes corsage-js-fade-in {
