@@ -1,8 +1,14 @@
+:host {
+  --_fg: var(--corsage-color, CanvasText);
+  --_bg: var(--corsage-background, Canvas);
+  --_border: var(--corsage-border-color, GrayText);
+  --_hover-bg: color-mix(in srgb, var(--_bg) 90%, var(--_fg));
+}
 [part~="dialog"] {
   font: inherit;
-  color: var(--corsage-color, CanvasText);
-  background: var(--corsage-background, Canvas);
-  border: 1px solid var(--corsage-border-color, GrayText);
+  color: var(--_fg);
+  background: var(--_bg);
+  border: 1px solid var(--_border);
   border-radius: var(--corsage-border-radius, 0.5rem);
   box-shadow: var(--corsage-shadow, 0 10px 40px #0003);
   padding: 0;
@@ -11,7 +17,7 @@
   margin-block-start: var(--corsage-spacing, 0.75rem);
 }
 dialog [part~="separated"] {
-  border-top: 1px solid var(--corsage-border-color, GrayText);
+  border-top: 1px solid var(--_border);
   padding-block-start: var(--corsage-spacing, 0.75rem);
 }
 [part~="close"],
@@ -43,19 +49,28 @@ dialog [part~="separated"] {
   }
 }
 [part~="close"] {
+  --_close-bg: color-mix(in srgb, var(--_fg) 25%, var(--_bg));
   border-radius: 50%;
-  color: var(--corsage-background, Canvas);
-  background: color-mix(in srgb, var(--corsage-color, CanvasText) 75%, var(--corsage-background, Canvas));
-  border: 1px solid var(--corsage-border-color, GrayText);
+  color: var(--_fg);
+  background: var(--_close-bg);
+  border: 1px solid var(--_border);
+
+  @supports (color: light-dark(black, white)) {
+    --_close-bg: light-dark(
+      color-mix(in srgb, var(--_fg) 75%, var(--_bg)),
+      color-mix(in srgb, var(--_fg) 25%, var(--_bg))
+    );
+    color: light-dark(var(--_bg), var(--_fg));
+  }
 
   @media (hover: hover) {
     &:hover {
-      background-color: color-mix(in srgb, var(--corsage-color, CanvasText) 85%, var(--corsage-background, Canvas));
+      background: color-mix(in srgb, var(--_close-bg) 90%, currentColor);
     }
   }
 
   &:focus-visible {
-    outline-color: var(--corsage-color, CanvasText);
+    outline-color: var(--_fg);
   }
 }
 [part~="select"],
@@ -63,8 +78,8 @@ dialog [part~="separated"] {
 [part~="search-submit"],
 [part~="theme-option"] {
   color: inherit;
-  background-color: var(--corsage-background, Canvas);
-  border: 1px solid var(--corsage-border-color, GrayText);
+  background-color: var(--_bg);
+  border: 1px solid var(--_border);
   border-radius: var(--corsage-border-radius, 0.5rem);
   padding: 0.5rem 0.75rem;
 }
@@ -85,14 +100,14 @@ dialog [part~="separated"] {
 }
 @media (hover: hover) {
   :is(button, a, select):hover {
-    background-color: color-mix(in srgb, var(--corsage-background, Canvas) 90%, var(--corsage-color, CanvasText));
+    background-color: var(--_hover-bg);
   }
 }
 [part~="theme-selected"] {
   box-shadow: inset 0 0 0 2px var(--corsage-accent, currentColor);
   &,
   &:hover {
-    background-color: color-mix(in srgb, var(--corsage-background, Canvas) 85%, var(--corsage-color, CanvasText));
+    background-color: color-mix(in srgb, var(--_bg) 85%, var(--_fg));
   }
 
   @media (forced-colors: active) {
