@@ -65,7 +65,6 @@ import { groups, tokens } from "./discovery.js";
       const button = document.createElement("button");
       button.type = "button";
       button.setAttribute("part", "trigger");
-      button.setAttribute("aria-haspopup", "dialog");
       button.setAttribute("aria-label", textLabel("utilities", "Utilities"));
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 24 24");
@@ -85,37 +84,35 @@ import { groups, tokens } from "./discovery.js";
       status.setAttribute("data-trigger-status", "");
       status.setAttribute("part", "trigger-status");
       root.append(button, status);
+      this.#bindTrigger(button);
+    }
+    #bindTrigger(button, signal) {
+      button.setAttribute("aria-haspopup", "dialog");
       for (const event of ["pointerenter", "focus", "pointerdown"])
-        button.addEventListener(event, warmUI);
-      button.addEventListener("click", () => this.#open(button));
-      button.addEventListener("keydown", (event) =>
-        this.#cancel(event, button),
+        button.addEventListener(event, warmUI, { signal });
+      button.addEventListener(
+        "click",
+        (event) => {
+          if (signal) {
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+          }
+          this.#open(button);
+        },
+        { signal },
+      );
+      button.addEventListener(
+        "keydown",
+        (event) => this.#cancel(event, button),
+        { signal },
       );
     }
     bindTriggers(buttons) {
       this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
       this.setAttribute("data-corsage-js-external", "");
       this.#external = new AbortController();
-      const { signal } = this.#external;
-      for (const button of buttons) {
-        button.setAttribute("aria-haspopup", "dialog");
-        for (const event of ["pointerenter", "focus", "pointerdown"])
-          button.addEventListener(event, warmUI, { signal });
-        button.addEventListener(
-          "click",
-          (event) => {
-            if (event.defaultPrevented) return;
-            event.preventDefault();
-            this.#open(button);
-          },
-          { signal },
-        );
-        button.addEventListener(
-          "keydown",
-          (event) => this.#cancel(event, button),
-          { signal },
-        );
-      }
+      for (const button of buttons)
+        this.#bindTrigger(button, this.#external.signal);
     }
     #setBusy(button) {
       this.#previousBusy = button.getAttribute("aria-busy");
