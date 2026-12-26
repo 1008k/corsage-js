@@ -1,0 +1,6 @@
+:host {
+  --_fg: var(--corsage-color, CanvasText);
+  --_bg: var(--corsage-background, Canvas);
+  --_border: var(--corsage-border-color, GrayText);
+  --_hover-bg: color-mix(in srgb, var(--_bg) 90%, var(--_fg));
+}
