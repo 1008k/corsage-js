@@ -73,7 +73,7 @@
   border-inline-start: 0;
 }
 @media (hover: hover) {
-  :where(dialog, [part~="direct"]) :is(button, a[href], select):hover {
+  :is(button, a[href], select):where(:not([part~="trigger"])):hover {
     background-color: color-mix(in srgb, var(--corsage-background, Canvas) 90%, var(--corsage-color, CanvasText));
   }
 }
