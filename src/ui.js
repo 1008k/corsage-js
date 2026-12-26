@@ -41,30 +41,30 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const textLabel = (key, fallback) => options.labels?.[key] ?? fallback;
   const view = direct ? el("div", "direct") : el("dialog", "dialog");
   const active = () => view.isConnected && (direct || view.open);
-  // Backdrop events target the dialog itself; its padding is not the backdrop.
-  const outside = (event) => {
-    if (event.target !== view) return false;
-    const rect = view.getBoundingClientRect();
-    return (
-      event.clientX < rect.left ||
-      event.clientX >= rect.right ||
-      event.clientY < rect.top ||
-      event.clientY >= rect.bottom
-    );
-  };
-  let backdropPress = false;
-  if (!direct) view.addEventListener("pointerdown", (event) => {
-    backdropPress = event.isPrimary && event.button === 0 && outside(event);
-  });
-  if (!direct) view.addEventListener("pointercancel", () => {
-    backdropPress = false;
-  });
-  if (!direct) view.addEventListener("click", (event) => {
-    if (backdropPress && outside(event)) view.close();
-    backdropPress = false;
-  });
-  if (!direct) view.setAttribute("aria-label", textLabel("utilities", "Utilities"));
   if (!direct) {
+    // Backdrop events target the dialog itself; its padding is not the backdrop.
+    const outside = (event) => {
+      if (event.target !== view) return false;
+      const rect = view.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX >= rect.right ||
+        event.clientY < rect.top ||
+        event.clientY >= rect.bottom
+      );
+    };
+    let backdropPress = false;
+    view.addEventListener("pointerdown", (event) => {
+      backdropPress = event.isPrimary && event.button === 0 && outside(event);
+    });
+    view.addEventListener("pointercancel", () => {
+      backdropPress = false;
+    });
+    view.addEventListener("click", (event) => {
+      if (backdropPress && outside(event)) view.close();
+      backdropPress = false;
+    });
+    view.setAttribute("aria-label", textLabel("utilities", "Utilities"));
     const close = el("button", "close");
     close.type = "button";
     close.setAttribute("aria-label", textLabel("close", "Close"));
@@ -141,7 +141,8 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const contactCandidate = options.contact === undefined && enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
   let metadata;
   const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
-  function deferMetadata(placeholder, name, build) {
+  function deferMetadata(id, label, name, build) {
+    const placeholder = loading(label, id);
     jobs.push(async () => {
       try {
         const metadata = await loadMetadata();
@@ -154,6 +155,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       }
       refreshGroups();
     });
+    return placeholder;
   }
   const alternates =
     enabled("feed") || enabled("language") ? links(document, "alternate") : [];
@@ -341,15 +343,13 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       const value = options.social;
       if (value === null || (Array.isArray(value) && !value.length) ||
           (value === undefined && !socialCandidate)) return null;
-      const placeholder = loading(textLabel("loadingSocial", "Loading social links…"), "social");
-      deferMetadata(placeholder, "social links", ({ module, publishers }) =>
+      return deferMetadata("social", textLabel("loadingSocial", "Loading social links…"), "social links", ({ module, publishers }) =>
         module.discoverSocial(document, publishers, value).map((s) => {
           const a = link(s.name, s.url, s.id, "action", true, module.brandPath(s.id));
           a.part.add("item-social");
           return a;
         }),
       );
-      return placeholder;
     },
     language: () => {
       const items = languageItems(document, alternates);
@@ -417,12 +417,10 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       if (value !== undefined)
         return value ? link(textLabel("contact", "Contact"), value, "contact", "item") : null;
       if (!contactCandidate) return null;
-      const placeholder = loading(textLabel("loadingContact", "Loading contact link…"), "contact");
-      deferMetadata(placeholder, "contact link", ({ module, publishers }) => {
+      return deferMetadata("contact", textLabel("loadingContact", "Loading contact link…"), "contact link", ({ module, publishers }) => {
         const url = module.discoverContact(document, publishers);
         return url ? [link(textLabel("contact", "Contact"), url, "contact", "item")] : [];
       });
-      return placeholder;
     },
     privacy: () =>
       policy(

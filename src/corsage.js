@@ -33,7 +33,8 @@ import { groups, tokens } from "./discovery.js";
     return pending.get(name);
   }
   function warmUI() {
-    void load("ui").catch(() => {});
+    // load() already handles rejected imports and clears the cache.
+    void load("ui");
   }
   function bounded(promise) {
     let timer;
@@ -177,8 +178,7 @@ import { groups, tokens } from "./discovery.js";
           "close",
           () => {
             if (this.#dialog !== dialog) return;
-            dialog.remove();
-            this.#dialog = undefined;
+            this.#disposeDialog();
             if (this.isConnected && button.isConnected) button.focus?.();
           },
           { once: true },
