@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-beta.6
+
+- Animate dialog and backdrop opening and closing with the existing duration setting, respecting reduced motion.
+- Use a circular default trigger and light/dark close-button palettes.
+- Consolidate internal palette and hover styles while retaining public styling tokens.
+
 ## 1.0.0-beta.5
 
 - Refine dialog close placement, corner radii and hover feedback.
