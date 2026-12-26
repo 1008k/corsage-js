@@ -48,7 +48,7 @@
 | `--corsage-spacing` | 行形式の項目間隔・グループ間の区切り前後の余白（既定0.75rem） |
 | `--corsage-offset` | 自動配置時の余白 |
 | `--corsage-backdrop` | モーダル背景色 |
-| `--corsage-animation-duration` | 表示時のフェードイン時間（既定150ms、0sで無効） |
+| `--corsage-animation-duration` | 表示時のフェードイン時間（既定200ms、0sで無効） |
 
 | Shadow Part | 対象 |
 | --- | --- |

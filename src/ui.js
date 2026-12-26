@@ -41,30 +41,30 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const textLabel = (key, fallback) => options.labels?.[key] ?? fallback;
   const view = direct ? el("div", "direct") : el("dialog", "dialog");
   const active = () => view.isConnected && (direct || view.open);
-  // Backdrop events target the dialog itself; its padding is not the backdrop.
-  const outside = (event) => {
-    if (event.target !== view) return false;
-    const rect = view.getBoundingClientRect();
-    return (
-      event.clientX < rect.left ||
-      event.clientX >= rect.right ||
-      event.clientY < rect.top ||
-      event.clientY >= rect.bottom
-    );
-  };
-  let backdropPress = false;
-  if (!direct) view.addEventListener("pointerdown", (event) => {
-    backdropPress = event.isPrimary && event.button === 0 && outside(event);
-  });
-  if (!direct) view.addEventListener("pointercancel", () => {
-    backdropPress = false;
-  });
-  if (!direct) view.addEventListener("click", (event) => {
-    if (backdropPress && outside(event)) view.close();
-    backdropPress = false;
-  });
-  if (!direct) view.setAttribute("aria-label", textLabel("utilities", "Utilities"));
   if (!direct) {
+    // Backdrop events target the dialog itself; its padding is not the backdrop.
+    const outside = (event) => {
+      if (event.target !== view) return false;
+      const rect = view.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX >= rect.right ||
+        event.clientY < rect.top ||
+        event.clientY >= rect.bottom
+      );
+    };
+    let backdropPress = false;
+    view.addEventListener("pointerdown", (event) => {
+      backdropPress = event.isPrimary && event.button === 0 && outside(event);
+    });
+    view.addEventListener("pointercancel", () => {
+      backdropPress = false;
+    });
+    view.addEventListener("click", (event) => {
+      if (backdropPress && outside(event)) view.close();
+      backdropPress = false;
+    });
+    view.setAttribute("aria-label", textLabel("utilities", "Utilities"));
     const close = el("button", "close");
     close.type = "button";
     close.setAttribute("aria-label", textLabel("close", "Close"));
@@ -141,6 +141,22 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const contactCandidate = options.contact === undefined && enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
   let metadata;
   const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
+  function deferMetadata(id, label, name, build) {
+    const placeholder = loading(label, id);
+    jobs.push(async () => {
+      try {
+        const metadata = await loadMetadata();
+        if (!active()) return;
+        placeholder.replaceWith(...build(metadata));
+      } catch (error) {
+        console.warn("CorsageJS: " + name + " could not load", error);
+        if (!active()) return;
+        placeholder.remove();
+      }
+      refreshGroups();
+    });
+    return placeholder;
+  }
   const alternates =
     enabled("feed") || enabled("language") ? links(document, "alternate") : [];
   function selectList(name, id, items) {
@@ -173,6 +189,11 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     const text = el("span", null, name);
     text.className = "visually-hidden";
     placeholder.append(text);
+    if (id === "social") {
+      const label = el("span", "action-label");
+      label.setAttribute("aria-hidden", "true");
+      placeholder.append(label);
+    }
     return placeholder;
   }
   function showCopyResult(result) {
@@ -322,35 +343,13 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       const value = options.social;
       if (value === null || (Array.isArray(value) && !value.length) ||
           (value === undefined && !socialCandidate)) return null;
-      const placeholder = loading(textLabel("loadingSocial", "Loading social links…"), "social");
-      jobs.push(async () => {
-        try {
-          const { module, publishers } = await loadMetadata();
-          if (!active()) return;
-          placeholder.replaceWith(
-            ...module
-              .discoverSocial(document, publishers, value)
-              .map((s) => {
-                const a = link(
-                  s.name,
-                  s.url,
-                  s.id,
-                  "action",
-                  true,
-                  module.brandPath(s.id),
-                );
-                a.part.add("item-social");
-                return a;
-              }),
-          );
-        } catch (error) {
-          console.warn("CorsageJS: social links could not load", error);
-          if (!active()) return;
-          placeholder.remove();
-        }
-        refreshGroups();
-      });
-      return placeholder;
+      return deferMetadata("social", textLabel("loadingSocial", "Loading social links…"), "social links", ({ module, publishers }) =>
+        module.discoverSocial(document, publishers, value).map((s) => {
+          const a = link(s.name, s.url, s.id, "action", true, module.brandPath(s.id));
+          a.part.add("item-social");
+          return a;
+        }),
+      );
     },
     language: () => {
       const items = languageItems(document, alternates);
@@ -418,22 +417,10 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       if (value !== undefined)
         return value ? link(textLabel("contact", "Contact"), value, "contact", "item") : null;
       if (!contactCandidate) return null;
-      const placeholder = loading(textLabel("loadingContact", "Loading contact link…"), "contact");
-      jobs.push(async () => {
-        try {
-          const { module, publishers } = await loadMetadata();
-          const url = module.discoverContact(document, publishers);
-          if (!active()) return;
-          if (url) placeholder.replaceWith(link(textLabel("contact", "Contact"), url, "contact", "item"));
-          else placeholder.remove();
-        } catch (error) {
-          console.warn("CorsageJS: contact link could not load", error);
-          if (!active()) return;
-          placeholder.remove();
-        }
-        refreshGroups();
+      return deferMetadata("contact", textLabel("loadingContact", "Loading contact link…"), "contact link", ({ module, publishers }) => {
+        const url = module.discoverContact(document, publishers);
+        return url ? [link(textLabel("contact", "Contact"), url, "contact", "item")] : [];
       });
-      return placeholder;
     },
     privacy: () =>
       policy(
