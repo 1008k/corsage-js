@@ -44,8 +44,19 @@ dialog [part~="separated"] {
 }
 [part~="close"] {
   border-radius: 50%;
-  background: var(--corsage-background, Canvas);
+  color: var(--corsage-background, Canvas);
+  background: color-mix(in srgb, var(--corsage-color, CanvasText) 75%, var(--corsage-background, Canvas));
   border: 1px solid var(--corsage-border-color, GrayText);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in srgb, var(--corsage-color, CanvasText) 85%, var(--corsage-background, Canvas));
+    }
+  }
+
+  &:focus-visible {
+    outline-color: var(--corsage-color, CanvasText);
+  }
 }
 [part~="select"],
 [part~="search-input"],
