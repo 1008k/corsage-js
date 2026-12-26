@@ -32,6 +32,9 @@ import { groups, tokens } from "./discovery.js";
     }
     return pending.get(name);
   }
+  function warmUI() {
+    void load("ui").catch(() => {});
+  }
   function bounded(promise) {
     let timer;
     return Promise.race([
@@ -82,6 +85,8 @@ import { groups, tokens } from "./discovery.js";
       status.setAttribute("data-trigger-status", "");
       status.setAttribute("part", "trigger-status");
       root.append(button, status);
+      for (const event of ["pointerenter", "focus", "pointerdown"])
+        button.addEventListener(event, warmUI);
       button.addEventListener("click", () => this.#open(button));
       button.addEventListener("keydown", (event) =>
         this.#cancel(event, button),
@@ -94,6 +99,8 @@ import { groups, tokens } from "./discovery.js";
       const { signal } = this.#external;
       for (const button of buttons) {
         button.setAttribute("aria-haspopup", "dialog");
+        for (const event of ["pointerenter", "focus", "pointerdown"])
+          button.addEventListener(event, warmUI, { signal });
         button.addEventListener(
           "click",
           (event) => {

@@ -17,7 +17,7 @@ dialog {
   @media (prefers-reduced-motion: no-preference) {
     &[open],
     &[open]::backdrop {
-      animation: corsage-js-fade-in var(--corsage-animation-duration, 150ms) ease-out;
+      animation: corsage-js-fade-in var(--corsage-animation-duration, 200ms) ease-out;
     }
   }
 }
@@ -132,10 +132,15 @@ dialog {
       max-width: 100%;
     }
 
-    [part~="action"] {
+    :is([part~="action"], .deferred) {
       min-width: max(44px, 4rem);
       flex-direction: column;
       text-align: center;
+    }
+
+    .deferred {
+      box-sizing: border-box;
+      min-height: max(44px, calc(var(--corsage-icon-size, 1.25rem) + 0.25rem + 0.975em + 0.7rem));
     }
   }
 
