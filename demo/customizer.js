@@ -138,7 +138,7 @@ const defaultCSS = [
   "",
   "/* " + (ja ? "アイコンラベルの文字サイズ" : "Icon label font size") + " */",
   "/*",
-  "#corsage-js::part(action-label) {",
+  "#corsage-js::part(label) {",
   "  font-size: .8em;",
   "}",
   "*/",

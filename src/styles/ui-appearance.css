@@ -27,7 +27,7 @@ dialog [part~="separated"] {
 .icon-list .deferred {
   padding: 0.35rem 0.5rem;
 }
-[part~="action-label"] {
+.icon-list [part~="label"] {
   font-size: 0.75em;
   line-height: 1.3;
   min-block-size: 1lh;
@@ -37,7 +37,7 @@ dialog [part~="separated"] {
 [part~="item-social"][part~="item-link"] {
   max-width: min(100%, 6rem);
 
-  [part~="action-label"] {
+  [part~="label"] {
     max-width: 100%;
     overflow: hidden;
     white-space: nowrap;
@@ -75,7 +75,7 @@ dialog [part~="separated"] {
   border-inline-start: 0;
 }
 @media (hover: hover) {
-  :is(button, a[href], select):hover {
+  :is(button, a, select):hover {
     background-color: color-mix(in srgb, var(--corsage-background, Canvas) 90%, var(--corsage-color, CanvasText));
   }
 }

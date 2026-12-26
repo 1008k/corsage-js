@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Hide optional settings headings and icon captions with `::part(label)` for compact layouts while retaining accessible control names.
+- **Migration:** Replace `::part(action-label)` with `::part(label)`. Scope icon-caption styling to the relevant item parts or placement if needed.
+
 ## 1.0.0-beta.4
 
 - Start loading the dialog UI on pointer entry, focus or pointer down to reduce first-open waiting.

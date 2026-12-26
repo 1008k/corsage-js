@@ -100,7 +100,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const row = (name, id) => {
     const n = el("div", "item item-" + id);
     n.className = "item";
-    const label = el("span", null, name);
+    const label = el("span", "label", name);
     if (id) label.prepend(icon(id));
     n.append(label);
     return n;
@@ -115,7 +115,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
       a.append(
         el(
           "span",
-          part === "action" ? "action-label" : null,
+          part === "action" ? "label" : null,
           visible === true ? name : visible,
         ),
       );
@@ -126,7 +126,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     b.type = "button";
     b.title = name;
     b.setAttribute("aria-label", name);
-    b.append(icon(id), el("span", "action-label", visible));
+    b.append(icon(id), el("span", "label", visible));
     b.addEventListener("click", fn);
     return b;
   }
@@ -191,7 +191,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     text.className = "visually-hidden";
     placeholder.append(text);
     if (id === "social") {
-      const label = el("span", "action-label");
+      const label = el("span", "label");
       label.setAttribute("aria-hidden", "true");
       placeholder.append(label);
     }
@@ -247,7 +247,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     );
     const original = b.querySelector("svg"),
       check = icon("check");
-    const label = b.querySelector('[part~="action-label"]');
+    const label = b.querySelector('[part~="label"]');
     label.className = "copy-label";
     label.replaceChildren(
       el("span", null, visible),

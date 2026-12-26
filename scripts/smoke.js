@@ -374,14 +374,14 @@ try {
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=follow] [part~=action-label]").textContent',
+            '.querySelector("[part~=follow] [part~=label]").textContent',
         ),
         "GitHub",
       );
       assert.equal(
         await view.evaluate(
           root +
-            '.querySelector("[part~=actions] [part~=action-label]").textContent.length > 0',
+            '.querySelector("[part~=actions] [part~=label]").textContent.length > 0',
         ),
         true,
       );
@@ -587,7 +587,7 @@ try {
   );
   await view.evaluate(`(() => {
     const input = document.querySelector("#preview-css");
-    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(action-label) { font-size: 12px; } }";
+    input.value = "#corsage-js { --corsage-border-radius: 24px; --corsage-background: light-dark(#fff, #202020); } @layer base { #corsage-js::part(label) { font-size: 12px; } }";
     // code-input forwards input listeners to its underlying textarea.
     const textarea = input.querySelector("textarea") ?? input;
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
@@ -627,7 +627,7 @@ try {
     doc.documentElement.style.removeProperty("color-scheme");
     return light === "rgb(255, 255, 255)" && dark === "rgb(32, 32, 32)" &&
       doc.defaultView.getComputedStyle(dialog).borderTopLeftRadius === "24px" &&
-      doc.defaultView.getComputedStyle(root.querySelector("[part~=action-label]")).fontSize === "12px";
+      doc.defaultView.getComputedStyle(root.querySelector("[part~=label]")).fontSize === "12px";
   })()`),
     true,
   );
@@ -1087,6 +1087,14 @@ try {
   assert.equal(await view.evaluate('document.querySelectorAll("#corsage-js").length'), 0);
   await view.evaluate(primary + '.querySelector("button[aria-label=Dark]").click()');
   assert.equal(await view.evaluate(selected(secondary)), "Dark");
+  await view.evaluate(`(() => {
+    const style = document.createElement("style");
+    style.id = "hide-label-test";
+    style.textContent = "corsage-direct::part(label) { display: none; }";
+    document.head.append(style);
+  })()`);
+  assert.equal(await view.evaluate(`[...(${primary}).querySelectorAll('[part~="label"]')].length > 0 && [...(${primary}).querySelectorAll('[part~="label"]')].every(label => getComputedStyle(label).display === "none") && Boolean((${primary}).querySelector('button[aria-label="Dark"]'))`), true);
+  await view.evaluate('document.querySelector("#hide-label-test").remove()');
   const inheritedScheme = (scheme) => view.evaluate(`(() => {
     const hosts = document.querySelectorAll("corsage-js, corsage-direct");
     return [...hosts].every(host =>

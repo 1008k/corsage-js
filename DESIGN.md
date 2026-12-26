@@ -60,7 +60,7 @@
 | close | 閉じるボタン |
 | actions | 共有グループ |
 | follow | フォローグループ |
-| action-label | アイコン下の短いラベル |
+| label | 設定項目の見出しとアイコン下の補助ラベル（非表示にできる） |
 | separated | 前に表示グループがある列・領域 |
 | action | 個別の標準アクション |
 | settings | 設定領域 |
