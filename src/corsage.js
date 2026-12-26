@@ -180,8 +180,10 @@ import { groups, tokens } from "./discovery.js";
             if (this.#dialog !== dialog) return;
             if (this.isConnected && button.isConnected) button.focus?.();
             // Keep the closed dialog in the DOM until its native exit transition ends.
-            const transitions = dialog.getAnimations().filter(
-              (animation) => animation.transitionProperty === "opacity",
+            const transitions = dialog.getAnimations({ subtree: true }).filter(
+              (animation) =>
+                ["opacity", "display", "overlay"].includes(animation.transitionProperty) &&
+                animation.effect?.target === dialog,
             );
             await Promise.allSettled(transitions.map((animation) => animation.finished));
             if (this.#dialog === dialog) this.#disposeDialog();
