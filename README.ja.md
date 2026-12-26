@@ -100,7 +100,7 @@ Do not deploy or publish without authorization.
 
 ## ローカル開発
 
-Bun 1.5.0以降を使用する。追加パッケージのインストールは不要。
+[package.json](package.json)で指定されたBunを使用する。追加パッケージのインストールは不要。
 
 ```sh
 bun run dev
