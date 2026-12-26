@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>CorsageJS Version Preview</title>
+  <link rel="me" href="https://github.com/1008k">
+  <link rel="alternate" type="application/rss+xml" href="./feed.xml">
+  <link rel="alternate" hreflang="ja" href="./index.html">
+  <link rel="privacy-policy" href="./privacy.html">
+  <style>
+    html { color-scheme: light dark; }
+    body { font: 1rem/1.6 system-ui; margin: 0; }
+    header { position: sticky; top: 0; z-index: 10; background: Canvas; border-bottom: 1px solid GrayText; padding: .5rem 1rem; }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    button { font: inherit; min-height: 44px; }
+    main { padding: 1rem; }
+    section { min-height: 75vh; border-bottom: 1px solid GrayText; }
+    pre { white-space: pre-wrap; margin: .25rem 0; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav><strong>Sticky header</strong><span id="inline"></span><button id="external" hidden>Utilities</button></nav>
+    <pre id="log" aria-live="polite">Loading…</pre>
+  </header>
+  <main>
+    <p>Scroll down and open the dialog repeatedly. Compare the before and after scroll positions.</p>
+    <section><h2>Section 1</h2></section>
+    <section><h2>Section 2</h2></section>
+    <section><h2>Section 3</h2></section>
+    <section><h2>Section 4</h2></section>
+  </main>
+  <script type="module" src="./version-preview.js"></script>
+</body>
+</html>
