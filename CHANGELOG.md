@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.5
+
+- Refine dialog close placement, corner radii and hover feedback.
+- Simplify internal UI layout and styling selectors.
 
 - Hide optional settings headings and icon captions with `::part(label)` for compact layouts while retaining accessible control names.
 - Style standard items and groups together with `::part(item)` and `::part(group)`.
