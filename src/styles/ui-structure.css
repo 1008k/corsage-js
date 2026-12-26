@@ -1,8 +1,11 @@
 dialog {
+  --close-size: 44px;
+  --close-offset: calc(var(--close-size) / 2);
+  --dialog-clearance: calc(var(--close-offset) + 6px);
   box-sizing: border-box;
   width: 26rem;
-  max-width: calc(100% - 3.5rem);
-  max-height: calc(100% - 3.5rem);
+  max-width: calc(100vw - 2 * var(--dialog-clearance));
+  max-height: calc(100dvh - 2 * var(--dialog-clearance));
   overflow: visible;
 
   &[open] {
@@ -22,10 +25,10 @@ dialog {
 
   > [part~="close"] {
     position: absolute;
-    inset-block-start: -22px;
-    inset-inline-end: -22px;
-    width: 44px;
-    height: 44px;
+    inset-block-start: calc(-1 * var(--close-offset));
+    inset-inline-end: calc(-1 * var(--close-offset));
+    inline-size: var(--close-size);
+    aspect-ratio: 1;
     z-index: 1;
   }
 
@@ -50,9 +53,7 @@ dialog {
       position-area: bottom span-left;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --corsage-center;
       inset: auto;
-      margin: 1.75rem;
-      max-width: calc(100vw - 3.5rem);
-      max-height: calc(100dvh - 3.5rem);
+      margin: var(--dialog-clearance);
     }
 
     :host([data-corsage-js-position="top-left"]) dialog {
@@ -77,8 +78,8 @@ dialog {
 }
 
 :where(dialog, [part~="direct"]) {
-  [role="group"],
-  p {
+  > :is([role="group"], p),
+  > .dialog-content > :is([role="group"], p) {
     display: flow-root;
     overflow-wrap: anywhere;
   }
@@ -138,17 +139,11 @@ dialog {
   .icon-list {
     display: flex;
     flex-wrap: wrap;
-    button,
-    a {
+    :is(button, a, .deferred) {
       display: flex;
       align-items: center;
       justify-content: center;
       min-width: 44px;
-      gap: 0.25rem;
-      max-width: 100%;
-    }
-
-    .deferred {
       gap: 0.25rem;
       max-width: 100%;
     }
