@@ -14,17 +14,15 @@ dialog [part~="separated"] {
   border-top: 1px solid var(--corsage-border-color, GrayText);
   padding-block-start: var(--corsage-spacing, 0.75rem);
 }
-[part~="action"],
 [part~="close"],
 [part~="item"] {
   color: inherit;
   background: transparent;
   border: 0;
-  border-radius: 0.25rem;
+  border-radius: var(--corsage-border-radius, 0.25rem);
   text-decoration: none;
 }
-[part~="action"],
-.icon-list .deferred {
+.icon-list [part~="item"] {
   padding: 0.35rem 0.5rem;
 }
 .icon-list [part~="label"] {

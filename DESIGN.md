@@ -62,11 +62,11 @@
 | follow | フォローグループ |
 | label | 設定項目の見出しとアイコン下の補助ラベル |
 | separated | 前に表示グループがある列・領域 |
-| action | 個別の標準アクション |
+| group | 標準グループ |
 | settings | 設定領域 |
 | search | 検索領域 |
 | information | サイト情報領域 |
-| item | 個別の標準設定行・サイト情報リンク |
+| item | 標準項目 |
 | item-<id> | 標準項目全体（例: item-google、item-feed、item-language）。SNSはitem-socialに加え、サービス別のitem-githubなども付与 |
 | select | 言語のネイティブ選択欄 |
 | search-input | 検索入力欄 |

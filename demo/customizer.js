@@ -209,7 +209,7 @@ function presetCSS(id) {
 ${declarations}
 }
 #corsage-js::part(trigger):hover,
-#corsage-js::part(action):hover,
+#corsage-js::part(item):hover,
 #corsage-js::part(close):hover {
   background: color-mix(in srgb, var(--corsage-background) 90%, var(--corsage-color));
 }

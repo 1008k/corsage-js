@@ -75,20 +75,21 @@ dialog {
   }
 }
 
-.group {
+[part~="group"] {
   overflow-wrap: anywhere;
 }
 
 :where(dialog, [part~="direct"]) {
   button,
   a,
-  .deferred {
+  [part~="deferred"] {
     font: inherit;
     min-height: 44px;
     box-sizing: border-box;
   }
 
   button {
+    min-width: 44px;
     cursor: pointer;
   }
 
@@ -136,16 +137,12 @@ dialog {
 .icon-list {
   display: flex;
   flex-wrap: wrap;
-  :is(button, a, .deferred) {
+  [part~="item"] {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 44px;
     gap: 0.25rem;
     max-width: 100%;
-  }
-
-  :is([part~="action"], .deferred) {
     min-width: max(44px, 4rem);
     flex-direction: column;
     text-align: center;
@@ -175,7 +172,7 @@ dialog {
   }
 }
 
-.item {
+.item-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -205,23 +202,19 @@ dialog {
 }
 
 :is(.search-form, .theme-choices) {
-  button {
-    min-width: 44px;
-  }
-
   :focus-visible {
     z-index: 1;
   }
 }
 
-.deferred {
+[part~="deferred"] {
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 44px;
 }
 
-.deferred::before {
+[part~="deferred"]::before {
   content: "";
   width: var(--corsage-icon-size, 1.25rem);
   height: var(--corsage-icon-size, 1.25rem);
@@ -232,7 +225,7 @@ dialog {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .deferred::before {
+  [part~="deferred"]::before {
     animation: corsage-spin 0.8s linear infinite;
   }
 }

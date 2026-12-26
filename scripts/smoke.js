@@ -741,7 +741,7 @@ try {
   );
   assert.equal(
     await view.evaluate(
-      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelectorAll("[part~=action]").length',
+      'document.querySelector("#preview").contentDocument.querySelector("#corsage-js").shadowRoot.querySelectorAll("[part~=item]").length',
     ),
     0,
   );
@@ -1010,7 +1010,7 @@ try {
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
   assert.equal(await view.evaluate('document.querySelector("#corsage-js").getAttribute("data-corsage-js-position")'), "bottom-left");
-  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=action]").length'), 1);
+  assert.equal(await view.evaluate(root + '.querySelectorAll("[part~=item]").length'), 1);
   assert.equal(await view.evaluate('performance.getEntriesByType("resource").some(e => e.name.endsWith("/modules/metadata.js"))'), false);
   await view.navigate(new URL("/demo/privacy.html", server.url).href);
   await view.evaluate(`(() => {

@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Hide optional settings headings and icon captions with `::part(label)` for compact layouts while retaining accessible control names.
-- **Migration:** Replace `::part(action-label)` with `::part(label)`. Scope icon-caption styling to the relevant item parts or placement if needed.
+- Style standard items and groups together with `::part(item)` and `::part(group)`.
+- **Migration:** Replace `::part(action-label)` with `::part(label)` and `::part(action)` with `::part(item)`. Use item-specific parts to limit styles to individual tools.
 
 ## 1.0.0-beta.4
 
