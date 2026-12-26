@@ -73,9 +73,9 @@ const styleExamples = [
   ["backdrop", "#0005", "モーダル背面の背景色", "Modal backdrop color"],
   [
     "animation-duration",
-    "150ms",
-    "表示時のフェードイン時間（0sで無効）",
-    "Fade-in duration (0s disables it)",
+    "200ms",
+    "開閉時のフェード時間（0sで無効）",
+    "Entry and exit fade duration (0s disables it)",
   ],
 ];
 const defaultCSS = [
@@ -207,14 +207,6 @@ function presetCSS(id) {
     .join("\n");
   return `#corsage-js {
 ${declarations}
-}
-#corsage-js::part(trigger):hover,
-#corsage-js::part(item):hover,
-#corsage-js::part(close):hover {
-  background: color-mix(in srgb, var(--corsage-background) 90%, var(--corsage-color));
-}
-#corsage-js::part(theme-selected) {
-  background: color-mix(in srgb, var(--corsage-background) 85%, var(--corsage-color));
 }`;
 }
 
