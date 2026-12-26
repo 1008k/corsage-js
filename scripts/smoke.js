@@ -1070,7 +1070,7 @@ try {
   const combinedPrimary = combined + '.querySelector("#preferences corsage-direct")?.shadowRoot';
   await until(combinedPrimary + '?.querySelector("[part~=theme-selected]") != null');
   await until(combinedRoot + '?.querySelector("button") != null');
-  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[part~=direct] > [role=group]:not([hidden])")].map(group => group.part[0])'), ["search", "settings", "actions"]);
+  assert.deepEqual(await view.evaluate('[...(' + combinedPrimary + ').querySelectorAll("[part~=direct] > [role=group]:not([hidden])")].map(group => [...group.part].find(part => ["search", "settings", "actions"].includes(part)))'), ["search", "settings", "actions"]);
   await view.evaluate(combinedPrimary + '.querySelector("button[aria-label=Dark]").click()');
   await view.evaluate(combinedRoot + '.querySelector("button").click()');
   await until(combinedRoot + '?.querySelector("[part~=theme-selected]")?.getAttribute("aria-label") === "Dark"');
