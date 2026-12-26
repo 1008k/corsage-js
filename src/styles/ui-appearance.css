@@ -8,8 +8,10 @@
   padding: 0;
 }
 [part~="separated"] {
-  border-top: 1px solid var(--corsage-border-color, GrayText);
   margin-block-start: var(--corsage-spacing, 0.75rem);
+}
+dialog [part~="separated"] {
+  border-top: 1px solid var(--corsage-border-color, GrayText);
   padding-block-start: var(--corsage-spacing, 0.75rem);
 }
 [part~="action"],
@@ -73,7 +75,7 @@
   border-inline-start: 0;
 }
 @media (hover: hover) {
-  :is(button, a[href], select):where(:not([part~="trigger"])):hover {
+  :is(button, a[href], select):hover {
     background-color: color-mix(in srgb, var(--corsage-background, Canvas) 90%, var(--corsage-color, CanvasText));
   }
 }
@@ -92,8 +94,4 @@
 
 [part~="direct"] {
   color: var(--corsage-color, inherit);
-}
-[part~="direct"] > [part~="separated"] {
-  border: 0;
-  padding: 0;
 }

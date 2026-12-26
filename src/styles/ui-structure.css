@@ -76,7 +76,6 @@ dialog {
 }
 
 .group {
-  display: flow-root;
   overflow-wrap: anywhere;
 }
 
