@@ -21,7 +21,8 @@
   border-radius: 0.4rem;
   text-decoration: none;
 }
-[part~="action"] {
+[part~="action"],
+.icon-list .deferred {
   padding: 0.35rem 0.5rem;
 }
 [part~="action-label"] {

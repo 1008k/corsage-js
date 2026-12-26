@@ -123,7 +123,8 @@ dialog {
     display: flex;
     flex-wrap: wrap;
     button,
-    a {
+    a,
+    .deferred {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -138,10 +139,6 @@ dialog {
       text-align: center;
     }
 
-    .deferred {
-      box-sizing: border-box;
-      min-height: max(44px, calc(var(--corsage-icon-size, 1.25rem) + 0.25rem + 0.975em + 0.7rem));
-    }
   }
 
   .copy-label {
@@ -207,6 +204,7 @@ dialog {
   }
 
   .deferred {
+    box-sizing: border-box;
     display: inline-grid;
     place-items: center;
     min-height: 44px;

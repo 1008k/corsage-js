@@ -49,6 +49,8 @@ import { groups, tokens } from "./discovery.js";
   }
   let theme, sheet;
   class Corsage extends HTMLElement {
+    #trigger;
+    #status;
     #sequence = 0;
     #busy = false;
     #dialog;
@@ -83,6 +85,8 @@ import { groups, tokens } from "./discovery.js";
       status.setAttribute("role", "status");
       status.setAttribute("data-trigger-status", "");
       status.setAttribute("part", "trigger-status");
+      this.#trigger = button;
+      this.#status = status;
       root.append(button, status);
       this.#bindTrigger(button);
     }
@@ -93,7 +97,7 @@ import { groups, tokens } from "./discovery.js";
       button.addEventListener(
         "click",
         (event) => {
-          if (signal) {
+          if (button !== this.#trigger) {
             if (event.defaultPrevented) return;
             event.preventDefault();
           }
@@ -108,7 +112,7 @@ import { groups, tokens } from "./discovery.js";
       );
     }
     bindTriggers(buttons) {
-      this.shadowRoot.querySelector('[part~="trigger"]').hidden = true;
+      this.#trigger.hidden = true;
       this.setAttribute("data-corsage-js-external", "");
       this.#external = new AbortController();
       for (const button of buttons)
@@ -117,7 +121,7 @@ import { groups, tokens } from "./discovery.js";
     #setBusy(button) {
       this.#previousBusy = button.getAttribute("aria-busy");
       button.setAttribute("aria-busy", "true");
-      if (button === this.shadowRoot.querySelector('[part~="trigger"]'))
+      if (button === this.#trigger)
         button.part.add("trigger-busy");
     }
     #clearBusy() {
@@ -125,19 +129,25 @@ import { groups, tokens } from "./discovery.js";
       if (!button || !this.#busy) return;
       if (this.#previousBusy === null) button.removeAttribute("aria-busy");
       else button.setAttribute("aria-busy", this.#previousBusy);
-      if (button === this.shadowRoot.querySelector('[part~="trigger"]'))
+      if (button === this.#trigger)
         button.part.remove("trigger-busy");
       this.#busy = false;
+    }
+    #disposeDialog() {
+      const dialog = this.#dialog;
+      this.#dialog = undefined;
+      if (dialog?.open) dialog.close();
+      dialog?.remove();
     }
     #cancel(event, button) {
       if (event.key !== "Escape" || !this.#busy || button !== this.#origin)
         return;
       this.#sequence++;
       this.#clearBusy();
-      this.shadowRoot.querySelector("[data-trigger-status]").textContent = "";
+      this.#status.textContent = "";
     }
     async #open(button) {
-      const status = this.shadowRoot.querySelector("[data-trigger-status]");
+      const status = this.#status;
       if (this.#busy || this.#dialog?.open) return;
       const id = ++this.#sequence;
       this.#origin = button;
@@ -160,8 +170,7 @@ import { groups, tokens } from "./discovery.js";
           dialog.remove();
           return;
         }
-        if (this.#dialog?.open) this.#dialog.close();
-        this.#dialog?.remove();
+        this.#disposeDialog();
         this.#dialog = dialog;
         this.shadowRoot.append(dialog);
         dialog.addEventListener(
@@ -179,9 +188,7 @@ import { groups, tokens } from "./discovery.js";
         status.textContent = "";
       } catch {
         if (id === this.#sequence) {
-          if (this.#dialog?.open) this.#dialog.close();
-          this.#dialog?.remove();
-          this.#dialog = undefined;
+          this.#disposeDialog();
           status.classList.remove("visually-hidden");
           status.textContent = textLabel("loadError", "Could not load. Try again or reload.");
         }
@@ -196,10 +203,8 @@ import { groups, tokens } from "./discovery.js";
       this.#sequence++;
       this.#clearBusy();
       this.#external?.abort();
-      this.shadowRoot.querySelector("[data-trigger-status]").textContent = "";
-      if (this.#dialog?.open) this.#dialog.close();
-      this.#dialog?.remove();
-      this.#dialog = undefined;
+      this.#status.textContent = "";
+      this.#disposeDialog();
     }
   }
   function place() {
