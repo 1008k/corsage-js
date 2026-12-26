@@ -81,6 +81,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     ["information", textLabel("siteInformation", "Site information"), false],
   ]) {
     const section = el("div", id);
+    section.className = "group";
     section.setAttribute("role", "group");
     section.setAttribute("aria-label", name);
     const content = el("div");
