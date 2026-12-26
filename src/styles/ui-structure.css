@@ -1,7 +1,5 @@
 dialog {
-  --close-size: 44px;
-  --close-offset: calc(var(--close-size) / 2);
-  --dialog-clearance: calc(var(--close-offset) + 6px);
+  --dialog-clearance: 28px;
   box-sizing: border-box;
   width: 26rem;
   max-width: calc(100vw - 2 * var(--dialog-clearance));
@@ -25,9 +23,9 @@ dialog {
 
   > [part~="close"] {
     position: absolute;
-    inset-block-start: calc(-1 * var(--close-offset));
-    inset-inline-end: calc(-1 * var(--close-offset));
-    inline-size: var(--close-size);
+    inset: 0 0 auto auto;
+    inline-size: 44px;
+    translate: 50% -50%;
     aspect-ratio: 1;
     z-index: 1;
   }
