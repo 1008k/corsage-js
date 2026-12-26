@@ -190,7 +190,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     text.className = "visually-hidden";
     placeholder.append(text);
     if (id === "social") {
-      const label = el("span", "action-label", "\u00a0");
+      const label = el("span", "action-label");
       label.setAttribute("aria-hidden", "true");
       placeholder.append(label);
     }
