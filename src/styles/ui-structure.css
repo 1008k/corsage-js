@@ -31,27 +31,27 @@ dialog {
     aspect-ratio: 1;
     z-index: 1;
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
-    dialog,
-    dialog::backdrop {
-      opacity: 0;
-      transition: opacity var(--corsage-animation-duration, 200ms) ease,
-        display var(--corsage-animation-duration, 200ms) allow-discrete,
-        overlay var(--corsage-animation-duration, 200ms) allow-discrete;
-    }
-
-    dialog[open],
-    dialog[open]::backdrop {
-      opacity: 1;
-    }
-
-    @starting-style {
-      dialog[open],
-      dialog[open]::backdrop {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+      &,
+      &::backdrop {
         opacity: 0;
+        transition: opacity var(--corsage-animation-duration, 200ms) ease,
+          display var(--corsage-animation-duration, 200ms) allow-discrete,
+          overlay var(--corsage-animation-duration, 200ms) allow-discrete;
+      }
+
+      &[open],
+      &[open]::backdrop {
+        opacity: 1;
+      }
+
+      @starting-style {
+        &[open],
+        &[open]::backdrop {
+          opacity: 0;
+        }
       }
     }
   }
