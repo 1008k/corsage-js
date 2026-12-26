@@ -1,17 +1,32 @@
 dialog {
   box-sizing: border-box;
   width: 26rem;
-  max-width: calc(100% - 2rem);
-  max-height: calc(100% - 2rem);
-  overflow: auto;
+  max-width: calc(100% - 3.5rem);
+  max-height: calc(100% - 3.5rem);
+  overflow: visible;
+
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  > .dialog-content {
+    overflow: auto;
+    padding: 1rem;
+    border-radius: inherit;
+  }
 
   &::backdrop {
     background: var(--corsage-backdrop, #0005);
   }
 
   > [part~="close"] {
-    float: inline-end;
-    min-width: 44px;
+    position: absolute;
+    inset-block-start: -22px;
+    inset-inline-end: -22px;
+    width: 44px;
+    height: 44px;
+    z-index: 1;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -35,9 +50,9 @@ dialog {
       position-area: bottom span-left;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --corsage-center;
       inset: auto;
-      margin: 0.5rem 0;
-      max-width: calc(100vw - 2rem);
-      max-height: calc(100dvh - 2rem);
+      margin: 1.75rem;
+      max-width: calc(100vw - 3.5rem);
+      max-height: calc(100dvh - 3.5rem);
     }
 
     :host([data-corsage-js-position="top-left"]) dialog {
@@ -62,8 +77,8 @@ dialog {
 }
 
 :where(dialog, [part~="direct"]) {
-  > [role="group"],
-  > p {
+  [role="group"],
+  p {
     display: flow-root;
     overflow-wrap: anywhere;
   }

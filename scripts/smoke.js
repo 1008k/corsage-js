@@ -58,7 +58,7 @@ try {
     const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
     return dialog.getAttribute("aria-label") === "Utilities" &&
       !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
-      (b.right <= a.left || b.top >= a.bottom);
+      (a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top);
   })()`),
     true,
   );
@@ -133,7 +133,7 @@ try {
       if (!supported) return centered;
       const verticalGap = ${JSON.stringify(position.startsWith("top"))} ? b.top - a.bottom : a.top - b.bottom;
       const horizontalGap = ${JSON.stringify(position.endsWith("right"))} ? Math.abs(b.right - a.right) : Math.abs(b.left - a.left);
-      return verticalGap >= 0 && verticalGap < 20 && horizontalGap < 2 &&
+      return verticalGap >= 0 && verticalGap < 36 && horizontalGap < 30 &&
         b.left >= 0 && b.top >= 0 && b.right <= win.innerWidth && b.bottom <= win.innerHeight;
     })()`), true, "Dialog placement: " + position);
   }
@@ -310,7 +310,7 @@ try {
         const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
         const b = dialog.querySelector('[part~="settings"]').getBoundingClientRect();
         return dialog.getAttribute("aria-label") === "Utilities" &&
-          (b.right <= a.left || b.top >= a.bottom);
+          (a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top);
       })()`),
         true,
       );
@@ -1026,7 +1026,7 @@ try {
   await until(root + '?.querySelector("button") != null');
   await view.evaluate(root + '.querySelector("button").click()');
   await until(root + '?.querySelector("dialog")?.open === true');
-  assert.equal(await view.evaluate(root + '.querySelector("dialog > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
+  assert.equal(await view.evaluate(root + '.querySelector("dialog .dialog-content > [role=group]:not([hidden])").matches("[part~=search]") && !!' + root + '.querySelector("[part~=search] form[part~=item-search]")'), true);
   await view.evaluate(`(() => {
     const form = ${root}.querySelector("[part~=item-search]");
     form.querySelector("input").value = "   ";

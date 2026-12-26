@@ -469,7 +469,12 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     if (empty) empty.hidden = previous;
     if (direct) host.hidden = !previous;
   }
-  view.append(
+  const content = direct ? view : el("div");
+  if (!direct) {
+    content.className = "dialog-content";
+    view.append(content);
+  }
+  content.append(
     ...[...groups.values()].map((g) => g.section),
     ...(empty ? [empty] : []),
     status,
