@@ -204,28 +204,29 @@ External JSON is fetched once with a five-second timeout, without credentials or
 
 | Shadow Part | Target |
 | --- | --- |
-| trigger | Menu trigger |
-| trigger-status | Trigger status |
-| trigger-busy | Busy trigger |
-| dialog | Dialog |
-| direct | Direct placement content |
-| close | Close button |
-| actions | Share group |
-| follow | Follow group |
-| label | Optional settings headings and icon captions |
-| separated | Group following another visible group |
-| group | Standard group |
-| settings | Settings group |
-| search | Search group |
-| information | Information group |
-| item | Standard item |
-| `item-<id>` | Standard item, e.g. item-google; social items also have service-specific parts such as item-github |
-| select | Native language select |
-| search-input | Search input |
-| search-submit | Search button |
-| theme-option | Appearance option |
-| theme-selected | Selected appearance |
-| deferred | Deferred loading indicator |
-| icon | Standard icon |
-| `icon-<id>` | Individual icon, e.g. icon-instagram or icon-share |
+| `trigger` | Menu button |
+| `trigger-status` | Trigger status message |
+| `trigger-busy` | Menu button while loading |
+| `dialog` | Dialog |
+| `direct` | Direct placement content |
+| `close` | Close button |
+| `group` | Feature group |
+| `search` | Search group |
+| `settings` | Settings group |
+| `actions` | Share group |
+| `follow` | Follow group |
+| `information` | Site information group |
+| `separated` | Group following another visible group |
+| `item` | Individual feature |
+| `item-<id>` | Feature by ID (e.g. `item-language`, `item-copy`) |
+| `label` | Settings headings and icon captions |
+| `icon` | Icon |
+| `icon-<id>` | Icon by ID (e.g. `icon-instagram`, `icon-share`) |
+| `select` | Language selector |
+| `search-input` | Search input |
+| `search-submit` | Search button |
+| `theme-option` | Appearance option |
+| `theme-selected` | Selected appearance option |
+| `deferred` | Item loading indicator |
 
+Social links have both `item-social` and a service-specific part such as `item-github`. Loading indicators also carry the corresponding feature ID. Custom HTML is styled with ordinary site CSS rather than individual Shadow Parts.

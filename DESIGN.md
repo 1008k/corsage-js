@@ -52,30 +52,30 @@
 
 | Shadow Part | 対象 |
 | --- | --- |
-| trigger | 三点リーダー |
-| trigger-status | 入口の状態通知 |
-| trigger-busy | 読み込み中の入口 |
-| dialog | ダイアログ |
-| direct | 直接配置の内容 |
-| close | 閉じるボタン |
-| actions | 共有グループ |
-| follow | フォローグループ |
-| label | 設定項目の見出しとアイコン下の補助ラベル |
-| separated | 前に表示グループがある列・領域 |
-| group | 標準グループ |
-| settings | 設定領域 |
-| search | 検索領域 |
-| information | サイト情報領域 |
-| item | 標準項目 |
-| item-<id> | 標準項目全体（例: item-google、item-feed、item-language）。SNSはitem-socialに加え、サービス別のitem-githubなども付与 |
-| select | 言語のネイティブ選択欄 |
-| search-input | 検索入力欄 |
-| search-submit | 検索ボタン |
-| theme-option | 外観の選択肢 |
-| theme-selected | 選択中の外観 |
-| deferred | 遅延項目の読み込み表示 |
-| icon | 標準アイコン共通 |
-| icon-<id> | 個別アイコン（例: icon-instagram、icon-share） |
+| `trigger` | メニューを開くボタン |
+| `trigger-status` | 入口の状態通知 |
+| `trigger-busy` | 読み込み中の入口ボタン |
+| `dialog` | ダイアログ |
+| `direct` | 直接配置の内容 |
+| `close` | 閉じるボタン |
+| `group` | 機能グループ |
+| `search` | 検索グループ |
+| `settings` | 設定グループ |
+| `actions` | 共有グループ |
+| `follow` | フォローグループ |
+| `information` | サイト情報グループ |
+| `separated` | 前に表示中のグループがあるグループ |
+| `item` | 個々の機能 |
+| `item-<id>` | IDで指定した機能（例：`item-language`、`item-copy`） |
+| `label` | 設定項目の見出しとアイコン下の補助ラベル |
+| `icon` | アイコン |
+| `icon-<id>` | IDで指定したアイコン（例：`icon-instagram`、`icon-share`） |
+| `select` | 言語選択欄 |
+| `search-input` | 検索入力欄 |
+| `search-submit` | 検索ボタン |
+| `theme-option` | 外観の選択肢 |
+| `theme-selected` | 選択中の外観 |
+| `deferred` | 項目の読み込み表示 |
 
 各標準SVGにはiconと対応するicon-IDのPartを付け、CSSから共通・個別に色やサイズを変更できるようにする。標準項目のルート要素にはitem-IDを付け、遅延項目の読み込み表示にも対応する機能IDを付ける。SNSのサービス別IDは対応アイコンと同じ（未対応サービスの汎用リンクはitem-link）。CSSによる非表示は表示だけを制御し、検出・取得・外観設定の復元を停止しない。すべての項目をCSSで隠したグループの区切り線や空状態は自動調整しない。
 
