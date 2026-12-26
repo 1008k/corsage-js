@@ -76,8 +76,8 @@ dialog {
 }
 
 :where(dialog, [part~="direct"]) {
-  > :is([role="group"], p),
-  > .dialog-content > :is([role="group"], p) {
+  > :where([role="group"], p),
+  > :where(.dialog-content) > :where([role="group"], p) {
     display: flow-root;
     overflow-wrap: anywhere;
   }

@@ -3,6 +3,11 @@ import { startServer } from "./serve.js";
 
 const server = startServer(0, true);
 let view;
+function closeClearsGroup(close, group) {
+  const a = close.getBoundingClientRect();
+  const b = group.getBoundingClientRect();
+  return a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top;
+}
 async function until(expression) {
   for (let i = 0; i < 100; i++) {
     if (await view.evaluate(expression)) return;
@@ -49,16 +54,17 @@ try {
     "24px",
   );
   assert.equal(await view.evaluate(root + '.querySelector("[part~=item-search]") === null'), true);
+  assert.equal(await view.evaluate(`Array.from(${root}.querySelectorAll("dialog [hidden]")).every(element => getComputedStyle(element).display === "none")`), true, "Hidden dialog content stays hidden");
   // The title-free panel must keep its accessible name and avoid overlapping the first group.
   assert.equal(
     await view.evaluate(`(() => {
     const dialog = ${root}.querySelector("dialog");
     const close = dialog.querySelector('[part~="close"]');
     const group = dialog.querySelector('[role="group"]:not([hidden])');
-    const a = close.getBoundingClientRect(), b = group.getBoundingClientRect();
+    const a = close.getBoundingClientRect();
     return dialog.getAttribute("aria-label") === "Utilities" &&
       !dialog.querySelector("header") && a.width >= 44 && a.height >= 44 &&
-      (a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top);
+      (${closeClearsGroup})(close, group);
   })()`),
     true,
   );
@@ -307,10 +313,10 @@ try {
       assert.equal(
         await view.evaluate(`(() => {
         const dialog = ${shadow}.querySelector("dialog");
-        const a = dialog.querySelector('[part~="close"]').getBoundingClientRect();
-        const b = dialog.querySelector('[part~="settings"]').getBoundingClientRect();
+        const close = dialog.querySelector('[part~="close"]');
+        const group = dialog.querySelector('[part~="settings"]');
         return dialog.getAttribute("aria-label") === "Utilities" &&
-          (a.left + a.width / 2 >= b.right && a.top + a.height / 2 <= b.top);
+          (${closeClearsGroup})(close, group);
       })()`),
         true,
       );
