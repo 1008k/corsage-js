@@ -46,6 +46,7 @@ dialog [part~="separated"] {
 }
 [part~="close"] {
   --_close-bg: color-mix(in srgb, var(--_fg) 25%, var(--_bg));
+  --_close-icon: var(--_fg);
   border-radius: 50%;
   color: var(--_fg);
   background: var(--_close-bg);
@@ -56,12 +57,16 @@ dialog [part~="separated"] {
       color-mix(in srgb, var(--_fg) 75%, var(--_bg)),
       color-mix(in srgb, var(--_fg) 25%, var(--_bg))
     );
-    color: light-dark(var(--_bg), var(--_fg));
+    --_close-icon: light-dark(var(--_bg), var(--_fg));
+  }
+
+  > svg {
+    color: var(--_close-icon);
   }
 
   @media (hover: hover) {
     &:hover {
-      background: color-mix(in srgb, var(--_close-bg) 90%, currentColor);
+      background: color-mix(in srgb, var(--_close-bg) 90%, var(--_close-icon));
     }
   }
 
