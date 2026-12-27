@@ -33,12 +33,15 @@ const inlineCSS = {
 
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist/modules", { recursive: true });
-for (const [entrypoints, outdir, format] of [
-  [["src/corsage.js"], "dist", "iife"],
-  [["src/ui.js", "src/theme.js", "src/metadata.js"], "dist/modules", "esm"],
+// Build entries separately to avoid retaining unrelated code across ESM entrypoints.
+for (const [entrypoint, outdir, format] of [
+  ["src/corsage.js", "dist", "iife"],
+  ["src/ui.js", "dist/modules", "esm"],
+  ["src/theme.js", "dist/modules", "esm"],
+  ["src/metadata.js", "dist/modules", "esm"],
 ]) {
   const result = await Bun.build({
-    entrypoints,
+    entrypoints: [entrypoint],
     outdir,
     format,
     target: "browser",
