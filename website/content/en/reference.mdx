@@ -6,7 +6,7 @@ sidebar:
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-This reference targets v1.0.0-beta.3. For stable installations, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0). Examples use `/corsage.js` as a self-hosted path for matching distribution files.
+This reference covers the v1 beta. For stable installations, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0). Examples use `/corsage.js` as a self-hosted path for matching distribution files.
 
 ## Features
 
@@ -200,7 +200,7 @@ External JSON is fetched once with a five-second timeout, without credentials or
 | `--corsage-spacing` | Row spacing and group separator spacing (default 0.75rem) |
 | `--corsage-offset` | Fixed placement offset |
 | `--corsage-backdrop` | Modal backdrop |
-| `--corsage-animation-duration` | Opening fade duration (default 150ms; 0s disables) |
+| `--corsage-animation-duration` | Opening and closing fade duration (default 200ms; 0s disables; instant in unsupported browsers) |
 
 | Shadow Part | Target |
 | --- | --- |
