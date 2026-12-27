@@ -10,9 +10,7 @@
 
 *Little utilities, naturally gathered.*
 
-**[ライブデモを試す](https://corsage-js.happas.jp/playground/)** · [English demo](https://corsage-js.happas.jp/en/playground/) · [AIエージェントで導入](#aiエージェントで導入)
-
-ブラウザ上で配置・表示項目・メタデータ・CSSを変更し、プレビューを確認しながら導入コードを生成できる。
+**[製品サイト](https://corsage-js.happas.jp/)** · [ライブデモ・カスタマイザー](https://corsage-js.happas.jp/playground/) · [変更履歴](CHANGELOG.md)
 
 ## 導入
 
@@ -22,11 +20,11 @@
 <script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
 ```
 
-画面右下のボタンから利用可能な機能を開ける。ランタイム依存・外部SDK・本体のアクセス計測はない。自己ホストでは[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した配布資産一式を同じ構成で配置する。
+画面右下のボタンから利用可能な機能を開ける。ランタイム依存・外部SDK・本体のアクセス計測はない。自己ホストでは[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した配布資産一式を同じ構成で配置する。入口と内部モジュールは同じバージョンを使用する。
 
 ## ドキュメント
 
-[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [v1設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/) · [変更履歴](CHANGELOG.md)
+[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [v1設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
 
 ## 軽量性
 
@@ -38,7 +36,7 @@
 
 ## 開発・貢献
 
-[CONTRIBUTING.md](CONTRIBUTING.md) · [仕様](docs/project-spec.md) · [デザイン](DESIGN.md) · [アーキテクチャ](ARCHITECTURE.md) · [サイト公開手順](website/README.md)
+[開発・貢献ガイド](CONTRIBUTING.md) · [仕様](docs/project-spec.md) · [デザイン](DESIGN.md) · [アーキテクチャ](ARCHITECTURE.md) · [サイト公開手順](website/README.md)
 
 ## ライセンス
 
