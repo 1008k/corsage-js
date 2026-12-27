@@ -7,13 +7,15 @@ Install CorsageJS on this website.
 
 Read the README and relevant documentation at
 https://github.com/1008k/corsage-js
-and check the latest published release:
+and check the published releases:
 https://github.com/1008k/corsage-js/releases
 
 Follow this project's existing instructions and conventions.
 Inspect the shared layout, rendered HTML metadata, existing site controls,
 theme implementation, and security policy before editing.
 
+Use the latest stable release unless the user explicitly requests a prerelease.
+Read documentation matching the selected version.
 Use a version-pinned jsDelivr script, or self-host the complete distribution
 if required by the project. Add the script once using the existing layout
 or asset-loading mechanism. Do not install unrelated dependencies.
