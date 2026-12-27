@@ -12,10 +12,6 @@ bash scripts/prepare-website.sh /tmp/corsage-website
 
 ## 公開手順
 
-[Pagesワークフロー](../.github/workflows/pages.yml)はStarlight KitをコミットSHAで固定する。PRではビルドのみ行う。初回は自動公開を有効にせず、切り替えPRをマージしただけでは公開しない。
+[Pagesワークフロー](../.github/workflows/pages.yml)はStarlight Kitの共通ワークフローを参照する。PRではビルドのみ行う。
 
-1. GitHub PagesのSourceがGitHub Actionsであることを確認し、Actionsの「CorsageJS GitHub Pages」をmainから手動実行する。
-2. 実サイトの日英トップ・ガイド・リファレンスと、Playgroundのライブプレビュー・コード生成を確認する。トップは製品概要に変わる。従来の `demo/`、設定JSON、`dist/corsage.js`、`LICENSE` のURLは維持する。
-3. 初回の公開を確認してから、対象変更のmainへのpushで自動公開する設定を別PRで追加する。ガイドだけを更新し、実サイトへの自動反映を確認する。
-
-公開を切り戻す場合は、切り替えPRをrevertして旧ワークフローを復元し、「Deploy demo to GitHub Pages」をmainから手動実行する。最初の切り替えに失敗しても、直前のPagesが正常なら公開先の設定は変更しない。
+GitHub PagesのSourceをGitHub Actionsに設定し、Actionsの「CorsageJS GitHub Pages」をmainから手動実行する。公開後は日英のトップ・ガイド・リファレンス、Playgroundのプレビューとコード生成、従来のデモ・配布資産のURLを確認する。
