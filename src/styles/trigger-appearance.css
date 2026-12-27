@@ -1,18 +1,20 @@
+@import "./tokens.css";
+
 [part~="trigger"] {
-  background: var(--corsage-background, Canvas);
-  color: var(--corsage-color, CanvasText);
-  border: 1px solid var(--corsage-border-color, GrayText);
-  border-radius: var(--corsage-border-radius, 0.5rem);
+  background: var(--_bg);
+  color: var(--_fg);
+  border: 1px solid var(--_border);
+  border-radius: var(--corsage-border-radius, 50%);
   box-shadow: var(--corsage-shadow, 0 2px 10px #0002);
 }
 @media (hover: hover) {
   [part~="trigger"]:hover {
-    background-color: color-mix(in srgb, var(--corsage-background, Canvas) 90%, var(--corsage-color, CanvasText));
+    background-color: var(--_hover-bg);
   }
 }
 [part~="trigger-status"] {
-  background: var(--corsage-background, Canvas);
-  color: var(--corsage-color, CanvasText);
+  background: var(--_bg);
+  color: var(--_fg);
   font-size: 0.8rem;
 }
 [part~="trigger-busy"] {

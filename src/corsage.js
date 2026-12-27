@@ -178,8 +178,13 @@ import { groups, tokens } from "./discovery.js";
           "close",
           () => {
             if (this.#dialog !== dialog) return;
-            this.#disposeDialog();
             if (this.isConnected && button.isConnected) button.focus?.();
+            const duration = parseFloat(getComputedStyle(dialog).transitionDuration) * 1000;
+            const dispose = () => {
+              if (this.#dialog === dialog) this.#disposeDialog();
+            };
+            if (duration > 0) setTimeout(dispose, duration);
+            else dispose();
           },
           { once: true },
         );

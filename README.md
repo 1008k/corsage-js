@@ -42,7 +42,7 @@ The UI loads on first interaction, or at startup for direct placement. Theme and
 
 ## Development and documentation
 
-Use Bun 1.4.5 or later. No additional package installation is required.
+Use the Bun version specified in [package.json](package.json). No additional package installation is required.
 
 ```sh
 bun run dev
