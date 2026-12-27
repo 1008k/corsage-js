@@ -389,33 +389,6 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 
 独自項目の取得元が無効なら標準機能を継続するが、配置先や外部トリガーと競合する場合は初期化を中止する。詳細は[プロジェクト仕様](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md)を参照。
 
-## 外観のカスタマイズ
-
-CSS変数とShadow Partsで、自動生成される `#corsage-js` や `corsage-direct` の外観を調整できる。
-
-```css
-#corsage-js {
-  --corsage-border-radius: .5rem;
-  --corsage-background: Canvas;
-}
-#corsage-js::part(trigger) {
-  color: navy;
-}
-```
-
-個別の標準項目を非表示にするには、項目全体のShadow Partを指定する。例えばGoogleのお気に入りとGitHubを表示しない場合:
-
-```css
-#corsage-js::part(item-google),
-#corsage-js::part(item-github) {
-  display: none;
-}
-```
-
-SNS全体は `item-social`、グループ全体は `follow` などで指定できる。CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。グループ内の全項目を隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。処理自体を除外する場合は `data-include` を使う。
-
-利用できるCSS変数・パーツは[デザイン仕様](https://github.com/1008k/corsage-js/blob/main/DESIGN.md)を参照。
-
 ## 対応ブラウザ
 
 Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を設計上の最低対応バージョンとする（各最低バージョンでの動作は未検証）。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md#対応ブラウザ)を参照。
@@ -437,6 +410,8 @@ CDN・自己ホストともに、入口のscript URLを基準に内部モジュ�
 
 
 ## CSS変数とShadow Parts
+
+CSS変数は `#corsage-js`、`corsage-direct` またはその祖先に指定する。個別の操作要素はShadow Partsで調整する。使用例は<a href={base + 'customize/'}>カスタマイズガイド</a>を参照。Shadow DOM内部のクラス名は公開APIではない。
 
 | CSS変数 | 用途 |
 | --- | --- |
@@ -478,5 +453,7 @@ CDN・自己ホストともに、入口のscript URLを基準に内部モジュ�
 | `theme-option` | 外観の選択肢 |
 | `theme-selected` | 選択中の外観 |
 | `deferred` | 項目の読み込み表示 |
+
+CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。ダイアログの処理対象から除外するには `data-include` を使う。グループ内の全項目をCSSで隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。
 
 SNSリンクには`item-social`とサービス別のPart（例：`item-github`）が付きます。読み込み表示にも対応する機能IDが付きます。独自HTMLは個別のShadow Partではなく、サイト側の通常のCSSで調整します。
