@@ -14,17 +14,17 @@
 
 ## 導入
 
-安定版v0.5.0を導入するには、サイト共通のHTMLに次のタグを追加する。
+安定版v1.0.0を導入するには、サイト共通のHTMLに次のタグを追加する。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
 画面右下のボタンから利用可能な機能を開ける。ランタイム依存・外部SDK・本体のアクセス計測はない。自己ホストでは[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した配布資産一式を同じ構成で配置する。入口と内部モジュールは同じバージョンを使用する。
 
 ## ドキュメント
 
-[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [v1設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
+[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
 
 ## 軽量性
 

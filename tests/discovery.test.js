@@ -239,7 +239,10 @@ test("SNS aliases deduplicate and reserved routes are excluded", () => {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
     head: { querySelectorAll: () => [] },
-    querySelectorAll: () => urls.map((url) => ({ getAttribute: () => url })),
+    querySelectorAll: (selector) =>
+      selector?.includes("ld+json")
+        ? []
+        : urls.map((url) => ({ getAttribute: () => url })),
   };
   expect(discoverSocial(doc).map((item) => item.url)).toEqual([
     urls[0],
@@ -265,7 +268,7 @@ test("publisher nodes sharing a local id represent one identity", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
-    head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] },
+    querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
   };
   expect(publisherProfiles(doc)).toEqual([
     "https://github.com/example",
@@ -306,7 +309,7 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
-    head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] },
+    querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
   };
   expect(discoverContact(doc)).toBe("https://example.com/contact/");
   publisher.contactPoint.push({ "@type": "ContactPoint", url: "/support/" });

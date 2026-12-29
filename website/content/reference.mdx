@@ -6,7 +6,7 @@ sidebar:
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-このページはv1のベータ版向けです。安定版は[0.5.0のドキュメント](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照してください。コード例の `/corsage.js` は同じバージョンの配布資産を自己ホストした場合のパスです。
+コード例の `/corsage.js` は同じバージョンの配布資産を自己ホストした場合のパスとする。v0.5.0のドキュメントは[v0.5.0のソース](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照。
 
 ## 対応機能と有効化
 
@@ -144,7 +144,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 
 | 値 | サイト側の前提 |
 | --- | --- |
-| `attribute:data-theme` | htmlの属性値light / darkで切り替え、属性なしでOS設定に追従 |
+| `attribute:data-theme` | htmlの属性値light / darkで切り替え、属性なしでOS設定に追従（初期値autoも自動として扱い、切替後は属性を削除） |
 | `class:dark` | htmlのdarkクラスの有無で切り替え |
 | `color-scheme` | light-dark()などで使用中のcolor-schemeに連動 |
 
@@ -248,7 +248,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 }
 ```
 
-[JSONサンプル](https://1008k.github.io/corsage-js/demo/config.json)を参照。ライブデモの設定欄では、現在の設定からJSONを生成・編集・コピー・ダウンロードし、HTML属性による上書きを確認できる。導入コードにはインラインJSONを含める。外部ファイルとして利用する場合はダウンロードしたJSONを配置し、配信先のCORSや取得可否を実サイトで確認する。
+<a href={base + "demo/config.json"}>JSONサンプル</a>を参照。ライブデモの設定欄では、現在の設定からJSONを生成・編集・コピー・ダウンロードし、HTML属性による上書きを確認できる。導入コードにはインラインJSONを含める。外部ファイルとして利用する場合はダウンロードしたJSONを配置し、配信先のCORSや取得可否を実サイトで確認する。
 
 HTML内に設定を置く場合は、次のように `script[type="application/json"]` のIDを参照する。追加通信は発生しない。
 
@@ -267,6 +267,18 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
 HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・search・labels・localesのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
 
 SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先する。未指定・不正値は自動検出、nullとSNSの空配列は非表示。SNSは一覧を置き換える。相対URLは設定ファイルの最終取得URLまたはインラインJSONを置いたページのbase URIを基準にする。信頼できる公開JSONを使用し、クロスオリジンではCORSとCSPのconnect-srcを確認する。設定ファイルは初期化前に一度取得する（最大5秒）。設定データは64KiB以下とする。外部ファイルの取得時は入口の表示と外観設定の復元が遅れる。失敗時はHTML側の設定と自動検出で初期化する。詳細は[仕様書](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md#設定ファイルインラインjson)を参照。
+
+| キー | 値 | 外部JSON |
+| --- | --- | --- |
+| `include` | 空白区切りの機能ID | 可 |
+| `placement` | 配置方式名 | 固定配置のみ |
+| `placement-target`、`custom` | CSSセレクター | 不可 |
+| `theme-color-mode` | 外観切替方式 | 不可 |
+| `social` | URL配列またはnull | 可 |
+| `contact`、`privacy`、`terms` | HTTP(S) URLまたはnull | 可 |
+| `search` | 検索URLテンプレート | 可 |
+| `labels` | ラベル文字列のオブジェクト | 可 |
+| `locales` | 言語タグをキーとするオブジェクト | 可 |
 
 
 ### 言語別設定
@@ -321,7 +333,7 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 <script src="/corsage.js" defer data-placement="trigger" data-placement-target=".site-menu"></script>
 ```
 
-既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。[外部トリガーのデモ](https://1008k.github.io/corsage-js/demo/trigger.html)も参照。
+既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。<a href={base + "demo/trigger.html"}>外部トリガーのデモ</a>も参照。
 
 inline・triggerではdata-placement-targetが必須。未指定・空文字・無効なセレクター・該当要素なしの場合は警告して初期化しない。固定配置ではdata-placement-targetを無視する。placementの未指定・不正値は右下に固定配置する。
 
@@ -339,7 +351,7 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 
 各領域に必要な標準項目だけを表示する。外観切替方式はサイトのCSSに合わせる。既存のダイアログも利用する場合はnoneを省略するか、通常の配置方式を指定する。data-includeとdata-customはダイアログに限り適用され、直接配置はdata-corsageで選択する。noneはHTML属性またはインラインJSONで指定する。
 
-配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-direct::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。[直接配置のデモ](https://1008k.github.io/corsage-js/demo/inline.html) · [仕様](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md#標準項目の直接配置)。
+配置先にはdivやsectionなどを使用し、フォームやボタンの内部には配置しない。利用できない項目は表示しない。配置先の既存HTMLは保持する。外観は `[data-corsage] corsage-direct::part(item-copy)` のように調整でき、既存のCSS変数も利用できる。<a href={base + "demo/inline.html"}>直接配置のデモ</a> · [仕様](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md#標準項目の直接配置)。
 
 ### 独自項目の追加
 
@@ -392,6 +404,10 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 ## 対応ブラウザ
 
 Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safari 17.2以降を設計上の最低対応バージョンとする（各最低バージョンでの動作は未検証）。共有・コピーなどはブラウザのAPI対応状況と利用条件に応じて動作する。詳細は[対応ブラウザの仕様](https://github.com/1008k/corsage-js/blob/main/docs/project-spec.md#対応ブラウザ)を参照。
+
+### 0.5.0からの移行
+
+配布資産一式を同時に更新する（内部モジュールは `ui.js` と `metadata.js` に変更）。標準ラベルは英語が既定になり、日本語化にはJSON設定の `labels` / `locales` を利用する。属性・クラス方式の外観連携では、サイト側のCSSで `color-scheme` も切り替える必要がある。独自項目グループは廃止され、未指定の新規独自項目はサイト情報に配置される（配置先は `slot` で指定）。CSSの `::part(custom)` は対象グループのPartに、`::part(action-label)` は `::part(label)` に、`::part(action)` は `::part(item)` に置き換える。詳細は[変更履歴](https://github.com/1008k/corsage-js/blob/main/CHANGELOG.md)を参照。
 
 ### 動作環境の注意点
 
@@ -456,4 +472,4 @@ CSS変数は `#corsage-js`、`corsage-direct` またはその祖先に指定す�
 
 CSSによる非表示は検出・モジュール取得・外観設定の復元を停止しない。ダイアログの処理対象から除外するには `data-include` を使う。グループ内の全項目をCSSで隠しても区切り線や空状態は自動調整されないため、必要ならグループも非表示にする。
 
-SNSリンクには`item-social`とサービス別のPart（例：`item-github`）が付きます。読み込み表示にも対応する機能IDが付きます。独自HTMLは個別のShadow Partではなく、サイト側の通常のCSSで調整します。
+SNSリンクには`item-social`とサービス別のPart（例：`item-github`）が付く。読み込み表示にも対応する機能IDが付く。独自HTMLは個別のShadow Partではなく、サイト側の通常のCSSで調整する。

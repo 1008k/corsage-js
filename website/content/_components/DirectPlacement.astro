@@ -11,9 +11,6 @@ const examples = [
   { items: 'privacy', title: en ? 'Privacy policy' : 'プライバシーポリシー' },
 ];
 ---
-<link rel="alternate" type="application/rss+xml" href={base + 'demo/feed.xml'} />
-<link rel="me" href="https://github.com/1008k" />
-<link rel="privacy-policy" href={base + 'demo/privacy.html'} />
 <script is:inline defer src={base + 'dist/corsage.js'} data-placement="none" data-search={base + 'demo/privacy.html?q={searchTerms}'}></script>
 {examples.map(({items, title}) => (
   <section>

@@ -6,23 +6,23 @@ sidebar:
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-This reference covers the v1 beta. For stable installations, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0). Examples use `/corsage.js` as a self-hosted path for matching distribution files.
+Examples use `/corsage.js` as a self-hosted path for matching distribution files. For v0.5.0, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0).
 
 ## Features
 
 | Utility | ID | Source or requirement |
 | --- | --- | --- |
+| Search | `search` | Existing search URL template |
+| Appearance | `color-mode` | Explicit site theme integration |
+| Language | `language` | Alternate hreflang links |
 | Share | `share` | Web Share API, canonical URL or current URL |
 | Copy URL | `copy` | Clipboard API with manual fallback |
 | Google Favorites | `google` | Public hostname |
 | RSS / Atom | `feed` | Alternate feed links |
 | Social profiles | `social` | rel="me", publisher JSON-LD, X / Facebook metadata |
-| Language | `language` | Alternate hreflang links |
-| Appearance | `color-mode` | Explicit site theme integration |
 | Contact | `contact` | Publisher JSON-LD ContactPoint URL |
 | Privacy policy | `privacy` | rel="privacy-policy" |
 | Terms | `terms` | rel="terms-of-service" |
-| Search | `search` | Existing search URL template |
 
 Unavailable utilities are omitted. Google Favorites links do not guarantee eligibility on Google's side. Feed selection prefers the page language; language switching uses existing alternate URLs, not machine translation.
 
@@ -103,9 +103,33 @@ Omit `data-placement="none"` to keep the dialog as well. Direct placement uses s
   data-search="/?s={searchTerms}"></script>
 ```
 
-Appearance integration supports `attribute:data-theme`, `class:dark` and `color-scheme`. Your site's CSS must implement the selected method. CorsageJS inherits the site's color-scheme and saves the user's preference locally. Search navigates to your existing results page; it does not provide a search engine. Put `{searchTerms}` in a query parameter value of an HTTP(S) URL without credentials. An explicitly empty or invalid HTML search attribute overrides JSON.
+Appearance integration supports `attribute:data-theme`, `class:dark` and `color-scheme`. Your site's CSS must implement the selected method. For `attribute:data-theme`, switch using `light` / `dark` and follow OS preference when the attribute is absent (an initial `auto` value is also treated as Auto, and switching removes the attribute). CorsageJS inherits the site's color-scheme and saves the user's preference locally. Search navigates to your existing results page; it does not provide a search engine. Put `{searchTerms}` in a query parameter value of an HTTP(S) URL without credentials. An explicitly empty or invalid HTML search attribute overrides JSON.
 
 Appearance preference is restored only when the configured method matches the saved method and the standard color-mode control is enabled in the dialog or direct placement. Disabling or replacing the control does not erase the saved preference.
+
+#### Preventing initial flash (optional)
+
+When loading CorsageJS with `defer`, the page may briefly show the wrong color scheme before the saved preference is restored. Place an inline script in `<head>` before your stylesheets to restore it earlier (example for `attribute:data-theme`):
+
+```html
+<script>
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem("corsage-js:theme")
+    );
+
+    if (saved?.implementation === "attribute:data-theme") {
+      if (["light", "dark"].includes(saved.mode)) {
+        document.documentElement.dataset.theme = saved.mode;
+      } else if (saved.mode === "auto") {
+        document.documentElement.removeAttribute("data-theme");
+      }
+    }
+  } catch {}
+</script>
+```
+
+Keep `defer` on CorsageJS itself. Adapt the implementation check and DOM update for other modes, remove this script when disabling or replacing `color-mode`, and follow your CSP (nonce or hash) if inline scripts are restricted. In Astro, add `is:inline` to the script tag.
 
 ### JSON and localization
 

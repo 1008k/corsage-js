@@ -114,7 +114,7 @@ function publisherNodes(doc) {
     )
       visit(value.publisher);
   }
-  for (const script of doc.head.querySelectorAll(
+  for (const script of doc.querySelectorAll(
     'script[type="application/ld+json"]',
   )) {
     try {

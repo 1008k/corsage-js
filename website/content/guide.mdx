@@ -8,10 +8,10 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 ## 1. scriptタグを追加する
 
-HTMLの `<head>` など全ページ共通のレイアウトに、次のタグを入れます。下の例は安定版v0.5.0に固定しています。すでにタグを入れている場合は、重ねて追加せずに既存のタグを編集してください。
+HTMLの `<head>` など全ページ共通のレイアウトに、次のタグを入れます。下の例は安定版v1.0.0に固定しています。すでにタグを入れている場合は、重ねて追加せずに既存のタグを編集してください。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
 - **静的HTML・Astro:** 共通レイアウトの `<head>` に追加します。共通レイアウトがなければ、設置したいHTMLに追加します。

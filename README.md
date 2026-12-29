@@ -12,10 +12,10 @@ A lightweight JavaScript library that turns existing website metadata and browse
 
 ## Quick start
 
-Install the stable v0.5.0 release with one script in your shared HTML layout:
+Install the stable v1.0.0 release with one script in your shared HTML layout:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
 A utilities button appears in the bottom-right corner. Available features are discovered automatically. No framework, runtime dependencies, external SDKs or tracking in the library.
@@ -24,7 +24,7 @@ For self-hosting, download the ZIP from [GitHub Releases](https://github.com/100
 
 ## Documentation
 
-[Getting Started](https://corsage-js.happas.jp/en/guide/) · [Customize](https://corsage-js.happas.jp/en/customize/) · [v1 Reference](https://corsage-js.happas.jp/en/reference/) · [Playground](https://corsage-js.happas.jp/en/playground/)
+[Getting Started](https://corsage-js.happas.jp/en/guide/) · [Customize](https://corsage-js.happas.jp/en/customize/) · [Reference](https://corsage-js.happas.jp/en/reference/) · [Playground](https://corsage-js.happas.jp/en/playground/)
 
 ## Lightweight by design
 
