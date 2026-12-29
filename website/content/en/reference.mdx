@@ -6,7 +6,7 @@ sidebar:
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-This reference targets v1.0.0-beta.3. For stable installations, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0). Examples use `/corsage.js` as a self-hosted path for matching distribution files.
+This reference covers the v1 beta. For stable installations, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0). Examples use `/corsage.js` as a self-hosted path for matching distribution files.
 
 ## Features
 
@@ -103,7 +103,9 @@ Omit `data-placement="none"` to keep the dialog as well. Direct placement uses s
   data-search="/?s={searchTerms}"></script>
 ```
 
-Appearance integration supports `attribute:data-theme`, `class:dark` and `color-scheme`. Your site's CSS must implement the selected method. CorsageJS inherits the site's color-scheme and saves the user's preference locally. Search navigates to your existing results page; it does not provide a search engine.
+Appearance integration supports `attribute:data-theme`, `class:dark` and `color-scheme`. Your site's CSS must implement the selected method. CorsageJS inherits the site's color-scheme and saves the user's preference locally. Search navigates to your existing results page; it does not provide a search engine. Put `{searchTerms}` in a query parameter value of an HTTP(S) URL without credentials. An explicitly empty or invalid HTML search attribute overrides JSON.
+
+Appearance preference is restored only when the configured method matches the saved method and the standard color-mode control is enabled in the dialog or direct placement. Disabling or replacing the control does not erase the saved preference.
 
 ### JSON and localization
 
@@ -131,7 +133,7 @@ Configuration can also be embedded in a script of type application/json and refe
 
 See [configuration example](https://github.com/1008k/corsage-js/blob/main/demo/config.json) and [Japanese label example](https://github.com/1008k/corsage-js/blob/main/demo/config.ja.json).
 
-### Custom items and styles
+### Custom items
 
 ```html
 <div id="site-utilities" hidden>
@@ -140,15 +142,7 @@ See [configuration example](https://github.com/1008k/corsage-js/blob/main/demo/c
 <script src="/corsage.js" defer data-custom="#site-utilities"></script>
 ```
 
-Custom elements retain their event listeners and input state when moved into the dialog. Use a standard item ID to replace that utility. The display order is Search → Settings → Share → Follow → Information, regardless of trigger placement. Use `slot` (`search`, `settings`, `actions`, `follow` or `information`) to choose the group. With an omitted, empty or unknown slot, replacements inherit the standard item's group; new items appear in Information. Use `data-include` to select and order items within their groups. Your site supplies the custom behavior.
-
-Style the components using CSS custom properties and Shadow Parts, for example:
-
-```css
-#corsage-js::part(item-copy) {
-  color: inherit;
-}
-```
+Custom elements retain their event listeners and input state when moved into the dialog. Parent-dependent CSS and delegated event handlers may need adjustment. Use a dedicated hidden container; `data-item` is optional for ordinary additions but required when selecting custom items through `data-include`. Use a standard item ID to replace that utility. The display order is Search → Settings → Share → Follow → Information, regardless of trigger placement. Use `slot` (`search`, `settings`, `actions`, `follow` or `information`) to choose the group. With an omitted, empty or unknown slot, replacements inherit the standard item's group; new items appear in Information. Use `data-include` to select and order items within their groups. Your site supplies the custom behavior.
 
 The <a href={base + 'en/playground/'}>live customizer</a> generates integration code, JSON and CSS examples and previews custom-item placement and ordering.
 
@@ -184,9 +178,11 @@ Keep the entry script and all modules from the same release. Exclude CorsageJS f
 | `labels` | Object of label strings | Yes |
 | `locales` | Object keyed by language tag | Yes |
 
-External JSON is fetched once with a five-second timeout, without credentials or Referer. Failure falls back to HTML settings and automatic discovery. Cross-origin requests require CORS; CSP may require connect-src permission. Both inline and external JSON have a 64 KiB limit. Invalid values are ignored; null operator links and empty social arrays suppress those items. See the [label example](https://github.com/1008k/corsage-js/blob/main/demo/config.ja.json) for label keys.
+External JSON is fetched once with a five-second timeout, without credentials or Referer. Initialization and theme restoration wait for this request. Failure falls back to HTML settings and automatic discovery. Cross-origin requests require CORS; CSP may require connect-src permission. Both inline and external JSON have a 64 KiB limit. Invalid values are ignored; null operator links and empty social arrays suppress those items. See the [label example](https://github.com/1008k/corsage-js/blob/main/demo/config.ja.json) for label keys.
 
 ## CSS variables and Shadow Parts
+
+Set custom properties on `#corsage-js`, `corsage-direct` or their ancestors. Use Shadow Parts to style individual controls. See the <a href={base + 'en/customize/'}>customization guide</a> for examples. Internal Shadow DOM classes are not public API.
 
 | CSS variable | Purpose |
 | --- | --- |
@@ -200,7 +196,7 @@ External JSON is fetched once with a five-second timeout, without credentials or
 | `--corsage-spacing` | Row spacing and group separator spacing (default 0.75rem) |
 | `--corsage-offset` | Fixed placement offset |
 | `--corsage-backdrop` | Modal backdrop |
-| `--corsage-animation-duration` | Opening fade duration (default 150ms; 0s disables) |
+| `--corsage-animation-duration` | Opening and closing fade duration (default 200ms; 0s disables; instant in unsupported browsers) |
 
 | Shadow Part | Target |
 | --- | --- |
@@ -228,5 +224,7 @@ External JSON is fetched once with a five-second timeout, without credentials or
 | `theme-option` | Appearance option |
 | `theme-selected` | Selected appearance option |
 | `deferred` | Item loading indicator |
+
+Hiding items with CSS does not disable detection, module loading or theme preference restoration. Use `data-include` to exclude dialog items from processing. If all items in a group are hidden by CSS, hide the group as well if necessary.
 
 Social links have both `item-social` and a service-specific part such as `item-github`. Loading indicators also carry the corresponding feature ID. Custom HTML is styled with ordinary site CSS rather than individual Shadow Parts.

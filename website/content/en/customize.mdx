@@ -73,3 +73,16 @@ Use CSS custom properties and Shadow Parts to match your site.
 ```
 
 See the <a href={base + "en/reference/"}>reference</a> for all supported properties and parts.
+
+## Hide individual controls
+
+Use Shadow Parts to hide specific controls without changing detection or initialization. For example, hide Google Favorites and GitHub:
+
+```css
+#corsage-js::part(item-google),
+#corsage-js::part(item-github) {
+  display: none;
+}
+```
+
+Use `item-social` for all social links or `follow` for the entire group. To exclude dialog items from processing, use `data-include` instead.

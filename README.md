@@ -8,7 +8,7 @@ English · [日本語](README.ja.md)
 
 A lightweight JavaScript library that turns existing website metadata and browser capabilities into useful visitor controls.
 
-**[Product website](https://corsage-js.happas.jp/)** · [Live demo and customizer](https://corsage-js.happas.jp/en/playground/) · [日本語デモ](https://corsage-js.happas.jp/playground/) · [Changelog](CHANGELOG.md)
+**[Product website](https://corsage-js.happas.jp/en/)** · [Live demo and customizer](https://corsage-js.happas.jp/en/playground/) · [Changelog](CHANGELOG.md)
 
 ## Quick start
 
@@ -20,7 +20,7 @@ Install the stable v0.5.0 release with one script in your shared HTML layout:
 
 A utilities button appears in the bottom-right corner. Available features are discovered automatically. No framework, runtime dependencies, external SDKs or tracking in the library.
 
-For self-hosting, download the ZIP from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the distribution directory structure intact. Always use matching versions of the entry script and modules. The following examples use a self-hosted path.
+For self-hosting, download the ZIP from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the distribution directory structure intact. Always use matching versions of the entry script and modules.
 
 ## Documentation
 
@@ -28,31 +28,17 @@ For self-hosting, download the ZIP from [GitHub Releases](https://github.com/100
 
 ## Lightweight by design
 
-| Distribution file (earlier 1.0.0 development build) | gzip |
-| --- | ---: |
-| corsage.js (entry) | 5,060 B |
-| ui.js | 7,738 B |
-| theme.js | 721 B |
-| metadata.js | 3,071 B |
-| Total | 16,590 B |
-
-[CI build measurements](https://github.com/1008k/corsage-js/actions/runs/50710126422). The final beta.3 sizes are not yet measured. Sizes are individually gzip-compressed files; actual transfers depend on enabled features, compression and caching.
-
 The UI loads on first interaction, or at startup for direct placement. Theme and metadata modules load only when needed. No discovery requests are made to third-party services; only distribution assets and explicitly configured external JSON are fetched for initialization and display.
 
-## Development and documentation
+## AI-assisted installation
 
-Use the Bun version specified in [package.json](package.json). No additional package installation is required.
+Ask your coding agent to install CorsageJS using the [installation prompt](docs/install-with-ai.md).
 
-```sh
-bun run dev
-bun run check
-bun run test:browser
-```
+## Development and contributions
 
-The local demo runs at http://127.0.0.1:4173/. Browser smoke tests require a Chrome-based browser.
+[Contributing and development](CONTRIBUTING.md) · [Project specification](docs/project-spec.md) · [Design](DESIGN.md) · [Architecture](ARCHITECTURE.md) · [Website publication](website/README.md)
 
-Detailed documentation is currently in Japanese: [project specification](docs/project-spec.md), [design and styling](DESIGN.md), [architecture](ARCHITECTURE.md). Contributions in English or Japanese are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Internal specifications and design documents are primarily in Japanese. Contributions in either language are welcome.
 
 ## License
 

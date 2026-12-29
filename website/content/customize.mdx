@@ -73,3 +73,16 @@ CSS変数とShadow Partsでサイトの配色や形状に合わせます。
 ```
 
 利用できる変数とパーツは<a href={base + "reference/"}>リファレンス</a>を参照してください。
+
+## 個別の項目を非表示にする
+
+検出や初期化を変更せず、特定の項目だけを非表示にできます。例えばGoogleのお気に入りとGitHubを隠す場合:
+
+```css
+#corsage-js::part(item-google),
+#corsage-js::part(item-github) {
+  display: none;
+}
+```
+
+SNS全体は `item-social`、フォローグループ全体は `follow` で指定できます。ダイアログの処理対象から除外する場合は `data-include` を使います。
