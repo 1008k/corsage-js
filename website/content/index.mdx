@@ -19,15 +19,23 @@ hero:
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-SEOやブラウザのために整備したメタデータを、訪問者にも役立つものに。共有、購読、言語切替などを、scriptタグ1つで追加できます。
+SEOやブラウザのために整備したメタデータを、訪問者にも役立つものに。hreflangやRSSなどの情報をそのまま活かし、UIの二重管理を増やさずに共有・購読・言語切替・SNSフォローなどをscriptタグ1つで追加できます。
 
 <img src="https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp" alt="既存のメタデータから共有・購読・言語切替のUIを生成" width="1200" height="630" />
 
 ## 既存のサイトを活かす
 
-- **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィールを再利用します。
-- **軽量** — ランタイム依存ゼロ。計測処理を持たず、必要な機能を遅延読み込みします。
-- **柔軟** — メニューや直接配置を選び、CSSで外観を調整できます。
+- **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィール、ポリシーリンクを再利用します。
+- **軽量** — 初期読み込みは約5 KB（gzip）。ランタイム依存ゼロ・計測処理なしで、UIやメタデータ解析は操作時まで遅延読み込みします。
+- **柔軟** — 1つのメニューにまとめることも、`data-corsage` で直接配置することもできます。外観はCSS変数やShadow Partsで調整できます。
+
+| サイトにある情報・設定 | 追加される機能 |
+| --- | --- |
+| `canonical` URL | 共有・URLコピー |
+| RSS / Atom フィード | フィードURLの共有・コピー |
+| `hreflang` | 言語切替 |
+| `rel="me"`・JSON-LD・ポリシーリンク | SNSフォロー（11サービス対応）・お問い合わせ・プライバシーポリシー・利用規約 |
+| 任意のHTML属性・JSON設定 | サイト内検索・外観切替（ライト/ダーク/自動）・直接配置 |
 
 <h2 id="install">インストール</h2>
 
@@ -39,7 +47,7 @@ SEOやブラウザのために整備したメタデータを、訪問者にも�
 
 ここでは公開済みのv1.0.0を固定した例を使っています。自己ホストする場合は、[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した `dist/` 一式を、内部の構成を変えずに配置します。
 
-詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置や表示項目を調整したい場合は、<a href={base + "playground/"}>Playground</a>で試せます。
+詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置・表示項目・配色プリセットを試しながら導入コードやCSSを作りたい場合は、<a href={base + "playground/"}>Playground</a>を使えます。
 
 <h2 id="faq">よくある質問</h2>
 

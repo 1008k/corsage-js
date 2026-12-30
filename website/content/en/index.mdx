@@ -19,15 +19,23 @@ hero:
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-Make the metadata you maintain for search engines and browsers useful to your visitors, too. Add sharing, subscriptions and language switching with one script.
+Make the metadata you maintain for search engines and browsers useful to your visitors, too. Reuse hreflang, RSS and other tags without maintaining duplicate UI—add sharing, subscriptions, language switching and social links with one script.
 
 <img src="https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp" alt="Existing metadata becomes sharing, feed and language controls" width="1200" height="630" />
 
 ## Built for the web you already have
 
-- **Automatic discovery:** Reuse canonical URLs, feeds, language links and social profiles.
-- **Lightweight:** No runtime dependencies or tracking; tools load on demand.
-- **Flexible:** Choose a menu or direct placement, and style controls with CSS.
+- **Automatic discovery:** Reuse canonical URLs, feeds, language links, social profiles and policy links.
+- **Lightweight:** About 5 KB gzipped on initial load. No runtime dependencies or tracking; UI and metadata parsing load on demand.
+- **Flexible:** Gather controls into one menu or place them directly with `data-corsage`, and style with CSS custom properties or Shadow Parts.
+
+| Existing metadata or option | Visitor feature |
+| --- | --- |
+| `canonical` URL | Share and copy URL |
+| RSS / Atom feed | Share or copy feed URL |
+| `hreflang` | Language switcher |
+| `rel="me"`, JSON-LD, policy links | Social profiles (11 services), contact, privacy policy and terms |
+| Optional attributes or JSON | Site search, appearance switcher (light / dark / auto) and direct placement |
 
 <h2 id="install">Installation</h2>
 
@@ -39,7 +47,7 @@ Add this tag to the `<head>` of your shared HTML layout. The button at the botto
 
 This example pins the published v1.0.0 release. To self-host, download a release from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` directory structure intact.
 
-<a href={base + "en/guide/"}>Read the installation guide</a>. To change the placement or choose which tools to show, try the <a href={base + "en/playground/"}>Playground</a>.
+<a href={base + "en/guide/"}>Read the installation guide</a>. To preview placement, visible tools and color presets while generating embed code and CSS, open the <a href={base + "en/playground/"}>Playground</a>.
 
 <h2 id="faq">Frequently asked questions</h2>
 
