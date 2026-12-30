@@ -176,15 +176,16 @@ import { groups, tokens } from "./discovery.js";
         this.shadowRoot.append(dialog);
         dialog.addEventListener(
           "close",
-          () => {
+          async () => {
             if (this.#dialog !== dialog) return;
             if (this.isConnected && button.isConnected) button.focus?.();
-            const duration = parseFloat(getComputedStyle(dialog).transitionDuration) * 1000;
-            const dispose = () => {
-              if (this.#dialog === dialog) this.#disposeDialog();
-            };
-            if (duration > 0) setTimeout(dispose, duration);
-            else dispose();
+            await Promise.allSettled(
+              dialog
+                .getAnimations({ subtree: true })
+                .filter((a) => a.effect?.target === dialog)
+                .map((a) => a.finished),
+            );
+            if (this.#dialog === dialog) this.#disposeDialog();
           },
           { once: true },
         );
