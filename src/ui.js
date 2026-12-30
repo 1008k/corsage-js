@@ -93,6 +93,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const announcement = el("span");
   announcement.className = "visually-hidden";
   announcement.setAttribute("role", "status");
+  let announcementOwner;
   const notify = (text) => {
     if (active()) status.textContent = text;
   };
@@ -236,6 +237,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           return;
         }
         status.textContent = "";
+        announcementOwner = b;
         announcement.textContent = textLabel("copied", "Copied");
         original.replaceWith(check);
         label.classList.add("copied");
@@ -254,7 +256,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     function reset() {
       if (check.parentNode === b) check.replaceWith(original);
       label.classList.remove("copied");
-      announcement.textContent = "";
+      if (announcementOwner === b) announcement.textContent = "";
     }
     view.addEventListener("close", () => clearTimeout(timer), { once: true });
     return b;

@@ -268,6 +268,7 @@ test("publisher nodes sharing a local id represent one identity", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [] },
     querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
   };
   expect(publisherProfiles(doc)).toEqual([
@@ -279,6 +280,39 @@ test("publisher nodes sharing a local id represent one identity", () => {
     publisher: { "@type": "Person", sameAs: ["https://github.com/other"] },
   });
   expect(publisherProfiles(doc)).toEqual([]);
+});
+test("identical @id-less publisher nodes in separate scripts deduplicate", () => {
+  const doc = {
+    URL: "https://example.com/",
+    baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [] },
+    querySelectorAll: () => [
+      {
+        textContent: JSON.stringify({
+          "@type": "WebSite",
+          publisher: {
+            "@type": "Organization",
+            name: "Example",
+            sameAs: ["https://github.com/example"],
+          },
+        }),
+      },
+      {
+        textContent: JSON.stringify({
+          "@type": "WebSite",
+          publisher: {
+            sameAs: ["https://github.com/example"],
+            name: "Example",
+            "@type": "Organization",
+          },
+        }),
+      },
+    ],
+  };
+  expect(publisherProfiles(doc)).toEqual([
+    "https://github.com/example",
+    "https://github.com/example",
+  ]);
 });
 test("supplemented current language uses its own display name", () => {
   const doc = {
@@ -309,6 +343,7 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [] },
     querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
   };
   expect(discoverContact(doc)).toBe("https://example.com/contact/");

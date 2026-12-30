@@ -143,10 +143,23 @@ function publisherNodes(doc) {
       const url = httpUrl(n.url, doc.baseURI);
       if (url?.origin === pageOrigin && url.pathname === "/") publishers.add(n);
     }
+  const canonical = (value) =>
+    Array.isArray(value)
+      ? value.map(canonical)
+      : value && typeof value === "object"
+        ? Object.fromEntries(
+            Object.keys(value)
+              .sort()
+              .map((k) => [k, canonical(value[k])]),
+          )
+        : value;
   const identities = new Map();
   for (const publisher of publishers) {
     const id = identity(publisher["@id"]);
-    const key = id && new URL(id).origin === pageOrigin ? id : publisher;
+    const key =
+      id && new URL(id).origin === pageOrigin
+        ? id
+        : JSON.stringify(canonical(publisher));
     const members = identities.get(key) || [];
     members.push(publisher);
     identities.set(key, members);
