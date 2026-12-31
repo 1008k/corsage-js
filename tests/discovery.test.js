@@ -269,7 +269,10 @@ test("publisher nodes sharing a local id represent one identity", () => {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
     head: { querySelectorAll: () => [] },
-    querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [{ textContent: JSON.stringify(nodes) }]
+        : [],
   };
   expect(publisherProfiles(doc)).toEqual([
     "https://github.com/example",
@@ -286,7 +289,7 @@ test("identical @id-less publisher nodes in separate scripts deduplicate", () =>
     URL: "https://example.com/",
     baseURI: "https://example.com/",
     head: { querySelectorAll: () => [] },
-    querySelectorAll: () => [
+    querySelectorAll: (selector) => selector === 'script[type="application/ld+json"]' ? [
       {
         textContent: JSON.stringify({
           "@type": "WebSite",
@@ -307,12 +310,44 @@ test("identical @id-less publisher nodes in separate scripts deduplicate", () =>
           },
         }),
       },
-    ],
+    ] : [],
   };
+  expect(publisherProfiles(doc)).toEqual(["https://github.com/example"]);
+});
+test("conflicting root organization and body publisher are omitted", () => {
+  const root = {
+    "@type": "Organization",
+    "@id": "#root",
+    url: "https://example.com/",
+    sameAs: ["https://github.com/example"],
+  };
+  const site = {
+    "@type": "WebSite",
+    publisher: {
+      "@type": "Organization",
+      "@id": "#other",
+      sameAs: ["https://github.com/other"],
+      contactPoint: { "@type": "ContactPoint", url: "/other/" },
+    },
+  };
+  const head = { textContent: JSON.stringify(root) };
+  const doc = {
+    URL: "https://example.com/",
+    baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [head] },
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [head, { textContent: JSON.stringify(site) }]
+        : [],
+  };
+  expect(publisherProfiles(doc)).toEqual([]);
+  expect(discoverContact(doc)).toBeNull();
+  site.publisher["@id"] = "#root";
   expect(publisherProfiles(doc)).toEqual([
-    "https://github.com/example",
+    "https://github.com/other",
     "https://github.com/example",
   ]);
+  expect(discoverContact(doc)).toBe("https://example.com/other/");
 });
 test("supplemented current language uses its own display name", () => {
   const doc = {
@@ -344,7 +379,10 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
     head: { querySelectorAll: () => [] },
-    querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }],
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [{ textContent: JSON.stringify(nodes) }]
+        : [],
   };
   expect(discoverContact(doc)).toBe("https://example.com/contact/");
   publisher.contactPoint.push({ "@type": "ContactPoint", url: "/support/" });
