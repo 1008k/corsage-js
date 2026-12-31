@@ -17,6 +17,8 @@ hero:
       variant: secondary
 ---
 
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 SEOやブラウザのために整備したメタデータを、訪問者にも役立つものに。hreflangやRSSなどの情報をそのまま活かし、UIの二重管理を増やさずに共有・購読・言語切替・SNSフォローなどをscriptタグ1つで追加できます。
@@ -26,16 +28,31 @@ SEOやブラウザのために整備したメタデータを、訪問者にも�
 ## 既存のサイトを活かす
 
 - **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィール、ポリシーリンクを再利用します。
-- **軽量** — 初期読み込みは約5 KB（gzip）。ランタイム依存ゼロ・計測処理なしで、UIやメタデータ解析は操作時まで遅延読み込みします。
+- **軽量** — ランタイム依存ゼロ・計測処理なし。メニューのUIやメタデータ解析は必要に応じて遅延読み込みします。
 - **柔軟** — 1つのメニューにまとめることも、`data-corsage` で直接配置することもできます。外観はCSS変数やShadow Partsで調整できます。
 
-| サイトにある情報・設定 | 追加される機能 |
-| --- | --- |
-| `canonical` URL | 共有・URLコピー |
-| RSS / Atom フィード | フィードURLの共有・コピー |
-| `hreflang` | 言語切替 |
-| `rel="me"`・JSON-LD・ポリシーリンク | SNSフォロー（11サービス対応）・お問い合わせ・プライバシーポリシー・利用規約 |
-| 任意のHTML属性・JSON設定 | サイト内検索・外観切替（ライト/ダーク/自動）・直接配置 |
+## 訪問者に役立つ機能
+
+<CardGrid>
+  <Card title="共有・コピー" icon="external">canonical URLを共有したりコピーしたりできます。</Card>
+  <Card title="フィード購読">既存のRSS・Atomフィードを見つけやすくします。</Card>
+  <Card title="言語切替">既存のhreflangリンクで言語を切り替えます。</Card>
+  <Card title="外観切替" icon="sun">ライト・ダーク・自動をサイトの外観設定と連携します。</Card>
+  <Card title="サイト内検索" icon="magnifier">既存の検索結果ページを利用します。</Card>
+  <Card title="SNS・サイト情報">SNSプロフィールやお問い合わせ、ポリシーリンクを活用します。</Card>
+</CardGrid>
+
+対応するメタデータ・設定・ブラウザ機能がある項目を表示します。
+
+## サイトに合わせて配置
+
+<CardGrid>
+  <Card title="固定配置">既存のレイアウトを変更せずに便利機能のボタンを追加。</Card>
+  <Card title="ヘッダー・既存ボタン">既存のナビゲーションにメニューを組み込みます。</Card>
+  <Card title="直接配置">必要な場所に個別の機能を配置します。</Card>
+</CardGrid>
+
+<a href={base + "direct-placement/"}>直接配置のデモを試す</a> · <a href={base + "customize/"}>配置と外観のカスタマイズ</a>
 
 <h2 id="install">インストール</h2>
 
