@@ -26,7 +26,7 @@ const markup = controls[lang].replace(/\b(src|href)="\.\//g, (_, attribute) => a
 <script is:inline defer src={demo + 'vendor/prism.js'} data-manual></script>
 <script is:inline defer src={demo + 'vendor/prism-json.min.js'}></script>
 <script is:inline defer src={demo + 'vendor/code-input.min.js'}></script>
-<script is:inline defer src={demo + 'customizer.js'}></script>
+<script is:inline type="module" src={demo + 'customizer.js'}></script>
 
 <style>
   .corsage-playground {
