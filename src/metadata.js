@@ -138,11 +138,10 @@ function publisherNodes(doc) {
           if (identity(n["@id"]) === id && valid(n)) publishers.add(n);
     }
   }
-  if (!publishers.size)
-    for (const n of nodes.filter(valid)) {
-      const url = httpUrl(n.url, doc.baseURI);
-      if (url?.origin === pageOrigin && url.pathname === "/") publishers.add(n);
-    }
+  for (const n of nodes.filter(valid)) {
+    const url = httpUrl(n.url, doc.baseURI);
+    if (url?.origin === pageOrigin && url.pathname === "/") publishers.add(n);
+  }
   const canonical = (value) =>
     Array.isArray(value)
       ? value.map(canonical)
@@ -167,9 +166,9 @@ function publisherNodes(doc) {
   return identities.size === 1 ? [...identities.values()][0] : [];
 }
 export function publisherProfiles(doc, publishers = publisherNodes(doc)) {
-  return publishers.flatMap((publisher) =>
+  return [...new Set(publishers.flatMap((publisher) =>
     [publisher.sameAs].flat().filter((v) => typeof v === "string"),
-  );
+  ))];
 }
 export function discoverContact(doc, publishers = publisherNodes(doc)) {
   const urls = new Set();
