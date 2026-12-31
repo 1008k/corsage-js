@@ -17,6 +17,8 @@ hero:
       variant: secondary
 ---
 
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 Make the metadata you maintain for search engines and browsers useful to your visitors, too. Reuse hreflang, RSS and other tags without maintaining duplicate UI—add sharing, subscriptions, language switching and social links with one script.
@@ -26,16 +28,31 @@ Make the metadata you maintain for search engines and browsers useful to your vi
 ## Built for the web you already have
 
 - **Automatic discovery:** Reuse canonical URLs, feeds, language links, social profiles and policy links.
-- **Lightweight:** About 5 KB gzipped on initial load. No runtime dependencies or tracking; UI and metadata parsing load on demand.
+- **Lightweight:** No runtime dependencies or tracking. Menu UI and metadata parsing load on demand.
 - **Flexible:** Gather controls into one menu or place them directly with `data-corsage`, and style with CSS custom properties or Shadow Parts.
 
-| Existing metadata or option | Visitor feature |
-| --- | --- |
-| `canonical` URL | Share and copy URL |
-| RSS / Atom feed | Share or copy feed URL |
-| `hreflang` | Language switcher |
-| `rel="me"`, JSON-LD, policy links | Social profiles (11 services), contact, privacy policy and terms |
-| Optional attributes or JSON | Site search, appearance switcher (light / dark / auto) and direct placement |
+## Useful tools for your visitors
+
+<CardGrid>
+  <Card title="Sharing and copying" icon="external">Share the canonical URL or copy it to the clipboard.</Card>
+  <Card title="Feed subscriptions">Make existing RSS and Atom feeds easy to find and copy.</Card>
+  <Card title="Language switching">Use existing hreflang links to switch languages.</Card>
+  <Card title="Appearance" icon="sun">Connect light, dark and automatic modes to your site.</Card>
+  <Card title="Site search" icon="magnifier">Connect your existing search results page.</Card>
+  <Card title="Social and site information">Reuse social profiles, contact and policy links.</Card>
+</CardGrid>
+
+Tools appear when the required metadata, configuration and browser capabilities are available.
+
+## Choose how to place your tools
+
+<CardGrid>
+  <Card title="Floating menu">Add a utilities button without changing your layout.</Card>
+  <Card title="Header or existing button">Integrate the menu into your existing navigation.</Card>
+  <Card title="Direct placement">Place individual controls wherever they are needed.</Card>
+</CardGrid>
+
+<a href={base + "en/direct-placement/"}>Try direct placement</a> · <a href={base + "en/customize/"}>Customize placement and appearance</a>
 
 <h2 id="install">Installation</h2>
 
