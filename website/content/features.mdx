@@ -25,7 +25,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 <FeatureDemo lang="ja" />
 
-## 検索 {#search}
+## 検索
 
 既存の検索結果ページへ移動する検索フォームを追加できます。検索インデックスはサイト側で管理します。
 
@@ -37,7 +37,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 | --- | --- |
 | サイト内検索 | `data-search` またはJSONの `search` |
 
-## 設定 {#settings}
+## 設定
 
 サイトの既存テーマと連携し、ライト・ダーク・自動を切り替えられます。言語切替は既存の`hreflang`を活用するため、言語一覧を二重管理する必要がありません。
 
@@ -51,7 +51,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 | 外観切替 | `data-theme-color-mode` またはインラインJSONの `theme-color-mode` |
 | 言語切替 | `rel="alternate"`、`hreflang`、`html lang` |
 
-## 共有 {#share}
+## 共有
 
 端末標準の共有機能やURLコピーを提供します。canonical URLを優先して利用し、標準共有に対応していない環境でもURLコピーを利用できます。
 
@@ -64,7 +64,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 | 共有 | `rel="canonical"`（なければ現在のURL）、ページタイトル、Web Share API |
 | URLコピー | `rel="canonical"`（なければ現在のURL）、Clipboard APIまたは手動コピー |
 
-## フォロー {#follow}
+## フォロー
 
 RSS・AtomフィードやSNSプロフィールへの導線をまとめます。既存のメタデータからフィードとプロフィールを検出し、公開ドメインではGoogleのお気に入りへのリンクも提供できます。
 
@@ -78,7 +78,7 @@ RSS・AtomフィードやSNSプロフィールへの導線をまとめます。�
 | RSS / Atom | `rel="alternate"`、フィードのMIME type |
 | SNSフォロー | `rel="me"`、`twitter:site`、`article:publisher`、運営主体のJSON-LD `sameAs`、またはJSONの `social` |
 
-## サイト情報 {#information}
+## サイト情報
 
 お問い合わせ、プライバシーポリシー、利用規約への導線をまとめます。既存のJSON-LDやリンクのrel属性を利用するほか、JSON設定でURLを指定できます。
 
