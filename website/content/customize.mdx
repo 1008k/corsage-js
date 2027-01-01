@@ -7,7 +7,7 @@ sidebar:
 import SkinGallery from './_components/SkinGallery.astro';
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-## メニューをヘッダーへ配置する
+## ヘッダーへの配置
 
 既存のヘッダー内に標準ボタンを表示する例。対象の要素は初期化前からDOMに存在する必要があります。
 
@@ -17,7 +17,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   data-placement="inline" data-placement-target="#site-header"></script>
 ```
 
-## 既存のボタンから開く
+## 既存ボタンへの配置
 
 見た目とアクセシブルな名前をサイト側で管理する場合は`trigger`を使います。
 
@@ -27,7 +27,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   data-placement="trigger" data-placement-target="#site-tools"></script>
 ```
 
-## 必要な項目だけに絞る
+## 表示項目の選択
 
 ```html
 <script src="/assets/corsage/corsage.js" defer
@@ -36,7 +36,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 項目の表示には、対応するメタデータやブラウザ機能が必要です。
 
-## ページ間で設定を共有する
+## 共通設定
 
 ```html
 <script src="/assets/corsage/corsage.js" defer
@@ -53,13 +53,13 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 外部JSONからはDOM配置や外観切替を指定できません。<a href={base + 'reference/'}>設定リファレンス</a>を参照してください。
 
-## 標準項目を直接配置する
+## 直接配置
 
 `data-corsage`と`data-placement="none"`で、ダイアログを使わずに必要な標準項目をページ内へ直接配置できます。
 
 <a href={base + 'direct-placement/'}>直接配置のデモ</a>で動作を確認してください。
 
-## スキンを選ぶ
+## スキン
 
 Playgroundには花をモチーフにした6種類のCSSプリセットがあります。本体の組み込みテーマではなく、外観を調整するための出発点として利用できます。
 
@@ -67,7 +67,7 @@ Playgroundには花をモチーフにした6種類のCSSプリセットがあり
 
 <a href={base + 'playground/'}>Playground</a>のCSS編集欄でプリセットを選び、必要に応じて編集し、生成されたCSSをサイトのスタイルシートに追加してください。配色は `light-dark()` を使用し、サイトの `color-scheme` に追従します。
 
-## 外観を調整する
+## 外観の調整
 
 CSS変数とShadow Partsでサイトの配色や形状に合わせます。
 
@@ -83,7 +83,7 @@ CSS変数とShadow Partsでサイトの配色や形状に合わせます。
 
 利用できる変数とパーツは<a href={base + "reference/"}>リファレンス</a>を参照してください。
 
-## 個別の項目を非表示にする
+## 個別項目の非表示
 
 検出や初期化を変更せず、特定の項目だけを非表示にできます。例えばGoogleのお気に入りとGitHubを隠す場合:
 

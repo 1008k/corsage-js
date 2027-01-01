@@ -7,7 +7,7 @@ sidebar:
 import SkinGallery from '../_components/SkinGallery.astro';
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
-## Put the menu in your header
+## Header placement
 
 The target element must exist in the DOM before initialization.
 
@@ -17,7 +17,7 @@ The target element must exist in the DOM before initialization.
   data-placement="inline" data-placement-target="#site-header"></script>
 ```
 
-## Open from an existing button
+## Existing button placement
 
 Use `trigger` when the site manages the button's appearance and accessible name.
 
@@ -27,7 +27,7 @@ Use `trigger` when the site manages the button's appearance and accessible name.
   data-placement="trigger" data-placement-target="#site-tools"></script>
 ```
 
-## Show only selected tools
+## Tool selection
 
 ```html
 <script src="/assets/corsage/corsage.js" defer
@@ -36,7 +36,7 @@ Use `trigger` when the site manages the button's appearance and accessible name.
 
 A tool still requires the corresponding metadata or browser support.
 
-## Share configuration between pages
+## Shared configuration
 
 ```html
 <script src="/assets/corsage/corsage.js" defer
@@ -53,13 +53,13 @@ Example `/corsage-config.json`:
 
 External JSON cannot control DOM placement or appearance integration. See the <a href={base + 'en/reference/'}>reference</a>.
 
-## Place individual tools directly
+## Direct placement
 
 Use `data-corsage` and `data-placement="none"` to place individual standard tools directly in the page without the dialog.
 
 See the <a href={base + 'en/direct-placement/'}>direct-placement demo</a>.
 
-## Choose a skin
+## Skins
 
 The Playground includes six flower-inspired CSS presets. These are starting points for customization, not built-in library themes.
 
@@ -67,7 +67,7 @@ The Playground includes six flower-inspired CSS presets. These are starting poin
 
 Open the <a href={base + 'en/playground/'}>Playground</a>, choose a style preset in the CSS editor, adjust it if needed, and copy the generated CSS into your site's stylesheet. The presets use `light-dark()` and follow the site's active `color-scheme`.
 
-## Style the controls
+## Appearance
 
 Use CSS custom properties and Shadow Parts to match your site.
 
@@ -83,7 +83,7 @@ Use CSS custom properties and Shadow Parts to match your site.
 
 See the <a href={base + "en/reference/"}>reference</a> for all supported properties and parts.
 
-## Hide individual controls
+## Hide individual tools
 
 Use Shadow Parts to hide specific controls without changing detection or initialization. For example, hide Google Favorites and GitHub:
 

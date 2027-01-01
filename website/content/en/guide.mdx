@@ -1,12 +1,12 @@
 ---
-title: Getting Started
+title: Installation Guide
 description: Install CorsageJS from a CDN or self-host it, then configure metadata, visible tools, and placement.
 sidebar:
   order: 1
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-## 1. Add the script tag
+## 1. Installation
 
 Add this tag to the `<head>` of your shared page layout. It pins the stable v1.0.0 release. If CorsageJS is already on your site, edit the existing tag instead of adding a second one.
 
@@ -18,13 +18,13 @@ Add this tag to the `<head>` of your shared page layout. It pins the stable v1.0
 - **WordPress:** Load it once on the pages you want via your theme or existing script management tools. No CorsageJS plugin is required.
 - **Self-hosting:** Download the ZIP for your chosen version from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` structure intact. If you put it in `/assets/corsage/`, for example, change the script’s `src` to `/assets/corsage/corsage.js`.
 
-## 2. Try copying the page URL
+## 2. Verify the installation
 
 Open the page over HTTP(S) and press the menu button at the bottom right. If you can copy the link, the basic setup works. Link copying uses the page’s valid canonical URL when available and the current URL otherwise.
 
 If the button does not appear, use your browser’s Network panel to check that `corsage.js` and its companion files load. If you self-host only the entry script, the modules it loads later will be missing.
 
-## 3. Add metadata for the tools you want
+## 3. Metadata
 
 Reuse any tags that are already present. Only add URLs for feeds and translations that actually exist.
 
@@ -39,7 +39,7 @@ Reuse any tags that are already present. Only add URLs for feeds and translation
 - Use `rel="me"` for a social profile, for example. The <a href={base + "en/reference/"}>reference</a> lists the conditions for each tool.
 - The native share button requires browser support for the Web Share API. Available tools can differ between devices.
 
-## Customize further
+## Customization
 
 <a href={base + "en/customize/"}>Customize placement, tools and appearance</a>, or use the <a href={base + "en/playground/"}>Playground</a> to preview changes and generate embed code and CSS.
 
