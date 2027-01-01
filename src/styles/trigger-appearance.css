@@ -5,6 +5,9 @@
   color: var(--_fg);
   border: 1px solid var(--_border);
   border-radius: var(--corsage-border-radius, 50%);
+  box-shadow: var(--corsage-shadow, none);
+}
+:host([data-corsage-js-position]) [part~="trigger"] {
   box-shadow: var(--corsage-shadow, 0 2px 10px #0002);
 }
 @media (hover: hover) {
