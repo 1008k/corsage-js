@@ -27,9 +27,11 @@ Make your existing website information useful to visitors. Try the live controls
 
 <h2 id="search">Search</h2>
 
-Add a compact search form that sends visitors to your existing search results page. Set a URL template with `data-search` or JSON; CorsageJS does not create a search index.
+Add a compact search form that sends visitors to your existing search results page. CorsageJS does not create a search index.
 
 <FeatureDemo items="search" lang="en" />
+
+The demo destination displays the submitted query, not search results.
 
 | Feature | Metadata or configuration |
 | --- | --- |
@@ -42,6 +44,8 @@ Offer light, dark and automatic appearance modes by connecting to your site's ex
 <FeatureDemo items="appearance" lang="en" />
 <FeatureDemo items="language" lang="en" />
 
+Appearance runs in an isolated preview; language switching uses this page's translations.
+
 | Feature | Metadata or configuration |
 | --- | --- |
 | Appearance | `data-theme-color-mode` or inline JSON `theme-color-mode` |
@@ -53,6 +57,8 @@ Let visitors share a page through their device's native share menu or copy its c
 
 <FeatureDemo items="share copy" lang="en" />
 
+Try sharing or copying this page's URL. Native sharing depends on browser support.
+
 | Feature | Metadata or configuration |
 | --- | --- |
 | Share | `rel="canonical"` (or current URL), page title, Web Share API |
@@ -63,6 +69,8 @@ Let visitors share a page through their device's native share menu or copy its c
 Help visitors stay connected through RSS or Atom feeds and social profiles. CorsageJS discovers feeds and profile links from existing metadata, and can provide a link to Google Favorites for public domains.
 
 <FeatureDemo items="google feed social" lang="en" />
+
+The demo uses a sample feed and the project's GitHub profile. Google determines eligibility for Favorites.
 
 | Feature | Metadata or configuration |
 | --- | --- |
@@ -76,13 +84,14 @@ Make contact, privacy policy and terms links accessible from one place. Reuse ex
 
 <FeatureDemo items="contact privacy terms" lang="en" />
 
+These links open demo destinations; no contact message is sent.
+
 | Feature | Metadata or configuration |
 | --- | --- |
 | Contact | Site publisher JSON-LD `contactPoint.url` or JSON `contact` |
 | Privacy policy | `rel="privacy-policy"` or JSON `privacy` |
 | Terms of service | `rel="terms-of-service"` or JSON `terms` |
 
-The examples use this page's URL and language links, a demo feed and policy page, and the project's GitHub profile. Search leads to a demo destination; appearance runs in a separate preview. Only available controls are displayed. Google determines eligibility for Favorites.
 
 For placement, feature selection and styling, see the <a href={base + "en/customize/"}>customization guide</a>. For accepted values, detection rules and configuration precedence, see the <a href={base + "en/reference/"}>reference</a>.
 
