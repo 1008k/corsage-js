@@ -8,7 +8,7 @@ CorsageJSのリポジトリから次を実行すると、文書と既存デモ�
 bash scripts/prepare-website.sh /tmp/corsage-website
 ```
 
-生成したディレクトリをStarlight Kitのプレビューまたはビルドに指定する。 `demo/` と `dist/` の公開パスは従来どおりとし、既存の設定JSONも同じ場所に配信する。
+生成したディレクトリをStarlight Kitのプレビューまたはビルドに指定する。 共通素材は `assets/` に配置し、`demo/` と `dist/` の公開パスは従来どおりとし、既存の設定JSONも同じ場所に配信する。
 
 ## 公開手順
 

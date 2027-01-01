@@ -1,6 +1,6 @@
 # CorsageJS
 
-![CorsageJS turns canonical, RSS and hreflang metadata into visitor utilities](https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp)
+![CorsageJS turns canonical, RSS and hreflang metadata into visitor utilities](assets/eyecatch.webp)
 
 English · [日本語](README.ja.md)
 
@@ -29,7 +29,7 @@ For self-hosting, download the ZIP from [GitHub Releases](https://github.com/100
 
 ## Documentation
 
-[Getting Started](https://corsage-js.happas.jp/en/guide/) · [Customize](https://corsage-js.happas.jp/en/customize/) · [Reference](https://corsage-js.happas.jp/en/reference/) · [Playground](https://corsage-js.happas.jp/en/playground/)
+[Features](https://corsage-js.happas.jp/en/features/) · [Getting Started](https://corsage-js.happas.jp/en/guide/) · [Customize](https://corsage-js.happas.jp/en/customize/) · [Reference](https://corsage-js.happas.jp/en/reference/) · [Playground](https://corsage-js.happas.jp/en/playground/)
 
 ## Lightweight by design
 

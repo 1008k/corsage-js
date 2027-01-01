@@ -1,0 +1,99 @@
+---
+title: 機能紹介
+description: 検索、外観・言語切替、共有、フォロー、サイト情報を実際のCorsageJSで試す。
+sidebar:
+  order: 0.5
+head:
+  - tag: link
+    attrs:
+      rel: alternate
+      type: application/rss+xml
+      href: ../demo/feed.xml
+  - tag: link
+    attrs:
+      rel: me
+      href: https://github.com/1008k
+  - tag: link
+    attrs:
+      rel: privacy-policy
+      href: ../demo/privacy.html
+---
+import FeatureDemo from './_components/FeatureDemo.astro';
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+サイトにある情報を、訪問者にも役立つ便利機能に。CorsageJSのメニューと同じ順序で、実際の操作を試せます。
+
+<FeatureDemo lang="ja" />
+
+## 検索
+
+既存の検索結果ページへ移動する検索フォームを追加できます。検索インデックスはサイト側で管理します。
+
+<FeatureDemo items="search" lang="ja" />
+
+デモの遷移先では入力した検索語を確認できます。検索結果は生成しません。
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| サイト内検索 | `data-search` またはJSONの `search` |
+
+## 設定
+
+サイトの既存テーマと連携し、ライト・ダーク・自動を切り替えられます。言語切替は既存の`hreflang`を活用するため、言語一覧を二重管理する必要がありません。
+
+<FeatureDemo items="appearance" lang="ja" />
+<FeatureDemo items="language" lang="ja" />
+
+外観切替は独立したプレビュー、言語切替はこのページの翻訳先を使用します。
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| 外観切替 | `data-theme-color-mode` またはインラインJSONの `theme-color-mode` |
+| 言語切替 | `rel="alternate"`、`hreflang`、`html lang` |
+
+## 共有
+
+端末標準の共有機能やURLコピーを提供します。canonical URLを優先して利用し、標準共有に対応していない環境でもURLコピーを利用できます。
+
+<FeatureDemo items="share copy" lang="ja" />
+
+このページのURLを共有・コピーできます。標準共有の表示はブラウザの対応状況によります。
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| 共有 | `rel="canonical"`（なければ現在のURL）、ページタイトル、Web Share API |
+| URLコピー | `rel="canonical"`（なければ現在のURL）、Clipboard APIまたは手動コピー |
+
+## フォロー
+
+RSS・AtomフィードやSNSプロフィールへの導線をまとめます。既存のメタデータからフィードとプロフィールを検出し、公開ドメインではGoogleのお気に入りへのリンクも提供できます。
+
+<FeatureDemo items="google feed social" lang="ja" />
+
+デモ用フィードとプロジェクトのGitHubプロフィールを使用します。Googleのお気に入りへの登録可否はGoogle側で決まります。
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| Googleのお気に入り | 公開サイトのホスト名 |
+| RSS / Atom | `rel="alternate"`、フィードのMIME type |
+| SNSフォロー | `rel="me"`、`twitter:site`、`article:publisher`、運営主体のJSON-LD `sameAs`、またはJSONの `social` |
+
+## サイト情報
+
+お問い合わせ、プライバシーポリシー、利用規約への導線をまとめます。既存のJSON-LDやリンクのrel属性を利用するほか、JSON設定でURLを指定できます。
+
+<FeatureDemo items="contact privacy terms" lang="ja" />
+
+各リンクはデモ用ページへ移動します。お問い合わせの送信は行いません。
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| お問い合わせ | 運営主体のJSON-LD `contactPoint.url` またはJSONの `contact` |
+| プライバシーポリシー | `rel="privacy-policy"` またはJSONの `privacy` |
+| 利用規約 | `rel="terms-of-service"` またはJSONの `terms` |
+
+配置・表示項目・外観の調整は<a href={base + "customize/"}>カスタマイズ</a>、設定値・検出条件・優先順位は<a href={base + "reference/"}>リファレンス</a>を参照してください。
+
+## サイトに導入する
+
+<a href={base + "guide/"}>導入ガイド</a> · <a href={base + "playground/"}>Playground</a>

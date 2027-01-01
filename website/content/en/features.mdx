@@ -1,0 +1,99 @@
+---
+title: Features
+description: Explore search, appearance, language, sharing, feeds, social links and site information with live CorsageJS examples.
+sidebar:
+  order: 0.5
+head:
+  - tag: link
+    attrs:
+      rel: alternate
+      type: application/rss+xml
+      href: ../../demo/feed.xml
+  - tag: link
+    attrs:
+      rel: me
+      href: https://github.com/1008k
+  - tag: link
+    attrs:
+      rel: privacy-policy
+      href: ../../demo/privacy.html
+---
+import FeatureDemo from '../_components/FeatureDemo.astro';
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+Make your existing website information useful to visitors. Try the live controls below, arranged in the same order as the CorsageJS menu.
+
+<FeatureDemo lang="en" />
+
+## Search
+
+Add a compact search form that sends visitors to your existing search results page. CorsageJS does not create a search index.
+
+<FeatureDemo items="search" lang="en" />
+
+The demo destination displays the submitted query, not search results.
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Site search | `data-search` or JSON `search` |
+
+## Settings
+
+Offer light, dark and automatic appearance modes by connecting to your site's existing theme. Language switching uses existing `hreflang` links, so there is no separate language list to maintain.
+
+<FeatureDemo items="appearance" lang="en" />
+<FeatureDemo items="language" lang="en" />
+
+Appearance runs in an isolated preview; language switching uses this page's translations.
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Appearance | `data-theme-color-mode` or inline JSON `theme-color-mode` |
+| Language | `rel="alternate"`, `hreflang`, `html lang` |
+
+## Share
+
+Let visitors share a page through their device's native share menu or copy its canonical URL. Native sharing appears only in supported environments; copying remains available.
+
+<FeatureDemo items="share copy" lang="en" />
+
+Try sharing or copying this page's URL. Native sharing depends on browser support.
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Share | `rel="canonical"` (or current URL), page title, Web Share API |
+| Copy URL | `rel="canonical"` (or current URL), Clipboard API or manual copy |
+
+## Follow
+
+Help visitors stay connected through RSS or Atom feeds and social profiles. CorsageJS discovers feeds and profile links from existing metadata, and can provide a link to Google Favorites for public domains.
+
+<FeatureDemo items="google feed social" lang="en" />
+
+The demo uses a sample feed and the project's GitHub profile. Google determines eligibility for Favorites.
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Google Favorites | Public site hostname |
+| RSS / Atom | `rel="alternate"`, feed MIME type |
+| Social profiles | `rel="me"`, `twitter:site`, `article:publisher`, site publisher JSON-LD `sameAs`, or JSON `social` |
+
+## Site information
+
+Make contact, privacy policy and terms links accessible from one place. Reuse existing JSON-LD and link relations, or specify URLs explicitly in JSON configuration.
+
+<FeatureDemo items="contact privacy terms" lang="en" />
+
+These links open demo destinations; no contact message is sent.
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Contact | Site publisher JSON-LD `contactPoint.url` or JSON `contact` |
+| Privacy policy | `rel="privacy-policy"` or JSON `privacy` |
+| Terms of service | `rel="terms-of-service"` or JSON `terms` |
+
+For placement, feature selection and styling, see the <a href={base + "en/customize/"}>customization guide</a>. For accepted values, detection rules and configuration precedence, see the <a href={base + "en/reference/"}>reference</a>.
+
+## Try it on your site
+
+<a href={base + "en/guide/"}>Installation guide</a> · <a href={base + "en/playground/"}>Playground</a>
