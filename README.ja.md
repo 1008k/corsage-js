@@ -1,6 +1,6 @@
 # CorsageJS
 
-![CorsageJS：既存のメタデータから共有・購読・言語切替のUIを構成](website/public/eyecatch.webp)
+![CorsageJS：既存のメタデータから共有・購読・言語切替のUIを構成](demo/brand/eyecatch.webp)
 
 [English](README.md) · 日本語
 
@@ -29,7 +29,7 @@
 
 ## ドキュメント
 
-[導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
+[機能紹介](https://corsage-js.happas.jp/features/) · [導入ガイド](https://corsage-js.happas.jp/guide/) · [カスタマイズ](https://corsage-js.happas.jp/customize/) · [設定リファレンス](https://corsage-js.happas.jp/reference/) · [Playground](https://corsage-js.happas.jp/playground/)
 
 ## 軽量性
 

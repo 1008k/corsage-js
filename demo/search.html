@@ -8,7 +8,11 @@
 </head>
 <body>
   <h1>検索デモ / Search demo</h1>
-  <p>検索語 / Search query: <output id="query"></output></p><p>検索結果の生成はサイト側で行います。 / Search results are provided by the host site.</p><script>document.getElementById("query").textContent = new URLSearchParams(location.search).get("q") || "";</script>
+  <p>検索語 / <span lang="en">Search query:</span> <output id="query"></output></p>
+  <p>検索結果の生成はサイト側で行います。 / <span lang="en">Search results are provided by the host site.</span></p>
+  <script>
+    document.getElementById("query").textContent = new URLSearchParams(location.search).get("q") || "";
+  </script>
   <p><a href="../features/">機能紹介</a> · <a href="../en/features/" lang="en">Features</a></p>
 </body>
 </html>

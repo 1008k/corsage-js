@@ -25,7 +25,7 @@ Make your existing website information useful to visitors. Try the live controls
 
 <FeatureDemo lang="en" />
 
-<h2 id="search">Search</h2>
+## Search {#search}
 
 Add a compact search form that sends visitors to your existing search results page. CorsageJS does not create a search index.
 
@@ -37,7 +37,7 @@ The demo destination displays the submitted query, not search results.
 | --- | --- |
 | Site search | `data-search` or JSON `search` |
 
-<h2 id="settings">Settings</h2>
+## Settings {#settings}
 
 Offer light, dark and automatic appearance modes by connecting to your site's existing theme. Language switching uses existing `hreflang` links, so there is no separate language list to maintain.
 
@@ -51,7 +51,7 @@ Appearance runs in an isolated preview; language switching uses this page's tran
 | Appearance | `data-theme-color-mode` or inline JSON `theme-color-mode` |
 | Language | `rel="alternate"`, `hreflang`, `html lang` |
 
-<h2 id="share">Share</h2>
+## Share {#share}
 
 Let visitors share a page through their device's native share menu or copy its canonical URL. Native sharing appears only in supported environments; copying remains available.
 
@@ -64,7 +64,7 @@ Try sharing or copying this page's URL. Native sharing depends on browser suppor
 | Share | `rel="canonical"` (or current URL), page title, Web Share API |
 | Copy URL | `rel="canonical"` (or current URL), Clipboard API or manual copy |
 
-<h2 id="follow">Follow</h2>
+## Follow {#follow}
 
 Help visitors stay connected through RSS or Atom feeds and social profiles. CorsageJS discovers feeds and profile links from existing metadata, and can provide a link to Google Favorites for public domains.
 
@@ -78,7 +78,7 @@ The demo uses a sample feed and the project's GitHub profile. Google determines 
 | RSS / Atom | `rel="alternate"`, feed MIME type |
 | Social profiles | `rel="me"`, `twitter:site`, `article:publisher`, site publisher JSON-LD `sameAs`, or JSON `social` |
 
-<h2 id="information">Site information</h2>
+## Site information {#information}
 
 Make contact, privacy policy and terms links accessible from one place. Reuse existing JSON-LD and link relations, or specify URLs explicitly in JSON configuration.
 
@@ -91,7 +91,6 @@ These links open demo destinations; no contact message is sent.
 | Contact | Site publisher JSON-LD `contactPoint.url` or JSON `contact` |
 | Privacy policy | `rel="privacy-policy"` or JSON `privacy` |
 | Terms of service | `rel="terms-of-service"` or JSON `terms` |
-
 
 For placement, feature selection and styling, see the <a href={base + "en/customize/"}>customization guide</a>. For accepted values, detection rules and configuration precedence, see the <a href={base + "en/reference/"}>reference</a>.
 
