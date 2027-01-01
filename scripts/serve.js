@@ -17,7 +17,7 @@ export function startServer(port = 4173, smoke = false) {
         return new Response("Bad request", { status: 400 });
       }
       if (
-        !["demo", "dist"].some((dir) =>
+        !["assets", "demo", "dist"].some((dir) =>
           path.startsWith(resolve(root, dir) + sep),
         )
       )

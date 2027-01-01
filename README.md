@@ -1,6 +1,6 @@
 # CorsageJS
 
-![CorsageJS turns canonical, RSS and hreflang metadata into visitor utilities](demo/brand/eyecatch.webp)
+![CorsageJS turns canonical, RSS and hreflang metadata into visitor utilities](assets/eyecatch.webp)
 
 English · [日本語](README.ja.md)
 

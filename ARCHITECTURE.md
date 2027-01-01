@@ -62,7 +62,7 @@ corsage-jsはopen Shadow DOM内にボタンとネイティブdialogを持つ。�
 
 [公開・配布方針](docs/project-spec.md#公開配布方針)に沿い、GitHub ActionsでBunによるビルドと公開処理を行う。PagesはPRでのビルド検証とmainからの手動公開を別ジョブに分ける。正式リリース用workflowはmainからの手動実行とし、手順は[CONTRIBUTING.md](CONTRIBUTING.md#releases)を参照。
 
-- GitHub Pagesは `website/content/` の日英ドキュメントをStarlight Kitで生成し、既存の `demo/`、`dist/`、ライセンスを同じパスに配置する。バージョン固定された共通のビルド処理をPRと公開の両方で使う。Pagesへの書き込みとOIDCは共通基盤のデプロイジョブだけに付与する。
+- GitHub Pagesは `website/content/` の日英ドキュメントをStarlight Kitで生成し、共通素材 `assets/`、既存の `demo/`、`dist/`、ライセンスを同じパスに配置する。バージョン固定された共通のビルド処理をPRと公開の両方で使う。Pagesへの書き込みとOIDCは共通基盤のデプロイジョブだけに付与する。
 - 正式リリースは検証済みmainのソースからビルドし、同一成果物をZIPとGitHub上の配布用コミットに使用する。通常の開発ブランチには生成物を含めない。配布用コミットにはソースの履歴を保持し、`dist/` と必要なライセンス情報を含め、対応するバージョンタグを付ける。GitHub Releasesはそのタグを参照する。公開済みタグや資産は上書きせず、修正は新しいバージョンで配布する。
 - jsDelivrはタグ内ファイルを取得するため、ReleaseへのZIP添付だけではCDN配信できない。公開後の検証は[リリース手順](CONTRIBUTING.md#releases)に従う。
 - Pagesのデプロイと正式リリースはGitHub標準ランナーを使用し、必要なジョブに限って公開権限を付与する。betaタグはGitHub Releasesでpre-releaseとして扱う。リリースworkflowのversionはpackage.jsonを正本とし、Changelogとの整合を確認する。タグは新規作成に限る。

@@ -25,4 +25,4 @@ bun scripts/prepare-playground.js "$output/content/_components/playground-markup
 bun -e 'import { version } from "./package.json"; console.log(JSON.stringify({ version }))' > "$output/content/_components/build-version.json"
 cp demo/style-presets.js "$output/content/_components/"
 mkdir -p -- "$output/public"
-cp -R demo dist LICENSE "$output/public/"
+cp -R assets demo dist LICENSE "$output/public/"

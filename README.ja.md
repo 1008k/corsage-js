@@ -1,6 +1,6 @@
 # CorsageJS
 
-![CorsageJS：既存のメタデータから共有・購読・言語切替のUIを構成](demo/brand/eyecatch.webp)
+![CorsageJS：既存のメタデータから共有・購読・言語切替のUIを構成](assets/eyecatch.webp)
 
 [English](README.md) · 日本語
 
