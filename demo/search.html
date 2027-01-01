@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>検索デモ / Search demo</title>
+</head>
+<body>
+  <h1>検索デモ / Search demo</h1>
+  <p>検索語 / Search query: <output id="query"></output></p><p>検索結果の生成はサイト側で行います。 / Search results are provided by the host site.</p><script>document.getElementById("query").textContent = new URLSearchParams(location.search).get("q") || "";</script>
+  <p><a href="../features/">機能紹介</a> · <a href="../en/features/" lang="en">Features</a></p>
+</body>
+</html>
