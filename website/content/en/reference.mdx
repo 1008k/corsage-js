@@ -1,12 +1,12 @@
 ---
-title: Configuration reference
+title: Reference
 description: CorsageJS HTML attributes, metadata requirements, JSON configuration, and CSS examples.
 sidebar:
-  order: 3
+  order: 6
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-Examples use `/corsage.js` as a self-hosted path for matching distribution files. For v0.5.0, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0).
+Examples use `/assets/corsage/corsage.js` as a self-hosted path for matching distribution files. For v0.5.0, see the [v0.5.0 documentation](https://github.com/1008k/corsage-js/tree/v0.5.0).
 
 ## Features
 
@@ -62,7 +62,7 @@ Privacy and terms use the first valid rel="privacy-policy" and rel="terms-of-ser
 Choose which utilities appear in the dialog with `data-include`. Set placement to bottom-right (default), bottom-left, top-right, top-left, inline, trigger or none. On sufficiently large screens with a fine pointer and CSS Anchor Positioning support, the dialog opens beside the built-in trigger; otherwise it remains centered.
 
 ```html
-<script src="/corsage.js" defer data-placement="bottom-left"
+<script src="/assets/corsage/corsage.js" defer data-placement="bottom-left"
   data-include="share copy feed social"></script>
 ```
 
@@ -90,7 +90,7 @@ Place individual utilities wherever they belong in your layout, independently of
 ```html
 <div data-corsage="share copy"></div>
 <footer data-corsage="social feed"></footer>
-<script src="/corsage.js" defer data-placement="none"></script>
+<script src="/assets/corsage/corsage.js" defer data-placement="none"></script>
 ```
 
 Omit `data-placement="none"` to keep the dialog as well. Direct placement uses standard item IDs, preserves existing children and ignores dialog-only include and custom-item settings. Use non-interactive containers, not buttons or forms. Targets must exist at initialization; later additions and attribute changes are not detected automatically. Multiple targets can use the same item. With none placement, dialog-only settings are ignored.
@@ -98,7 +98,7 @@ Omit `data-placement="none"` to keep the dialog as well. Direct placement uses s
 ### Appearance and search
 
 ```html
-<script src="/corsage.js" defer
+<script src="/assets/corsage/corsage.js" defer
   data-theme-color-mode="attribute:data-theme"
   data-search="/?s={searchTerms}"></script>
 ```
@@ -134,7 +134,7 @@ Keep `defer` on CorsageJS itself. Adapt the implementation check and DOM update 
 ### JSON and localization
 
 ```html
-<script src="/corsage.js" defer data-config="/corsage.json"></script>
+<script src="/assets/corsage/corsage.js" defer data-config="/corsage.json"></script>
 ```
 
 ```json
@@ -163,7 +163,7 @@ See [configuration example](https://github.com/1008k/corsage-js/blob/main/demo/c
 <div id="site-utilities" hidden>
   <button type="button" data-item="cookie-settings" slot="settings">Cookie settings</button>
 </div>
-<script src="/corsage.js" defer data-custom="#site-utilities"></script>
+<script src="/assets/corsage/corsage.js" defer data-custom="#site-utilities"></script>
 ```
 
 Custom elements retain their event listeners and input state when moved into the dialog. Parent-dependent CSS and delegated event handlers may need adjustment. Use a dedicated hidden container; `data-item` is optional for ordinary additions but required when selecting custom items through `data-include`. Use a standard item ID to replace that utility. The display order is Search → Settings → Share → Follow → Information, regardless of trigger placement. Use `slot` (`search`, `settings`, `actions`, `follow` or `information`) to choose the group. With an omitted, empty or unknown slot, replacements inherit the standard item's group; new items appear in Information. Use `data-include` to select and order items within their groups. Your site supplies the custom behavior.

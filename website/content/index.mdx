@@ -27,9 +27,11 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 ## CorsageJSの特徴
 
-- **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィール、ポリシーリンクを再利用します。
-- **軽量** — ランタイム依存ゼロ・計測処理なし。メニューのUIやメタデータ解析は必要に応じて遅延読み込みします。
-- **柔軟** — 1つのメニューにまとめることも、`data-corsage` で直接配置することもできます。外観はCSS変数やShadow Partsで調整できます。
+<CardGrid>
+  <Card title="既存のメタデータを活用">HTMLに記述済みの情報から、共有・購読・言語切替などの機能を自動で提供します。</Card>
+  <Card title="軽量で手軽に導入">依存ライブラリ不要。scriptタグ1つでサイトに追加できます。</Card>
+  <Card title="柔軟なカスタマイズ">サイトに合わせて、機能の選択や配置、外観を調整できます。</Card>
+</CardGrid>
 
 ## 主な機能
 
@@ -43,11 +45,12 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 対応するメタデータ・設定・ブラウザ機能がある項目を表示します。
 
-## 3つの配置方法
+## 配置方法
 
 <CardGrid>
   <Card title="固定配置">既存のレイアウトを変更せずに便利機能のボタンを追加。</Card>
-  <Card title="トリガー配置">ヘッダーや既存のボタンからメニューを開きます。</Card>
+  <Card title="インライン配置">標準のメニューボタンをレイアウト内に配置します。</Card>
+  <Card title="トリガー配置">既存のボタンからメニューを開きます。</Card>
   <Card title="直接配置">必要な場所に個別の機能を配置します。</Card>
 </CardGrid>
 
@@ -70,16 +73,6 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <details>
   <summary>WordPressやAstroでも使えますか？</summary>
   <p>はい。共通レイアウトにscriptタグを追加できれば使えます。専用プラグインや特定のフレームワークは必要ありません。</p>
-</details>
-
-<details>
-  <summary>RSSや言語切替が表示されないのはなぜですか？</summary>
-  <p>対応するメタデータがない項目は非表示です。RSS・Atomのリンクや、別言語ページを指すhreflangを確認してください。共有ボタンはブラウザがWeb Share APIに対応する場合に表示されます。</p>
-</details>
-
-<details>
-  <summary>配色や表示する項目は変えられますか？</summary>
-  <p>はい。属性や設定JSONで表示項目を選び、CSS変数やShadow Partsで見た目を調整できます。まずはPlaygroundで試すのが簡単です。</p>
 </details>
 
 <details>
