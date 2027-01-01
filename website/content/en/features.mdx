@@ -1,0 +1,63 @@
+---
+title: Features
+description: Explore search, appearance, language, sharing, feeds, social links and site information with live CorsageJS examples.
+sidebar:
+  order: 0.5
+head:
+  - tag: link
+    attrs:
+      rel: alternate
+      type: application/rss+xml
+      href: ../../demo/feed.xml
+  - tag: link
+    attrs:
+      rel: me
+      href: https://github.com/1008k
+  - tag: link
+    attrs:
+      rel: privacy-policy
+      href: ../../demo/privacy.html
+---
+import FeatureDemo from '../_components/FeatureDemo.astro';
+export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+Make your existing website information useful to visitors. Try the live controls below, arranged in the same order as the CorsageJS menu.
+
+<FeatureDemo lang="en" />
+
+<h2 id="search">Search</h2>
+
+Add a compact search form that sends visitors to your existing search results page. Set a URL template with `data-search` or JSON; CorsageJS does not create a search index.
+
+<FeatureDemo items="search" lang="en" />
+
+<h2 id="settings">Settings</h2>
+
+Offer light, dark and automatic appearance modes by connecting to your site's existing theme. Language switching uses existing `hreflang` links, so there is no separate language list to maintain.
+
+<FeatureDemo items="appearance" lang="en" />
+<FeatureDemo items="language" lang="en" />
+
+<h2 id="share">Share</h2>
+
+Let visitors share a page through their device's native share menu or copy its canonical URL. Native sharing appears only in supported environments; copying remains available.
+
+<FeatureDemo items="share copy" lang="en" />
+
+<h2 id="follow">Follow</h2>
+
+Help visitors stay connected through RSS or Atom feeds and social profiles. CorsageJS discovers feeds and profile links from existing metadata, and can provide a link to Google Favorites for public domains.
+
+<FeatureDemo items="google feed social" lang="en" />
+
+<h2 id="information">Site information</h2>
+
+Make contact, privacy policy and terms links accessible from one place. Reuse existing JSON-LD and link relations, or specify URLs explicitly in JSON configuration.
+
+<FeatureDemo items="contact privacy terms" lang="en" />
+
+The examples use this page's URL and language links, a demo feed and policy page, and the project's GitHub profile. Search leads to a demo destination; appearance runs in a separate preview. Only available controls are displayed.
+
+## Try it on your site
+
+<a href={base + "en/guide/"}>Installation guide</a> · <a href={base + "en/playground/"}>Playground</a> · <a href={base + "en/reference/"}>Configuration reference</a>
