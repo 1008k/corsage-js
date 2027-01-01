@@ -31,6 +31,10 @@ Add a compact search form that sends visitors to your existing search results pa
 
 <FeatureDemo items="search" lang="en" />
 
+| Feature | Metadata or configuration |
+| --- | --- |
+| Site search | `data-search` or JSON `search` |
+
 <h2 id="settings">Settings</h2>
 
 Offer light, dark and automatic appearance modes by connecting to your site's existing theme. Language switching uses existing `hreflang` links, so there is no separate language list to maintain.
@@ -38,11 +42,21 @@ Offer light, dark and automatic appearance modes by connecting to your site's ex
 <FeatureDemo items="appearance" lang="en" />
 <FeatureDemo items="language" lang="en" />
 
+| Feature | Metadata or configuration |
+| --- | --- |
+| Appearance | `data-theme-color-mode` or inline JSON `theme-color-mode` |
+| Language | `rel="alternate"`, `hreflang`, `html lang` |
+
 <h2 id="share">Share</h2>
 
 Let visitors share a page through their device's native share menu or copy its canonical URL. Native sharing appears only in supported environments; copying remains available.
 
 <FeatureDemo items="share copy" lang="en" />
+
+| Feature | Metadata or configuration |
+| --- | --- |
+| Share | `rel="canonical"` (or current URL), page title, Web Share API |
+| Copy URL | `rel="canonical"` (or current URL), Clipboard API or manual copy |
 
 <h2 id="follow">Follow</h2>
 
@@ -50,14 +64,28 @@ Help visitors stay connected through RSS or Atom feeds and social profiles. Cors
 
 <FeatureDemo items="google feed social" lang="en" />
 
+| Feature | Metadata or configuration |
+| --- | --- |
+| Google Favorites | Public site hostname |
+| RSS / Atom | `rel="alternate"`, feed MIME type |
+| Social profiles | `rel="me"`, `twitter:site`, `article:publisher`, site publisher JSON-LD `sameAs`, or JSON `social` |
+
 <h2 id="information">Site information</h2>
 
 Make contact, privacy policy and terms links accessible from one place. Reuse existing JSON-LD and link relations, or specify URLs explicitly in JSON configuration.
 
 <FeatureDemo items="contact privacy terms" lang="en" />
 
-The examples use this page's URL and language links, a demo feed and policy page, and the project's GitHub profile. Search leads to a demo destination; appearance runs in a separate preview. Only available controls are displayed.
+| Feature | Metadata or configuration |
+| --- | --- |
+| Contact | Site publisher JSON-LD `contactPoint.url` or JSON `contact` |
+| Privacy policy | `rel="privacy-policy"` or JSON `privacy` |
+| Terms of service | `rel="terms-of-service"` or JSON `terms` |
+
+The examples use this page's URL and language links, a demo feed and policy page, and the project's GitHub profile. Search leads to a demo destination; appearance runs in a separate preview. Only available controls are displayed. Google determines eligibility for Favorites.
+
+For placement, feature selection and styling, see the <a href={base + "en/customize/"}>customization guide</a>. For accepted values, detection rules and configuration precedence, see the <a href={base + "en/reference/"}>reference</a>.
 
 ## Try it on your site
 
-<a href={base + "en/guide/"}>Installation guide</a> · <a href={base + "en/playground/"}>Playground</a> · <a href={base + "en/reference/"}>Configuration reference</a>
+<a href={base + "en/guide/"}>Installation guide</a> · <a href={base + "en/playground/"}>Playground</a>
