@@ -17,7 +17,7 @@ hero:
       variant: secondary
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
@@ -34,12 +34,11 @@ Make the metadata you maintain for search engines and browsers useful to your vi
 ## Useful tools for your visitors
 
 <CardGrid>
-  <Card title="Sharing and copying" icon="external">Share the canonical URL or copy it to the clipboard.</Card>
-  <Card title="Feed subscriptions">Make existing RSS and Atom feeds easy to find and copy.</Card>
-  <Card title="Language switching">Use existing hreflang links to switch languages.</Card>
-  <Card title="Appearance" icon="sun">Connect light, dark and automatic modes to your site.</Card>
-  <Card title="Site search" icon="magnifier">Connect your existing search results page.</Card>
-  <Card title="Social and site information">Reuse social profiles, contact and policy links.</Card>
+  <LinkCard title="Search" description="Connect your existing search results page." href={base + "en/features/#search"} />
+  <LinkCard title="Settings" description="Switch languages and light, dark or automatic appearance." href={base + "en/features/#settings"} />
+  <LinkCard title="Share" description="Share or copy the page URL." href={base + "en/features/#share"} />
+  <LinkCard title="Follow" description="Make feeds, social profiles and Google Favorites accessible." href={base + "en/features/#follow"} />
+  <LinkCard title="Site information" description="Gather contact and policy links." href={base + "en/features/#information"} />
 </CardGrid>
 
 Tools appear when the required metadata, configuration and browser capabilities are available.
