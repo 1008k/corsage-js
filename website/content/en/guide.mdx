@@ -8,10 +8,10 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 ## 1. Add the script tag
 
-Add this tag to the `<head>` of your shared page layout. It pins the stable v0.5.0 release. If CorsageJS is already on your site, edit the existing tag instead of adding a second one.
+Add this tag to the `<head>` of your shared page layout. It pins the stable v1.0.0 release. If CorsageJS is already on your site, edit the existing tag instead of adding a second one.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
 - **Static HTML or Astro:** Put it in the shared layout’s `<head>`, or add it to the individual HTML pages that need it.
@@ -41,4 +41,6 @@ Reuse any tags that are already present. Only add URLs for feeds and translation
 
 ## Customize further
 
-<a href={base + "en/customize/"}>Customize placement, tools and appearance</a>, or try the <a href={base + "en/playground/"}>Playground</a>.
+<a href={base + "en/customize/"}>Customize placement, tools and appearance</a>, or use the <a href={base + "en/playground/"}>Playground</a> to preview changes and generate embed code and CSS.
+
+If you are installing with a coding agent, you can also use the [AI-assisted installation prompt](https://github.com/1008k/corsage-js/blob/main/docs/install-with-ai.md).

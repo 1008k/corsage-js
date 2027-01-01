@@ -17,29 +17,54 @@ hero:
       variant: secondary
 ---
 
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-Make the metadata you maintain for search engines and browsers useful to your visitors, too. Add sharing, subscriptions and language switching with one script.
+Make the metadata you maintain for search engines and browsers useful to your visitors, too. Reuse hreflang, RSS and other tags without maintaining duplicate UI—add sharing, subscriptions, language switching and social links with one script.
 
 <img src="https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp" alt="Existing metadata becomes sharing, feed and language controls" width="1200" height="630" />
 
 ## Built for the web you already have
 
-- **Automatic discovery:** Reuse canonical URLs, feeds, language links and social profiles.
-- **Lightweight:** No runtime dependencies or tracking; tools load on demand.
-- **Flexible:** Choose a menu or direct placement in the v1 beta, and style controls with CSS.
+- **Automatic discovery:** Reuse canonical URLs, feeds, language links, social profiles and policy links.
+- **Lightweight:** No runtime dependencies or tracking. Menu UI and metadata parsing load on demand.
+- **Flexible:** Gather controls into one menu or place them directly with `data-corsage`, and style with CSS custom properties or Shadow Parts.
+
+## Useful tools for your visitors
+
+<CardGrid>
+  <Card title="Sharing and copying" icon="external">Share the canonical URL or copy it to the clipboard.</Card>
+  <Card title="Feed subscriptions">Make existing RSS and Atom feeds easy to find and copy.</Card>
+  <Card title="Language switching">Use existing hreflang links to switch languages.</Card>
+  <Card title="Appearance" icon="sun">Connect light, dark and automatic modes to your site.</Card>
+  <Card title="Site search" icon="magnifier">Connect your existing search results page.</Card>
+  <Card title="Social and site information">Reuse social profiles, contact and policy links.</Card>
+</CardGrid>
+
+Tools appear when the required metadata, configuration and browser capabilities are available.
+
+## Choose how to place your tools
+
+<CardGrid>
+  <Card title="Floating menu">Add a utilities button without changing your layout.</Card>
+  <Card title="Header or existing button">Integrate the menu into your existing navigation.</Card>
+  <Card title="Direct placement">Place individual controls wherever they are needed.</Card>
+</CardGrid>
+
+<a href={base + "en/direct-placement/"}>Try direct placement</a> · <a href={base + "en/customize/"}>Customize placement and appearance</a>
 
 <h2 id="install">Installation</h2>
 
 Add this tag to the `<head>` of your shared HTML layout. The button at the bottom right opens the tools available on the current page.
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
-This example pins the published v0.5.0 release. To self-host, download a release from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` directory structure intact.
+This example pins the published v1.0.0 release. To self-host, download a release from [GitHub Releases](https://github.com/1008k/corsage-js/releases) and keep the full `dist/` directory structure intact.
 
-<a href={base + "en/guide/"}>Read the installation guide</a>. To change the placement or choose which tools to show, <a href={base + "en/playground/"}>try the v1 development build in the Playground</a>. Its settings may differ from the stable release.
+<a href={base + "en/guide/"}>Read the installation guide</a>. To preview placement, visible tools and color presets while generating embed code and CSS, open the <a href={base + "en/playground/"}>Playground</a>.
 
 <h2 id="faq">Frequently asked questions</h2>
 

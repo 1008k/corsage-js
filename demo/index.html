@@ -16,7 +16,7 @@
   <script src="./vendor/prism.js" data-manual defer></script>
   <script src="./vendor/prism-json.min.js" defer></script>
   <script src="./vendor/code-input.min.js" defer></script>
-  <script src="./customizer.js" defer></script>
+  <script type="module" src="./customizer.js"></script>
 </head>
 <body>
   <header>
@@ -156,11 +156,11 @@
         <label class="field">配布方法
           <select id="distribution">
             <option value="/corsage.js">自己ホスト</option>
-            <option value="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0-beta.3/dist/corsage.js">CDN (v1.0.0-beta.3)</option>
+            <option value="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js">CDN (v1.0.0)</option>
           </select>
         </label>
         <textarea id="integration-code" rows="5" readonly spellcheck="false"></textarea>
-        <p class="hint">公開済みベータ版のCDN、または同じ版の配布資産を自己ホストする方法を選べます。配置先や外観連携はサイトのHTML・CSSに合わせてください。</p>
+        <p class="hint">公開済み安定版のCDN、または同じ版の配布資産を自己ホストする方法を選べます。配置先や外観連携はサイトのHTML・CSSに合わせてください。</p>
         <p id="integration-status" role="status" class="hint"></p>
         </div>
     </div>

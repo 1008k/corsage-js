@@ -4,6 +4,7 @@ description: Customize CorsageJS placement, visible tools, and shared configurat
 sidebar:
   order: 2
 ---
+import SkinGallery from '../_components/SkinGallery.astro';
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 
 ## Put the menu in your header
@@ -52,11 +53,19 @@ Example `/corsage-config.json`:
 
 External JSON cannot control DOM placement or appearance integration. See the <a href={base + 'en/reference/'}>reference</a>.
 
-## Place individual tools directly (beta)
+## Place individual tools directly
 
-`data-corsage` and `data-placement="none"` are beta features and are not included in stable v0.5.0.
+Use `data-corsage` and `data-placement="none"` to place individual standard tools directly in the page without the dialog.
 
 See the <a href={base + 'en/direct-placement/'}>direct-placement demo</a>.
+
+## Choose a skin
+
+The Playground includes six flower-inspired CSS presets. These are starting points for customization, not built-in library themes.
+
+<SkinGallery lang="en" />
+
+Open the <a href={base + 'en/playground/'}>Playground</a>, choose a style preset in the CSS editor, adjust it if needed, and copy the generated CSS into your site's stylesheet. The presets use `light-dark()` and follow the site's active `color-scheme`.
 
 ## Style the controls
 

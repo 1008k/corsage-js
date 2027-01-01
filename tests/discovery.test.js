@@ -239,7 +239,10 @@ test("SNS aliases deduplicate and reserved routes are excluded", () => {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
     head: { querySelectorAll: () => [] },
-    querySelectorAll: () => urls.map((url) => ({ getAttribute: () => url })),
+    querySelectorAll: (selector) =>
+      selector?.includes("ld+json")
+        ? []
+        : urls.map((url) => ({ getAttribute: () => url })),
   };
   expect(discoverSocial(doc).map((item) => item.url)).toEqual([
     urls[0],
@@ -265,7 +268,11 @@ test("publisher nodes sharing a local id represent one identity", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
-    head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] },
+    head: { querySelectorAll: () => [] },
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [{ textContent: JSON.stringify(nodes) }]
+        : [],
   };
   expect(publisherProfiles(doc)).toEqual([
     "https://github.com/example",
@@ -276,6 +283,71 @@ test("publisher nodes sharing a local id represent one identity", () => {
     publisher: { "@type": "Person", sameAs: ["https://github.com/other"] },
   });
   expect(publisherProfiles(doc)).toEqual([]);
+});
+test("identical @id-less publisher nodes in separate scripts deduplicate", () => {
+  const doc = {
+    URL: "https://example.com/",
+    baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [] },
+    querySelectorAll: (selector) => selector === 'script[type="application/ld+json"]' ? [
+      {
+        textContent: JSON.stringify({
+          "@type": "WebSite",
+          publisher: {
+            "@type": "Organization",
+            name: "Example",
+            sameAs: ["https://github.com/example"],
+          },
+        }),
+      },
+      {
+        textContent: JSON.stringify({
+          "@type": "WebSite",
+          publisher: {
+            sameAs: ["https://github.com/example"],
+            name: "Example",
+            "@type": "Organization",
+          },
+        }),
+      },
+    ] : [],
+  };
+  expect(publisherProfiles(doc)).toEqual(["https://github.com/example"]);
+});
+test("conflicting root organization and body publisher are omitted", () => {
+  const root = {
+    "@type": "Organization",
+    "@id": "#root",
+    url: "https://example.com/",
+    sameAs: ["https://github.com/example"],
+  };
+  const site = {
+    "@type": "WebSite",
+    publisher: {
+      "@type": "Organization",
+      "@id": "#other",
+      sameAs: ["https://github.com/other"],
+      contactPoint: { "@type": "ContactPoint", url: "/other/" },
+    },
+  };
+  const head = { textContent: JSON.stringify(root) };
+  const doc = {
+    URL: "https://example.com/",
+    baseURI: "https://example.com/",
+    head: { querySelectorAll: () => [head] },
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [head, { textContent: JSON.stringify(site) }]
+        : [],
+  };
+  expect(publisherProfiles(doc)).toEqual([]);
+  expect(discoverContact(doc)).toBeNull();
+  site.publisher["@id"] = "#root";
+  expect(publisherProfiles(doc)).toEqual([
+    "https://github.com/other",
+    "https://github.com/example",
+  ]);
+  expect(discoverContact(doc)).toBe("https://example.com/other/");
 });
 test("supplemented current language uses its own display name", () => {
   const doc = {
@@ -306,7 +378,11 @@ test("contact uses one valid URL from the unambiguous publisher", () => {
   const doc = {
     URL: "https://example.com/",
     baseURI: "https://example.com/",
-    head: { querySelectorAll: () => [{ textContent: JSON.stringify(nodes) }] },
+    head: { querySelectorAll: () => [] },
+    querySelectorAll: (selector) =>
+      selector === 'script[type="application/ld+json"]'
+        ? [{ textContent: JSON.stringify(nodes) }]
+        : [],
   };
   expect(discoverContact(doc)).toBe("https://example.com/contact/");
   publisher.contactPoint.push({ "@type": "ContactPoint", url: "/support/" });

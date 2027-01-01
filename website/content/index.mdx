@@ -17,29 +17,54 @@ hero:
       variant: secondary
 ---
 
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-SEOやブラウザのために整備したメタデータを、訪問者にも役立つものに。共有、購読、言語切替などを、scriptタグ1つで追加できます。
+SEOやブラウザのために整備したメタデータを、訪問者にも役立つものに。hreflangやRSSなどの情報をそのまま活かし、UIの二重管理を増やさずに共有・購読・言語切替・SNSフォローなどをscriptタグ1つで追加できます。
 
 <img src="https://raw.githubusercontent.com/1008k/happas_jp/main/src/assets/corsage-js/brand/eyecatch.webp" alt="既存のメタデータから共有・購読・言語切替のUIを生成" width="1200" height="630" />
 
 ## 既存のサイトを活かす
 
-- **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィールを再利用します。
-- **軽量** — ランタイム依存ゼロ。計測処理を持たず、必要な機能を遅延読み込みします。
-- **柔軟** — メニューやv1ベータ版の直接配置を選び、CSSで外観を調整できます。
+- **自動検出** — canonical URL、フィード、言語リンク、SNSプロフィール、ポリシーリンクを再利用します。
+- **軽量** — ランタイム依存ゼロ・計測処理なし。メニューのUIやメタデータ解析は必要に応じて遅延読み込みします。
+- **柔軟** — 1つのメニューにまとめることも、`data-corsage` で直接配置することもできます。外観はCSS変数やShadow Partsで調整できます。
+
+## 訪問者に役立つ機能
+
+<CardGrid>
+  <Card title="共有・コピー" icon="external">canonical URLを共有したりコピーしたりできます。</Card>
+  <Card title="フィード購読">既存のRSS・Atomフィードを見つけやすくします。</Card>
+  <Card title="言語切替">既存のhreflangリンクで言語を切り替えます。</Card>
+  <Card title="外観切替" icon="sun">ライト・ダーク・自動をサイトの外観設定と連携します。</Card>
+  <Card title="サイト内検索" icon="magnifier">既存の検索結果ページを利用します。</Card>
+  <Card title="SNS・サイト情報">SNSプロフィールやお問い合わせ、ポリシーリンクを活用します。</Card>
+</CardGrid>
+
+対応するメタデータ・設定・ブラウザ機能がある項目を表示します。
+
+## サイトに合わせて配置
+
+<CardGrid>
+  <Card title="固定配置">既存のレイアウトを変更せずに便利機能のボタンを追加。</Card>
+  <Card title="ヘッダー・既存ボタン">既存のナビゲーションにメニューを組み込みます。</Card>
+  <Card title="直接配置">必要な場所に個別の機能を配置します。</Card>
+</CardGrid>
+
+<a href={base + "direct-placement/"}>直接配置のデモを試す</a> · <a href={base + "customize/"}>配置と外観のカスタマイズ</a>
 
 <h2 id="install">インストール</h2>
 
 サイト共通のHTMLの `<head>` などに、次のタグを追加します。右下の「…」から利用できる機能を開けます。
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v0.5.0/dist/corsage.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/1008k/corsage-js@v1.0.0/dist/corsage.js" defer></script>
 ```
 
-ここでは公開済みのv0.5.0を固定した例を使っています。自己ホストする場合は、[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した `dist/` 一式を、内部の構成を変えずに配置します。
+ここでは公開済みのv1.0.0を固定した例を使っています。自己ホストする場合は、[GitHub Releases](https://github.com/1008k/corsage-js/releases)から取得した `dist/` 一式を、内部の構成を変えずに配置します。
 
-詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置や表示項目を調整したい場合は、<a href={base + "playground/"}>Playground</a>でv1の開発ビルドを試せます。安定版とは設定が異なる場合があります。
+詳しくは<a href={base + "guide/"}>導入ガイド</a>へ。配置・表示項目・配色プリセットを試しながら導入コードやCSSを作りたい場合は、<a href={base + "playground/"}>Playground</a>を使えます。
 
 <h2 id="faq">よくある質問</h2>
 

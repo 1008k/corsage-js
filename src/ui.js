@@ -93,6 +93,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const announcement = el("span");
   announcement.className = "visually-hidden";
   announcement.setAttribute("role", "status");
+  let announcementOwner;
   const notify = (text) => {
     if (active()) status.textContent = text;
   };
@@ -136,9 +137,9 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
   const socialCandidate =
     options.social === undefined && enabled("social") &&
     document.querySelector(
-      'head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],head script[type="application/ld+json"]',
+      'head meta[name="twitter:site"],head meta[property="twitter:site"],head meta[property="article:publisher"],head link[rel~="me" i],body a[rel~="me" i],script[type="application/ld+json"]',
     );
-  const contactCandidate = options.contact === undefined && enabled("contact") && document.head.querySelector('script[type="application/ld+json"]');
+  const contactCandidate = options.contact === undefined && enabled("contact") && document.querySelector('script[type="application/ld+json"]');
   let metadata;
   const loadMetadata = () => (metadata ??= loadMetadataModule().then((module) => ({ module, publishers: module.publisherNodes(document) })));
   function deferMetadata(id, label, name, build) {
@@ -236,6 +237,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
           return;
         }
         status.textContent = "";
+        announcementOwner = b;
         announcement.textContent = textLabel("copied", "Copied");
         original.replaceWith(check);
         label.classList.add("copied");
@@ -254,6 +256,7 @@ export function createUI(host, options, theme, loadMetadataModule, direct = fals
     function reset() {
       if (check.parentNode === b) check.replaceWith(original);
       label.classList.remove("copied");
+      if (announcementOwner === b) announcement.textContent = "";
     }
     view.addEventListener("close", () => clearTimeout(timer), { once: true });
     return b;

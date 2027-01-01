@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0
+
+- Support direct placement of standard utilities with `data-corsage` and disabling the dialog trigger with `data-placement="none"`.
+- Share configuration across languages with locale-specific `locales` and customizable UI `labels`.
+- Place the modal near the built-in trigger on spacious, fine-pointer screens with CSS Anchor Positioning, and animate dialog and backdrop opening and closing with reduced-motion support.
+- Consolidate styling hooks with `::part(label)`, `::part(item)` and `::part(group)`, refine the circular trigger and light/dark close button, and preload the UI on pointer entry, focus or pointer down.
+- Discover JSON-LD scripts across the entire document and clear copy status announcements on feedback reset for repeated screen-reader notifications.
+- Standardize default UI labels in English and inherit the site's CSS `color-scheme` (accepting an initial `auto` attribute value in `attribute:` mode and removing the attribute when switching to Auto).
+
+**Migration from 0.5.0:** Update all distribution files together (internal modules are now `ui.js` and `metadata.js`). Standard labels default to English; use JSON `labels` / `locales` for translations. Attribute- and class-based appearance integration requires the site's CSS to set `color-scheme`. Unassigned custom items now appear in Information (standard replacements retain their group); choose a group with `slot`. Replace `::part(custom)` with the target group's part, `::part(action-label)` with `::part(label)`, and `::part(action)` with `::part(item)`.
+
 ## 1.0.0-beta.6
 
 - Animate dialog and backdrop opening and closing with the existing duration setting, respecting reduced motion.
