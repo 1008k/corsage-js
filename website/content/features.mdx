@@ -31,6 +31,10 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 <FeatureDemo items="search" lang="ja" />
 
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| サイト内検索 | `data-search` またはJSONの `search` |
+
 <h2 id="settings">設定</h2>
 
 サイトの既存テーマと連携し、ライト・ダーク・自動を切り替えられます。言語切替は既存の`hreflang`を活用するため、言語一覧を二重管理する必要がありません。
@@ -38,11 +42,21 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <FeatureDemo items="appearance" lang="ja" />
 <FeatureDemo items="language" lang="ja" />
 
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| 外観切替 | `data-theme-color-mode` またはインラインJSONの `theme-color-mode` |
+| 言語切替 | `rel="alternate"`、`hreflang`、`html lang` |
+
 <h2 id="share">共有</h2>
 
 端末標準の共有機能やURLコピーを提供します。canonical URLを優先して利用し、標準共有に対応していない環境でもURLコピーを利用できます。
 
 <FeatureDemo items="share copy" lang="ja" />
+
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| 共有 | `rel="canonical"`（なければ現在のURL）、ページタイトル、Web Share API |
+| URLコピー | `rel="canonical"`（なければ現在のURL）、Clipboard APIまたは手動コピー |
 
 <h2 id="follow">フォロー</h2>
 
@@ -50,14 +64,28 @@ RSS・AtomフィードやSNSプロフィールへの導線をまとめます。�
 
 <FeatureDemo items="google feed social" lang="ja" />
 
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| Googleのお気に入り | 公開サイトのホスト名 |
+| RSS / Atom | `rel="alternate"`、フィードのMIME type |
+| SNSフォロー | `rel="me"`、`twitter:site`、`article:publisher`、運営主体のJSON-LD `sameAs`、またはJSONの `social` |
+
 <h2 id="information">サイト情報</h2>
 
 お問い合わせ、プライバシーポリシー、利用規約への導線をまとめます。既存のJSON-LDやリンクのrel属性を利用するほか、JSON設定でURLを指定できます。
 
 <FeatureDemo items="contact privacy terms" lang="ja" />
 
-デモではこのページのURLと言語リンク、デモ用フィード・ポリシーページ、プロジェクトのGitHubプロフィールを使用します。検索はデモ用ページに移動し、外観切替は独立したプレビュー内で動作します。利用可能な項目のみ表示されます。
+| 機能 | 利用する情報・設定 |
+| --- | --- |
+| お問い合わせ | 運営主体のJSON-LD `contactPoint.url` またはJSONの `contact` |
+| プライバシーポリシー | `rel="privacy-policy"` またはJSONの `privacy` |
+| 利用規約 | `rel="terms-of-service"` またはJSONの `terms` |
+
+デモではこのページのURLと言語リンク、デモ用フィード・ポリシーページ、プロジェクトのGitHubプロフィールを使用します。検索はデモ用ページに移動し、外観切替は独立したプレビュー内で動作します。利用可能な項目のみ表示されます。Googleのお気に入りへの登録可否はGoogle側で決まります。
+
+配置・表示項目・外観の調整は<a href={base + "customize/"}>カスタマイズ</a>、設定値・検出条件・優先順位は<a href={base + "reference/"}>リファレンス</a>を参照してください。
 
 ## サイトに導入する
 
-<a href={base + "guide/"}>導入ガイド</a> · <a href={base + "playground/"}>Playground</a> · <a href={base + "reference/"}>設定リファレンス</a>
+<a href={base + "guide/"}>導入ガイド</a> · <a href={base + "playground/"}>Playground</a>
