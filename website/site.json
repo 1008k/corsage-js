@@ -1,4 +1,5 @@
 {
   "title": "CorsageJS",
-  "logo": "demo/brand/logo-icon.svg"
+  "logo": "demo/brand/logo-icon.svg",
+  "accent": "#FFA2A7"
 }
