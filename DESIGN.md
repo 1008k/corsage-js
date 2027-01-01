@@ -43,7 +43,7 @@
 | `--corsage-accent` | 選択・強調色 |
 | `--corsage-border-color` | 境界色 |
 | `--corsage-border-radius` | 角丸 |
-| `--corsage-shadow` | 影 |
+| `--corsage-shadow` | トリガーとダイアログの影（既定では固定配置のトリガーとダイアログに付け、inlineのトリガーには付けない） |
 | `--corsage-icon-size` | アイコンサイズ |
 | `--corsage-spacing` | 行形式の項目間隔・グループ間の区切り前後の余白（既定0.75rem） |
 | `--corsage-offset` | 自動配置時の余白 |
