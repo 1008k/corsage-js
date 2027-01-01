@@ -27,9 +27,11 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 <h2 id="search">検索</h2>
 
-既存の検索結果ページへ移動する検索フォームを追加できます。`data-search`またはJSONで検索URLを指定します。検索インデックスはサイト側で管理します。
+既存の検索結果ページへ移動する検索フォームを追加できます。検索インデックスはサイト側で管理します。
 
 <FeatureDemo items="search" lang="ja" />
+
+デモの遷移先では入力した検索語を確認できます。検索結果は生成しません。
 
 | 機能 | 利用する情報・設定 |
 | --- | --- |
@@ -42,6 +44,8 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 <FeatureDemo items="appearance" lang="ja" />
 <FeatureDemo items="language" lang="ja" />
 
+外観切替は独立したプレビュー、言語切替はこのページの翻訳先を使用します。
+
 | 機能 | 利用する情報・設定 |
 | --- | --- |
 | 外観切替 | `data-theme-color-mode` またはインラインJSONの `theme-color-mode` |
@@ -53,6 +57,8 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
 <FeatureDemo items="share copy" lang="ja" />
 
+このページのURLを共有・コピーできます。標準共有の表示はブラウザの対応状況によります。
+
 | 機能 | 利用する情報・設定 |
 | --- | --- |
 | 共有 | `rel="canonical"`（なければ現在のURL）、ページタイトル、Web Share API |
@@ -63,6 +69,8 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 RSS・AtomフィードやSNSプロフィールへの導線をまとめます。既存のメタデータからフィードとプロフィールを検出し、公開ドメインではGoogleのお気に入りへのリンクも提供できます。
 
 <FeatureDemo items="google feed social" lang="ja" />
+
+デモ用フィードとプロジェクトのGitHubプロフィールを使用します。Googleのお気に入りへの登録可否はGoogle側で決まります。
 
 | 機能 | 利用する情報・設定 |
 | --- | --- |
@@ -76,13 +84,14 @@ RSS・AtomフィードやSNSプロフィールへの導線をまとめます。�
 
 <FeatureDemo items="contact privacy terms" lang="ja" />
 
+各リンクはデモ用ページへ移動します。お問い合わせの送信は行いません。
+
 | 機能 | 利用する情報・設定 |
 | --- | --- |
 | お問い合わせ | 運営主体のJSON-LD `contactPoint.url` またはJSONの `contact` |
 | プライバシーポリシー | `rel="privacy-policy"` またはJSONの `privacy` |
 | 利用規約 | `rel="terms-of-service"` またはJSONの `terms` |
 
-デモではこのページのURLと言語リンク、デモ用フィード・ポリシーページ、プロジェクトのGitHubプロフィールを使用します。検索はデモ用ページに移動し、外観切替は独立したプレビュー内で動作します。利用可能な項目のみ表示されます。Googleのお気に入りへの登録可否はGoogle側で決まります。
 
 配置・表示項目・外観の調整は<a href={base + "customize/"}>カスタマイズ</a>、設定値・検出条件・優先順位は<a href={base + "reference/"}>リファレンス</a>を参照してください。
 
