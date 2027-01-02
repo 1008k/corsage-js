@@ -8,8 +8,10 @@ prev: false
 next: false
 hero:
   tagline: Little utilities, naturally gathered.
+  image:
+    html: '<img src="../assets/eyecatch.webp" alt="Existing metadata becomes sharing, feed and language controls" width="1200" height="630">'
   actions:
-    - text: Getting Started
+    - text: Install
       link: ./guide/
       icon: right-arrow
     - text: Playground
@@ -21,17 +23,13 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-Make the metadata you maintain for search engines and browsers useful to your visitors, too. Reuse hreflang, RSS and other tags without maintaining duplicate UI—add sharing, subscriptions, language switching and social links with one script.
+## Why CorsageJS
 
-<img src={base + "assets/eyecatch.webp"} alt="Existing metadata becomes sharing, feed and language controls" width="1200" height="630" />
+- **Use existing metadata** — Automatically provide sharing, feeds and language switching from information already in your HTML.
+- **Lightweight and easy to install** — No runtime dependencies. Add CorsageJS with a single script tag.
+- **Flexible customization** — Choose features, placement and appearance to suit your site.
 
-## Built for the web you already have
-
-- **Automatic discovery:** Reuse canonical URLs, feeds, language links, social profiles and policy links.
-- **Lightweight:** No runtime dependencies or tracking. Menu UI and metadata parsing load on demand.
-- **Flexible:** Gather controls into one menu or place them directly with `data-corsage`, and style with CSS custom properties or Shadow Parts.
-
-## Useful tools for your visitors
+## Features
 
 <CardGrid>
   <LinkCard title="Search" description="Connect your existing search results page." href={base + "en/features/#search"} />
@@ -43,11 +41,12 @@ Make the metadata you maintain for search engines and browsers useful to your vi
 
 Tools appear when the required metadata, configuration and browser capabilities are available.
 
-## Choose how to place your tools
+## Placement options
 
 <CardGrid>
   <Card title="Floating menu">Add a utilities button without changing your layout.</Card>
-  <Card title="Header or existing button">Integrate the menu into your existing navigation.</Card>
+  <Card title="Inline placement">Insert the standard menu button into your layout.</Card>
+  <Card title="Trigger placement">Open the menu from an existing button.</Card>
   <Card title="Direct placement">Place individual controls wherever they are needed.</Card>
 </CardGrid>
 
@@ -70,16 +69,6 @@ This example pins the published v1.0.0 release. To self-host, download a release
 <details>
   <summary>Does it work with WordPress and Astro?</summary>
   <p>Yes. If you can add a script tag to your shared layout, you can use CorsageJS. No dedicated plugin or framework is required.</p>
-</details>
-
-<details>
-  <summary>Why don’t I see feeds or a language switcher?</summary>
-  <p>Tools without matching metadata stay hidden. Check the RSS or Atom link and the hreflang links to translated pages. The native share button also depends on browser support for the Web Share API.</p>
-</details>
-
-<details>
-  <summary>Can I change the appearance or choose which tools to show?</summary>
-  <p>Yes. Select tools through HTML attributes or a JSON configuration, and adjust the appearance with CSS custom properties or Shadow Parts. The Playground is the easiest place to try it.</p>
 </details>
 
 <details>

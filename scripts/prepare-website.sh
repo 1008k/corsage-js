@@ -11,7 +11,7 @@ output="$1"
 mkdir -- "$output"
 output="$(cd -- "$output" && pwd)"
 case "$output/" in
-  "$root/website/"*|"$root/demo/"*|"$root/dist/"*)
+  "$root/assets/"*|"$root/website/"*|"$root/demo/"*|"$root/dist/"*)
     echo "Output must be outside source and build directories." >&2
     rmdir -- "$output"
     exit 1

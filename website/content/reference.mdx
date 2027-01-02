@@ -1,12 +1,12 @@
 ---
-title: 設定リファレンス
+title: リファレンス
 description: CorsageJSのHTML属性、メタデータの検出条件、設定JSON、CSSの例。
 sidebar:
-  order: 3
+  order: 6
 ---
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-コード例の `/corsage.js` は同じバージョンの配布資産を自己ホストした場合のパスとする。v0.5.0のドキュメントは[v0.5.0のソース](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照。
+コード例の `/assets/corsage/corsage.js` は同じバージョンの配布ファイルを自己ホストした場合のパスとする。v0.5.0のドキュメントは[v0.5.0のソース](https://github.com/1008k/corsage-js/tree/v0.5.0)を参照。
 
 ## 対応機能と有効化
 
@@ -20,7 +20,7 @@ export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 | Share | 共有 | `share` | `item-share` | Web Share API、canonical URL（なければ現在のURL）、ページタイトル |
 | Share | URLコピー | `copy` | `item-copy` | 有効なcanonical URLまたは現在のHTTP(S) URL |
 | Follow | Googleのお気に入り | `google` | `item-google` | 公開ホスト名 |
-| Follow | RSS / Atom | `feed` | `item-feed` | `link[rel=alternate]` とフィードのMIME type |
+| Follow | RSS・Atom | `feed` | `item-feed` | `link[rel=alternate]` とフィードのMIMEタイプ |
 | Follow | SNSフォロー | `social` | `item-social` | `twitter:site`、`article:publisher`、`rel="me"`、運営主体のJSON-LD `sameAs` |
 | Information | お問い合わせ | `contact` | `item-contact` | 運営主体のJSON-LD `contactPoint.url` |
 | Information | プライバシーポリシー | `privacy` | `item-privacy` | `link` / `a` の `rel="privacy-policy"` |
@@ -47,7 +47,7 @@ Web Share APIで共有できない環境では共有ボタンを表示しない�
 
 localhost、IPアドレスなどのローカル向けホストでは表示しない。サイト内のページ単位ではなくホスト単位のリンクであり、Google側の掲載可否や登録状態は判定しない。
 
-### RSS / Atom
+### RSS・Atom
 
 headのalternateリンクからRSS・Atomフィードを検出する。
 
@@ -139,7 +139,7 @@ headのalternateリンクに指定された言語とURLを選択欄に表示し�
 サイト側のCSSが対応する切替方式を指定する。ライト・ダーク・自動（OS設定）の三択を表示し、サイトの外観を切り替える。CorsageJSの配色はサイト側のcolor-schemeを継承するため、属性・クラス方式ではサイト側のCSSでcolor-schemeも切り替える。外観連携を使わない場合も配色は継承される。未設定・不正な設定の場合は標準の外観切替を表示しない。
 
 ```html
-<script src="/corsage.js" defer data-theme-color-mode="attribute:data-theme"></script>
+<script src="/assets/corsage/corsage.js" defer data-theme-color-mode="attribute:data-theme"></script>
 ```
 
 | 値 | サイト側の前提 |
@@ -223,7 +223,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 既存の検索結果ページを持つサイトでは、検索URLを指定すると最上部の検索グループに検索フォームを表示する。
 
 ```html
-<script src="/corsage.js" data-search="/?s={searchTerms}" defer></script>
+<script src="/assets/corsage/corsage.js" data-search="/?s={searchTerms}" defer></script>
 ```
 
 `{searchTerms}` はクエリパラメーターの値に指定する（例: WordPressの `/?s={searchTerms}`）。入力をURLエンコードして同じタブで検索結果ページを開く。検索結果の生成はサイト側で行う。未指定・空・不正な値では表示しない。JSONの `search` も利用でき、HTML属性が優先される。空の `data-search` でJSONの検索設定を無効にできる。HTTP(S)のみ、認証情報を含むURLは不可。相対URLはHTML属性ではページのbase URI、JSONでは他のURL設定と同じ基準で解決する。
@@ -233,7 +233,7 @@ headを優先し、各項目で最初の有効なHTTP(S)リンクを採用する
 `data-config` で設定ファイルのURLまたはインラインJSONのIDを指定できる。設定ファイルは複数サイトでの共通管理にも利用できる。
 
 ```html
-<script src="/corsage.js" data-config="https://example.com/corsage.json" defer></script>
+<script src="/assets/corsage/corsage.js" data-config="https://example.com/corsage.json" defer></script>
 ```
 
 ```json
@@ -261,7 +261,7 @@ HTML内に設定を置く場合は、次のように `script[type="application/j
   "theme-color-mode": "attribute:data-theme"
 }
 </script>
-<script src="/corsage.js" data-config="#corsage-config" defer></script>
+<script src="/assets/corsage/corsage.js" data-config="#corsage-config" defer></script>
 ```
 
 HTML属性、JSON、本体の既定値の順に優先する。空属性も上書きとして扱う。インラインJSONではinclude、placement、placement-target、theme-color-mode、customを文字列で指定できる。外部の設定ファイルではincludeと固定配置のplacement、social・contact・privacy・terms・search・labels・localesのみを採用する。DOM操作や外観連携はHTML属性またはインラインJSONで指定する。未知キー・不正型は無視する。空のincludeは表示なし、空のtheme-color-modeは外観連携なし、空のplacement-target・customは指定解除とする。
@@ -317,20 +317,20 @@ SNSなどの運営者情報は独自項目、JSON、自動検出の順で優先�
 表示項目と固定位置を指定する例:
 
 ```html
-<script src="/corsage.js" defer data-include="share copy feed" data-placement="bottom-left"></script>
+<script src="/assets/corsage/corsage.js" defer data-include="share copy feed" data-placement="bottom-left"></script>
 ```
 
 ヘッダー末尾に配置する例:
 
 ```html
-<script src="/corsage.js" defer data-placement="inline" data-placement-target="#site-header"></script>
+<script src="/assets/corsage/corsage.js" defer data-placement="inline" data-placement-target="#site-header"></script>
 ```
 
 既存ボタンで開く例:
 
 ```html
 <button type="button" class="site-menu">サイトメニュー</button>
-<script src="/corsage.js" defer data-placement="trigger" data-placement-target=".site-menu"></script>
+<script src="/assets/corsage/corsage.js" defer data-placement="trigger" data-placement-target=".site-menu"></script>
 ```
 
 既存ボタンの見た目・名前・キーボード操作はサイト側で管理する。<a href={base + "demo/trigger.html"}>外部トリガーのデモ</a>も参照。
@@ -345,7 +345,7 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 <header data-corsage="language color-mode"></header>
 <div data-corsage="share copy"></div>
 <footer data-corsage="social feed"></footer>
-<script src="/corsage.js" defer data-placement="none"
+<script src="/assets/corsage/corsage.js" defer data-placement="none"
   data-theme-color-mode="attribute:data-theme"></script>
 ```
 
@@ -358,7 +358,7 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 `data-custom` で取得元を指定すると、標準項目に独自項目を追加できる。ダイアログを利用するどの配置方法とも組み合わせられる。
 
 ```html
-<script src="/corsage.js" defer data-custom="#site-utilities"></script>
+<script src="/assets/corsage/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <a href="/contact/">お問い合わせ</a>
   <button type="button" id="cookie-settings" slot="settings">Cookie設定</button>
@@ -374,7 +374,7 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 標準項目を独自のHTMLで置き換える場合は、その機能IDを `data-item` に指定する。次の例では標準の外観切替に代わり、サイト独自の切替ボタンを表示する（操作処理はサイト側で実装し、CorsageJSの `data-theme-color-mode` は指定しない）。
 
 ```html
-<script src="/corsage.js" defer data-custom="#site-utilities"></script>
+<script src="/assets/corsage/corsage.js" defer data-custom="#site-utilities"></script>
 <div id="site-utilities" hidden>
   <button type="button" data-item="color-mode" id="theme-toggle">外観切替</button>
 </div>
@@ -387,7 +387,7 @@ CSS Anchor Positioningに対応し、十分な画面領域と精密なポイン�
 `data-include` で表示項目を明示する場合は、表示したい独自項目にも `data-item` を付け、その値を `data-include` に含める。
 
 ```html
-<script src="/corsage.js" defer
+<script src="/assets/corsage/corsage.js" defer
   data-custom="#site-utilities"
   data-include="copy contact cookie-settings">
 </script>
@@ -407,7 +407,7 @@ Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safa
 
 ### 0.5.0からの移行
 
-配布資産一式を同時に更新する（内部モジュールは `ui.js` と `metadata.js` に変更）。標準ラベルは英語が既定になり、日本語化にはJSON設定の `labels` / `locales` を利用する。属性・クラス方式の外観連携では、サイト側のCSSで `color-scheme` も切り替える必要がある。独自項目グループは廃止され、未指定の新規独自項目はサイト情報に配置される（配置先は `slot` で指定）。CSSの `::part(custom)` は対象グループのPartに、`::part(action-label)` は `::part(label)` に、`::part(action)` は `::part(item)` に置き換える。詳細は[変更履歴](https://github.com/1008k/corsage-js/blob/main/CHANGELOG.md)を参照。
+配布ファイル一式を同時に更新する（内部モジュールは `ui.js` と `metadata.js` に変更）。標準ラベルは英語が既定になり、日本語化にはJSON設定の `labels` / `locales` を利用する。属性・クラス方式の外観連携では、サイト側のCSSで `color-scheme` も切り替える必要がある。独自項目グループは廃止され、未指定の新規独自項目はサイト情報に配置される（配置先は `slot` で指定）。CSSの `::part(custom)` は対象グループのPartに、`::part(action-label)` は `::part(label)` に、`::part(action)` は `::part(item)` に置き換える。詳細は[変更履歴](https://github.com/1008k/corsage-js/blob/main/CHANGELOG.md)を参照。
 
 ### 動作環境の注意点
 
@@ -416,11 +416,11 @@ Chrome / Edge / Android Chrome 120以降、Firefox 117以降、Safari / iOS Safa
 | 症状 | 確認すること |
 | --- | --- |
 | 入口が表示されない | JavaScriptの有効化、必須ブラウザ機能、配置設定、CSPのscript-src |
-| ダイアログやSNS・お問い合わせが読み込めない | 開発者ツールのNetwork・ConsoleでモジュールのURL、HTTPステータス、CORS、JavaScriptのMIME type、CSP、混在コンテンツ、通信ブロックを確認 |
+| ダイアログやSNS・お問い合わせが読み込めない | 開発者ツールのNetwork・ConsoleでモジュールのURL、HTTPステータス、CORS、JavaScriptのMIMEタイプ、CSP、混在コンテンツ、通信ブロックを確認 |
 | 共有・コピーが利用できない | 安全なコンテキスト、ブラウザのAPI対応、利用者の操作・フォーカス、権限、Permissions-Policy、iframeの制限。コピーできない場合は手動コピーを利用できる |
 | 外観設定が保存されない | localStorageの利用制限、プライベートブラウジング、iframeのsandboxなど。保存できなくてもページ内の切替は利用できる場合がある |
 
-CDN・自己ホストともに、入口のscript URLを基準に内部モジュールを取得する。同じバージョンの配布資産一式を配置し、クロスオリジンのモジュール取得を許可する。WordPressなどのJavaScript結合・遅延実行・URL書き換え・キャッシュ最適化で問題が起きる場合は、CorsageJSの配布資産を対象から除外して切り分ける。ブラウザ拡張やWebView固有の制限も確認する。
+CDN・自己ホストともに、入口のscript URLを基準に内部モジュールを取得する。同じバージョンの配布ファイル一式を配置し、クロスオリジンのモジュール取得を許可する。WordPressなどのJavaScript結合・遅延実行・URL書き換え・キャッシュ最適化で問題が起きる場合は、CorsageJSの配布ファイルを対象から除外して切り分ける。ブラウザ拡張やWebView固有の制限も確認する。
 
 必須機能がない場合は入口を生成せず、任意機能の読み込みに失敗した場合は対象項目を非表示にする。旧ブラウザ向けのPolyfillや互換ビルドは現時点で提供していない。
 
