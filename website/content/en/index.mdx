@@ -21,7 +21,11 @@ hero:
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
+import build from '../_components/build-version.json';
+
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+Current source version: v{build.version} · <a href={base + "en/changelog/"}>Changelog</a> · [GitHub Releases](https://github.com/1008k/corsage-js/releases)
 
 ## Why CorsageJS
 

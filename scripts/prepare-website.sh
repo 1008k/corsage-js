@@ -21,6 +21,7 @@ esac
 cd -- "$root"
 bun run build
 cp -R website/content website/site.json "$output/"
+bun scripts/prepare-changelog.js "$output/content"
 bun scripts/prepare-playground.js "$output/content/_components/playground-markup.json"
 bun -e 'import { version } from "./package.json"; console.log(JSON.stringify({ version }))' > "$output/content/_components/build-version.json"
 cp demo/style-presets.js "$output/content/_components/"

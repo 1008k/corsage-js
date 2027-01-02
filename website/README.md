@@ -10,6 +10,10 @@ bash scripts/prepare-website.sh /tmp/corsage-website
 
 生成したディレクトリをStarlight Kitのプレビューまたはビルドに指定する。 共通素材は `assets/` に配置し、`demo/` と `dist/` の公開パスは従来どおりとし、既存の設定JSONも同じ場所に配信する。
 
+## 更新履歴
+
+英語の `CHANGELOG.md` と日本語の `CHANGELOG.ja.md` を更新すると、サイト生成時に日英の更新履歴ページを生成する。バージョン見出しは両言語で揃える。GitHub Releasesへのリンクはバージョンから生成し、公開日はリンク先で確認できる。サイト用の履歴原稿は別途管理しない。
+
 ## 公開手順
 
 [Pagesワークフロー](../.github/workflows/pages.yml)はStarlight Kitの共通ワークフローを参照する。PRではビルドのみ行う。
