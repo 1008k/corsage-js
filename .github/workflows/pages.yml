@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: read
       pages: read
-    uses: 1008k/starlight-kit/.github/workflows/pages.yml@0824b9614381c31478801f4c67e65c2fc628a6e9
+    uses: 1008k/starlight-kit/.github/workflows/pages.yml@32817bab2f911290ca18c5a4b10c83b75aeca2df
     with:
       content-artifact: corsage-website
       site-url: https://corsage-js.happas.jp/
@@ -57,7 +57,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: 1008k/starlight-kit/.github/workflows/deploy.yml@0824b9614381c31478801f4c67e65c2fc628a6e9
+    uses: 1008k/starlight-kit/.github/workflows/deploy.yml@32817bab2f911290ca18c5a4b10c83b75aeca2df
     with:
       content-artifact: corsage-website
       site-url: https://corsage-js.happas.jp/
